@@ -23,6 +23,7 @@ from tools.vnext.scenarios.registry import validate_wave1_registry
 from tools.vnext.context import build_context_fact, build_context_profile
 from tools.vnext.graph import attach_reasoning_nodes, build_interaction_graph
 from tools.vnext.correlation import build_attack_chain, build_incident_candidate, correlate, map_attack_evidence
+from tools.vnext.scenarios.runtime import WAVE1_CLOCK_GUARANTEE
 from tools.vnext.telemetry import validate_normalized_event, validate_observation_bundle, with_digest
 
 
@@ -361,7 +362,7 @@ def _correlate_docker_sequence(campaign_dir: Path, sealed_name: str, context_kin
     detections = [json.loads((path / "detection-result.json").read_text(encoding="utf-8")) for path in case_dirs]
     manifests = [json.loads((path / "manifest.json").read_text(encoding="utf-8")) for path in case_dirs]
     docker_refs = [{"run_id":row["run_id"],"pcap_sha256":row["pcap_sha256"],"zeek_log_digests":row["zeek_log_digests"],"observation_digest":row["observation_bundle_digest"],"feature_bundle_digest":row["feature_bundle_digest"],"detection_result_digest":row["detection_result_digest"],"image_ids":row["container_image_ids"]} for row in manifests]
-    graph = build_interaction_graph(observations, events, detections, docker_evidence_refs=docker_refs)
+    graph = build_interaction_graph(observations, events, detections, docker_evidence_refs=docker_refs, clock_guarantees={WAVE1_CLOCK_GUARANTEE["domain"]: WAVE1_CLOCK_GUARANTEE})
     context = _sequence_context(graph, observations, context_kind)
     contextual_features=[]; contextual_detections=[]; history=[]
     for case_dir, observation, window_events, old in zip(case_dirs, observations, events, old_features):
@@ -371,7 +372,7 @@ def _correlate_docker_sequence(campaign_dir: Path, sealed_name: str, context_kin
         local, explanation = detect(bundle)
         _write(case_dir / "context-feature-bundle.json", bundle); _write(case_dir / "context-local-detection.json", local); _write(case_dir / "context-local-explanation.json", explanation)
         contextual_features.append(bundle); contextual_detections.append(local); history += window_events
-    result = correlate(observations, contextual_features, contextual_detections, graph, context)
+    result = correlate(observations, contextual_features, contextual_detections, graph, context, clock_epsilon_seconds=WAVE1_CLOCK_GUARANTEE["epsilon_seconds"])
     attack = map_attack_evidence(result); chain = build_attack_chain(result); incident = build_incident_candidate(result, attack, chain)
     reasoning_graph = attach_reasoning_nodes(graph, result, incident)
     output_dir = campaign_dir / "correlation"; output_dir.mkdir()

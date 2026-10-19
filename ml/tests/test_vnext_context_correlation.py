@@ -119,8 +119,13 @@ def test_graph_ephemeral_entities_never_claim_canonical_identity():
 
 
 def test_temporal_edges_accumulate_across_windows():
-    _, _, _, graph, *_ = _pipeline("scenario_health_checks")
-    assert any(row["edge_type"] == "PRECEDES" for row in graph["edges"])
+    # Инвариант A′ (T1/T2): ребро PRECEDES создаётся только при объявленной
+    # гарантии домена часов и несёт основание; порядок списка основанием не является.
+    from tools.vnext.scenarios.runtime import WAVE1_CLOCK_GUARANTEE
+    samples, observations, events, *_ = _pipeline("scenario_health_checks")
+    graph = build_interaction_graph(observations, events, clock_guarantees={WAVE1_CLOCK_GUARANTEE["domain"]: WAVE1_CLOCK_GUARANTEE})
+    precedes = [row for row in graph["edges"] if row["edge_type"] == "PRECEDES"]
+    assert precedes and all(row.get("basis") for row in precedes)
     assert any(row["count"] > 1 and len(row["observation_ids"]) == 2 for row in graph["edges"])
 
 
@@ -144,12 +149,16 @@ def test_correlation_is_deterministic_and_preserves_unknown():
     ("2026-01-01T00:00:08Z", "2026-01-01T00:00:11Z", "2026-01-01T00:00:10Z", "LATE_ACCEPTED"),
     ("2026-01-01T00:00:01Z", "2026-01-01T00:00:11Z", "2026-01-01T00:00:10Z", "TOO_LATE"),
     ("2026-01-01T00:00:08Z", None, "2026-01-01T00:00:10Z", "UNKNOWN_ORDER"),
+    ("2026-01-01T00:00:08Z", "2026-01-01T00:00:11Z", None, "NOT_APPLICABLE"),
 ])
 def test_correlate_distinguishes_event_ingest_and_watermark(event_time, ingest_time, watermark, expected):
+    # Инвариант A′ (T4/T5): watermark только внешний; пакетный режим без
+    # watermark — NOT_APPLICABLE, а не опоздание; TOO_LATE не отменяет offline_eligible.
     _, observations, _, graph, features, detections = _pipeline("scenario_health_checks")
     observations = [_retime_observation(row, event_time, ingest_time) for row in observations]
     result = correlate(observations, features, detections, graph, None, allowed_lateness_seconds=5, watermark=watermark)
-    assert result["ordering_statuses"] == [expected]
+    assert {row["stream_fitness"] for row in result["stream_assessment"]} == {expected}
+    assert all(row["offline_eligible"] for row in result["stream_assessment"] if row["stream_fitness"] != "UNKNOWN_ORDER" or ingest_time)
 
 
 def test_local_unknown_can_be_improved_by_multi_window_evidence():

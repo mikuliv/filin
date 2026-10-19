@@ -28,6 +28,12 @@ from tools.vnext.telemetry import (
 )
 
 
+# Явная гарантия источника для домена упорядочения wave1-loopback: события
+# генерируются одним локальным процессом с монотонной последовательностью.
+# Только при такой явной гарантии sequence является доказательством порядка (T1).
+WAVE1_CLOCK_GUARANTEE = {"domain": "wave1-loopback", "sequence_monotonic": True, "epsilon_seconds": 0.001}
+
+
 @dataclass(frozen=True)
 class SafetyLimits:
     max_requests: int = 48

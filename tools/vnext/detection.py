@@ -147,10 +147,8 @@ def detect(feature_bundle: dict[str, Any], configuration: dict[str, Any] | None 
         decision = max(output["scores"], key=output["scores"].get) if output["scores"] else None
         item = _evidence(output["detector_id"], max(output["scores"].values(), default=0.0), decision or "insufficient_evidence", "context_only", decision, "detector_rationale")
         item["evidence_type"] = "detector_rationale"; evidence_by_id[item["evidence_id"]] = item
-    for hypothesis in hypotheses:
-        item = _evidence("combined_hypothesis_support", hypothesis["support_score"], f"rank={hypothesis['rank']}", "supports", hypothesis["taxonomy_node_id"], "ranked_hypothesis")
-        item["evidence_type"] = "hypothesis"; evidence_by_id[item["evidence_id"]] = item
-        hypothesis["evidence_refs"].append(item["evidence_id"])
+    # D1: свидетельство, построенное из агрегированной оценки гипотезы, не порождается
+    # и не попадает в evidence_refs этой же гипотезы (правило R2 семантической политики).
     family = hypotheses[0]["taxonomy_node_id"].rsplit(".",1)[0] if hypotheses else None
     base={"schema_version":"detection_result_v2","feature_bundle_ref":{"feature_bundle_id":feature_bundle["feature_bundle_id"],"canonical_digest":feature_bundle["canonical_digest"]},"stages":{"suspiciousness":suspicious,"behavioral_family":family,"specific_behavior":hypotheses[0]["taxonomy_node_id"] if known else None},"known_behavior":known,"hypotheses":hypotheses,
           "detector_outputs":[{"detector_id":o["detector_id"],"score":max(o["scores"].values(),default=0.0),"decision":max(o["scores"],key=o["scores"].get) if o["scores"] else "insufficient_evidence","distance":o["distance"],"artifact_digest":o["artifact_digest"]} for o in outputs],
@@ -175,6 +173,11 @@ def validate_explanation(value: dict[str, Any], result: dict[str, Any] | None = 
     validate_json_schema_instance("explanation_bundle_v2.schema.json",value); verify_digest(value)
     ids={item["evidence_id"] for item in value["evidence_items"]}
     if result and (value["detection_result_ref"] != result["result_id"] or set(result["evidence_refs"])-ids): raise ContractError("explanation evidence linkage mismatch")
+    # R2: ни одна гипотеза не подтверждается свидетельством из собственной оценки.
+    from .evidence import assert_no_self_support
+    items=value["evidence_items"]
+    for row in value["hypothesis_explanations"]:
+        assert_no_self_support(row["supporting_refs"], items, row["taxonomy_node_id"])
     return value
 
 

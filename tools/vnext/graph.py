@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from typing import Any
 
 from .contracts import ContractError, canonical_digest, validate_json_schema_instance
+from .evidence import SEMANTIC_POLICY_VERSION, interval_relation, observation_extent, parse_time, temporal_basis, to_iso
 from .telemetry import assert_no_ground_truth_leakage, verify_digest, with_digest
 
 
@@ -24,28 +25,69 @@ def _entity_node(node_id: str, entity_type: str, identity_scope: str) -> dict[st
     return {"node_id": node_id, "node_type": "entity", "entity_type": entity_type, "canonical_ref": None, "identity_scope": identity_scope}
 
 
-def _add_edge(edges: dict[tuple[str, str, str, str], dict[str, Any]], source: str, target: str, edge_type: str, timestamp: str, observation_id: str, direction: str = "directed") -> None:
+def _add_edge(edges: dict[tuple[str, str, str, str], dict[str, Any]], source: str, target: str, edge_type: str, timestamp: str, observation_id: str, direction: str = "directed", basis: dict[str, Any] | None = None) -> None:
     if edge_type not in EDGE_TYPES:
         raise ContractError("unsupported graph edge type")
     key = (source, target, edge_type, direction)
+    moment = to_iso(parse_time(timestamp))
     if key not in edges:
-        edges[key] = {"source": source, "target": target, "edge_type": edge_type, "first_seen": timestamp, "last_seen": timestamp, "count": 0, "observation_ids": [], "direction": direction}
+        edges[key] = {"source": source, "target": target, "edge_type": edge_type, "first_seen": moment, "last_seen": moment, "count": 0, "observation_ids": [], "direction": direction}
     edge = edges[key]; edge["count"] += 1
-    edge["first_seen"] = min(edge["first_seen"], timestamp); edge["last_seen"] = max(edge["last_seen"], timestamp)
+    edge["first_seen"] = min(edge["first_seen"], moment); edge["last_seen"] = max(edge["last_seen"], moment)
     edge["observation_ids"] = sorted(set(edge["observation_ids"] + [observation_id]))
+    if basis is not None:
+        edge["basis"] = basis
 
 
-def build_interaction_graph(observations: list[dict[str, Any]], event_windows: list[list[dict[str, Any]]], detections: list[dict[str, Any]] | None = None, *, docker_evidence_refs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def _observation_order(left: dict[str, Any], right: dict[str, Any], epsilon_seconds: float | None, domain: str | None) -> tuple[str, dict[str, Any] | None]:
+    """Отношение окон наблюдений по T1/T2 из нормализованных моментов времени.
+
+    Порядок утверждается только при объявленном epsilon; позиция во входном
+    списке основанием не является (T3). Возвращает (relation, basis|None).
+    """
+    left_extent, right_extent = observation_extent(left), observation_extent(right)
+    relation = interval_relation(left_extent, right_extent, epsilon_seconds)
+    if relation in {"PRECEDES", "PRECEDES_REVERSED"}:
+        if relation == "PRECEDES_REVERSED":
+            left_extent, right_extent = right_extent, left_extent
+        basis = temporal_basis(left_extent, right_extent, epsilon_seconds,
+                               [left["bundle_id"], right["bundle_id"]], domain=domain)
+        return relation, basis
+    return relation, None
+
+
+def _graph_epsilon(observations: list[dict[str, Any]], clock_guarantees: dict[str, dict[str, Any]] | None, clock_epsilon_seconds: float | None) -> tuple[float | None, str | None]:
+    """Объявленная точность часов: явный параметр либо гарантия общего домена окон."""
+    if clock_epsilon_seconds is not None:
+        return clock_epsilon_seconds, None
+    domains = {row["window"].get("ordering_domain") for row in observations}
+    if len(domains) == 1:
+        domain = next(iter(domains))
+        guarantee = (clock_guarantees or {}).get(domain)
+        if guarantee and guarantee.get("epsilon_seconds") is not None:
+            return float(guarantee["epsilon_seconds"]), domain
+    return None, None
+
+
+def build_interaction_graph(observations: list[dict[str, Any]], event_windows: list[list[dict[str, Any]]], detections: list[dict[str, Any]] | None = None, *, docker_evidence_refs: list[dict[str, Any]] | None = None, clock_guarantees: dict[str, dict[str, Any]] | None = None, clock_epsilon_seconds: float | None = None) -> dict[str, Any]:
     if len(observations) != len(event_windows) or not observations:
         raise ContractError("graph requires aligned observation and event windows")
     assert_no_ground_truth_leakage(observations); assert_no_ground_truth_leakage(event_windows)
+    epsilon, domain = _graph_epsilon(observations, clock_guarantees, clock_epsilon_seconds)
     nodes: dict[str, dict[str, Any]] = {}; edges: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    unknown_temporal_pairs: list[dict[str, Any]] = []
     for index, (observation, events) in enumerate(zip(observations, event_windows)):
         oid = observation["bundle_id"]
         nodes[oid] = {"node_id": oid, "node_type": "observation", "entity_type": None, "canonical_ref": observation["canonical_digest"], "identity_scope": "artifact"}
         if index:
             previous = observations[index - 1]
-            _add_edge(edges, previous["bundle_id"], oid, "PRECEDES", observation["window"]["start"], oid)
+            relation, basis = _observation_order(previous, observation, epsilon, domain)
+            if relation == "PRECEDES":
+                _add_edge(edges, previous["bundle_id"], oid, "PRECEDES", observation["window"]["start"], oid, basis=basis)
+            elif relation == "PRECEDES_REVERSED":
+                _add_edge(edges, oid, previous["bundle_id"], "PRECEDES", previous["window"]["start"], previous["bundle_id"], basis=basis)
+            else:
+                unknown_temporal_pairs.append({"left": previous["bundle_id"], "right": oid, "relation": relation})
         for event in events:
             timestamp = event["temporal"]["event_timestamp"]
             for ref in event["entity_refs"]:
@@ -81,14 +123,21 @@ def build_interaction_graph(observations: list[dict[str, Any]], event_windows: l
         for container_id in item.get("container_ids", []):
             entity = _ephemeral_entity_id("container", container_id)
             nodes.setdefault(entity, _entity_node(entity, "container", "ephemeral_graph_projection"))
-    base = {"schema_version": "interaction_graph_v1", "nodes": sorted(nodes.values(), key=lambda row: row["node_id"]), "edges": sorted(edges.values(), key=lambda row: (row["first_seen"], row["edge_type"], row["source"], row["target"])), "source_observations": [row["bundle_id"] for row in observations], "docker_evidence_refs": docker_refs}
+    base = {"schema_version": "interaction_graph_v2", "nodes": sorted(nodes.values(), key=lambda row: row["node_id"]), "edges": sorted(edges.values(), key=lambda row: (row["first_seen"], row["edge_type"], row["source"], row["target"])), "unknown_temporal_pairs": unknown_temporal_pairs, "source_observations": [row["bundle_id"] for row in observations], "docker_evidence_refs": docker_refs, "semantic_policy_version": SEMANTIC_POLICY_VERSION}
     result = with_digest(base, id_field="graph_id", id_prefix="graph")
     validate_interaction_graph(result)
     return result
 
 
 def validate_interaction_graph(graph: dict[str, Any]) -> dict[str, Any]:
-    validate_json_schema_instance("interaction_graph_v1.schema.json", graph); verify_digest(graph)
+    version = graph.get("schema_version")
+    if version == "interaction_graph_v1":
+        validate_json_schema_instance("interaction_graph_v1.schema.json", graph)
+    elif version == "interaction_graph_v2":
+        validate_json_schema_instance("interaction_graph_v2.schema.json", graph)
+    else:
+        raise ContractError("unsupported interaction graph version")
+    verify_digest(graph)
     node_ids = {row["node_id"] for row in graph["nodes"]}
     if len(node_ids) != len(graph["nodes"]) or any(row["node_type"] not in NODE_TYPES for row in graph["nodes"]):
         raise ContractError("invalid graph nodes")
@@ -106,6 +155,10 @@ def validate_interaction_graph(graph: dict[str, Any]) -> dict[str, Any]:
     for edge in graph["edges"]:
         if edge["edge_type"] not in EDGE_TYPES or edge["source"] not in node_ids or edge["target"] not in node_ids or edge["first_seen"] > edge["last_seen"] or edge["count"] < 1:
             raise ContractError("invalid typed temporal graph edge")
+        if version == "interaction_graph_v2" and edge["edge_type"] == "PRECEDES" and not edge.get("basis"):
+            raise ContractError("PRECEDES edge requires temporal basis (T2)")
+    if version == "interaction_graph_v2" and "unknown_temporal_pairs" not in graph:
+        raise ContractError("interaction_graph_v2 requires unknown_temporal_pairs")
     assert_no_ground_truth_leakage(graph)
     return graph
 
@@ -153,8 +206,15 @@ def attach_reasoning_nodes(graph: dict[str, Any], correlation: dict[str, Any], i
     end = correlation["time_range"]["end"]
     for observation in correlation["linked_observations"]:
         _add_edge(edge_map, correlation["correlation_id"], observation["bundle_id"], "ASSOCIATED_WITH", end, observation["bundle_id"])
-    if correlation["contradictory_evidence"]:
-        _add_edge(edge_map, correlation["correlation_id"], correlation["linked_observations"][-1]["bundle_id"], "CONTRADICTS", end, correlation["linked_observations"][-1]["bundle_id"])
+    # D6: CONTRADICTS привязывается к наблюдениям-источникам противоречия,
+    # а не к последнему связанному наблюдению.
+    contradiction_sources = sorted({ref for row in correlation["contradictory_evidence"] for ref in row.get("observation_refs", [])})
+    for target in contradiction_sources:
+        if target in nodes:
+            _add_edge(edge_map, correlation["correlation_id"], target, "CONTRADICTS", end, target)
     _add_edge(edge_map, incident["candidate_id"], correlation["correlation_id"], "SUPPORTED_BY", end, correlation["linked_observations"][-1]["bundle_id"])
-    base={"schema_version":"interaction_graph_v1","nodes":sorted(nodes.values(),key=lambda row:row["node_id"]),"edges":sorted(edge_map.values(),key=lambda row:(row["first_seen"],row["edge_type"],row["source"],row["target"])),"source_observations":graph["source_observations"],"docker_evidence_refs":graph["docker_evidence_refs"]}
+    version = graph["schema_version"]
+    base={"schema_version":version,"nodes":sorted(nodes.values(),key=lambda row:row["node_id"]),"edges":sorted(edge_map.values(),key=lambda row:(row["first_seen"],row["edge_type"],row["source"],row["target"])),"source_observations":graph["source_observations"],"docker_evidence_refs":graph["docker_evidence_refs"]}
+    if version == "interaction_graph_v2":
+        base["unknown_temporal_pairs"]=deepcopy(graph.get("unknown_temporal_pairs", [])); base["semantic_policy_version"]=graph["semantic_policy_version"]
     result=with_digest(base,id_field="graph_id",id_prefix="graph"); return validate_interaction_graph(result)

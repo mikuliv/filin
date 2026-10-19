@@ -129,8 +129,12 @@ def test_detection_uses_no_ground_truth_ranks_hypotheses_and_links_evidence(samp
     assert [row["support_score"] for row in result["hypotheses"]] == sorted([row["support_score"] for row in result["hypotheses"]], reverse=True)
     evidence_ids = {row["evidence_id"] for row in explanation["evidence_items"]}
     assert set(result["evidence_refs"]) <= evidence_ids
-    assert {row["evidence_type"] for row in explanation["evidence_items"]} == {"raw", "feature", "detector_rationale", "hypothesis"}
-    assert all(explanation["layers"].values())
+    # Инвариант A′ (R2, дефект D1): свидетельство типа hypothesis, построенное
+    # из агрегированной оценки самой гипотезы, не порождается; слой
+    # hypothesis_refs объяснения пуст — гипотезы не подтверждают сами себя.
+    assert {row["evidence_type"] for row in explanation["evidence_items"]} == {"raw", "feature", "detector_rationale"}
+    assert explanation["layers"]["hypothesis_refs"] == []
+    assert all(explanation["layers"][name] for name in ("raw_evidence_refs", "feature_evidence_refs", "detector_rationale_refs"))
     assert any(row["direction"] == "contradicts" for row in explanation["evidence_items"])
 
 

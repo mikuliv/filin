@@ -5,8 +5,12 @@ from collections import defaultdict
 from datetime import datetime
 from typing import Any
 
-from .context import context_fact_state, ordering_status
+from .context import context_fact_state, ordering_status, stream_fitness
 from .contracts import ContractError, canonical_digest, validate_json_schema_instance
+from .evidence import (
+    SEMANTIC_POLICY_VERSION, dependency_classes, derived_evidence_id, extent_hull,
+    interval_relation, observation_extent, parse_time, temporal_basis, to_iso,
+)
 from .graph import validate_interaction_graph
 from .telemetry import validate_observation_bundle, verify_digest, with_digest
 
@@ -39,25 +43,64 @@ def _active_context(context: dict[str, Any] | None, fact_type: str, as_of: str) 
     return [fact for fact in context["facts"] if fact["fact_type"] == fact_type and context_fact_state(fact, as_of, stale_after_seconds=86400) == "ACTIVE"]
 
 
-def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]], detections: list[dict[str, Any]], graph: dict[str, Any], context: dict[str, Any] | None, *, allowed_lateness_seconds: float = 10, watermark: str | None = None) -> dict[str, Any]:
+def _feature_ref(bundle: dict[str, Any]) -> dict[str, Any]:
+    return {"ref_type": "feature_bundle", "feature_bundle_id": bundle["feature_bundle_id"], "canonical_digest": bundle["canonical_digest"]}
+
+
+def _context_ref(fact: dict[str, Any]) -> dict[str, Any]:
+    return {"ref_type": "context_fact", "fact_id": fact["fact_id"], "canonical_digest": fact["canonical_digest"]}
+
+
+def _edge_ref(edge: dict[str, Any], graph: dict[str, Any]) -> dict[str, Any]:
+    return {"ref_type": "graph_edge", "edge_digest": canonical_digest(edge), "graph_id": graph["graph_id"]}
+
+
+def _windows_extent(observations: list[dict[str, Any]]) -> list[str] | None:
+    return extent_hull([observation_extent(row) for row in observations])
+
+
+def _evidence_item(kind: str, value: Any, derived_from: list[dict[str, Any]], observation_refs: list[str], time_extent: list[str] | None, *, prefix: str = "cev") -> dict[str, Any]:
+    refs = sorted(set(observation_refs))
+    return {"evidence_id": derived_evidence_id(prefix, kind, value, derived_from), "kind": kind, "value": value,
+            "derived_from": derived_from, "observation_refs": refs, "time_extent": time_extent}
+
+
+def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]], detections: list[dict[str, Any]], graph: dict[str, Any], context: dict[str, Any] | None, *, allowed_lateness_seconds: float = 10, watermark: str | None = None, clock_epsilon_seconds: float | None = None) -> dict[str, Any]:
     if not (len(observations) == len(features) == len(detections)) or len(observations) < 2:
         raise ContractError("correlation requires aligned multiple windows")
     assert_correlation_leakage_free([observations, features, detections, graph, context]); validate_interaction_graph(graph)
     for observation in observations: validate_observation_bundle(observation)
     network = _groups(features, "network_context_v1"); temporal = _groups(features, "temporal_v1"); auth = _groups(features, "authentication_v1"); http = _groups(features, "http_behavior_v1"); graph_groups = _groups(features, "interaction_graph_v1")
+    network_bundles = [bundle for bundle in features for group in bundle["groups"] if group["group_id"] == "network_context_v1" and group["status"] == "AVAILABLE"]
+    auth_bundles = [bundle for bundle in features for group in bundle["groups"] if group["group_id"] == "authentication_v1" and group["status"] == "AVAILABLE"]
+    bundle_observation = {bundle["feature_bundle_id"]: observation["bundle_id"] for bundle, observation in zip(features, observations)}
     evidence: list[dict[str, Any]] = []; contradictions: list[dict[str, Any]] = []; scored: dict[str, float] = defaultdict(float)
+    evidence_for: dict[str, list[str]] = defaultdict(list); unknowns: list[dict[str, Any]] = []
+    network_refs = [_feature_ref(bundle) for bundle in network_bundles]
+    network_obs = [bundle_observation[bundle["feature_bundle_id"]] for bundle in network_bundles]
+    network_obs_rows = [observation for observation, bundle in zip(observations, features) if bundle in network_bundles]
     recurrence = _mean(network, "cross_window_recurrence"); port_fanout = max((row.get("port_fan_out", 0) for row in network), default=0); endpoint_stability = _mean(network, "endpoint_stability")
     if port_fanout > 1:
-        scored["reconnaissance_progression"] += min(0.55, port_fanout/10); evidence.append({"evidence_id":"corr_recon_fanout","kind":"network_context","value":port_fanout})
+        scored["reconnaissance_progression"] += min(0.55, port_fanout/10)
+        item = _evidence_item("network_context", port_fanout, network_refs, network_obs, _windows_extent(network_obs_rows))
+        evidence.append(item); evidence_for["reconnaissance_progression"].append(item["evidence_id"])
     if recurrence > 0:
-        scored["reconnaissance_progression"] += 0.35*recurrence; evidence.append({"evidence_id":"corr_recurrence","kind":"historical_recurrence","value":recurrence})
+        scored["reconnaissance_progression"] += 0.35*recurrence
+        item = _evidence_item("historical_recurrence", recurrence, network_refs, network_obs, _windows_extent(network_obs_rows))
+        evidence.append(item); evidence_for["reconnaissance_progression"].append(item["evidence_id"])
     failures = sum(row.get("failure_count", 0) for row in auth); accounts = max((row.get("unique_accounts", 0) for row in auth), default=0)
     if failures:
-        scored["credential_abuse_recurrence"] = min(0.8, failures/8 + accounts/8); evidence.append({"evidence_id":"corr_auth_failures","kind":"feature","value":failures})
+        scored["credential_abuse_recurrence"] = min(0.8, failures/8 + accounts/8)
+        auth_refs = [_feature_ref(bundle) for bundle in auth_bundles]
+        auth_obs = [bundle_observation[bundle["feature_bundle_id"]] for bundle in auth_bundles]
+        auth_obs_rows = [observation for observation, bundle in zip(observations, features) if bundle in auth_bundles]
+        item = _evidence_item("feature", failures, auth_refs, auth_obs, _windows_extent(auth_obs_rows))
+        evidence.append(item); evidence_for["credential_abuse_recurrence"].append(item["evidence_id"])
     periodicity = _mean(temporal, "periodicity_score"); path_repeat = _mean(http, "repeated_path_ratio")
     if recurrence > 0 and endpoint_stability > 0:
         scored["c2_like_persistence"] = min(0.85, 0.3*recurrence + 0.25*endpoint_stability + 0.2*periodicity + 0.15*path_repeat)
-        evidence.append({"evidence_id":"corr_endpoint_persistence","kind":"entity_relationship","value":endpoint_stability})
+        item = _evidence_item("entity_relationship", endpoint_stability, network_refs, network_obs, _windows_extent(network_obs_rows))
+        evidence.append(item); evidence_for["c2_like_persistence"].append(item["evidence_id"])
     end = max(row["window"]["end"] for row in observations)
     approved = _active_context(context, "approved_scanner_role", end); monitoring = _active_context(context, "monitoring_system_role", end); expected = _active_context(context, "expected_communication_relationship", end); maintenance = _active_context(context, "maintenance_window", end)
     new_targets = float(network[-1].get("new_target_ratio", 0)) if network else 0.0
@@ -69,31 +112,68 @@ def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]]
         if recurrence > 0: role_support += 0.25*recurrence
         if maintenance: role_support += 0.1
         scored["benign_monitoring"] = role_support
-        evidence.append({"evidence_id":"corr_context_role","kind":"context_fact","value":"active_declared_role"})
+        role_facts = approved + monitoring + expected + maintenance
+        role_refs = [_context_ref(fact) for fact in role_facts]
+        role_extent = extent_hull([(parse_time(fact["first_seen"]), parse_time(fact["last_seen"])) for fact in role_facts])
+        item = _evidence_item("context_fact", "active_declared_role", role_refs, [], role_extent)
+        evidence.append(item); evidence_for["benign_monitoring"].append(item["evidence_id"])
         if new_targets > overlap or port_fanout > max(2.0, _mean(network[:-1], "port_fan_out") * 1.5 if len(network)>1 else 2.0):
             context_drift = True
-            contradictions.append({"evidence_id":"corr_context_drift","kind":"context_poisoning_guard","value":{"new_target_ratio":new_targets,"historical_overlap":overlap,"port_fan_out":port_fanout}})
-            scored["benign_monitoring"] *= 0.35
+            drift_value = {"new_target_ratio": new_targets, "historical_overlap": overlap, "port_fan_out": port_fanout}
+            drift_refs = role_refs + ([_feature_ref(network_bundles[-1])] if network_bundles else [])
+            drift_obs = [bundle_observation[network_bundles[-1]["feature_bundle_id"]]] if network_bundles else []
+            item = _evidence_item("context_poisoning_guard", drift_value, drift_refs, drift_obs, _windows_extent(network_obs_rows[-1:]) if network_obs_rows else role_extent, prefix="ccx")
+            contradictions.append(item)
         else:
             if approved and "reconnaissance_progression" in scored: scored["reconnaissance_progression"] *= 0.45
             if monitoring and expected and "c2_like_persistence" in scored: scored["c2_like_persistence"] *= 0.65
     auth_edges = [row for row in graph["edges"] if row["edge_type"] == "AUTHENTICATED_TO"]
     service_edges = [row for row in graph["edges"] if row["edge_type"] == "ACCESSED_SERVICE"]
-    if auth_edges and service_edges and any(a["last_seen"] <= s["first_seen"] for a in auth_edges for s in service_edges):
-        scored["possible_lateral_activity"] = min(0.8, 0.35 + 0.1*len(auth_edges) + 0.05*len(service_edges)); evidence.append({"evidence_id":"corr_auth_then_service","kind":"temporal_relation","value":True})
+    # D4: соединяющая сущность обязательна (L1); время доказывается по T1 (L2);
+    # повторные рёбра той же пары сущностей учитываются один раз (L4).
+    qualified = [(a, s) for a in auth_edges for s in service_edges if a["target"] == s["target"]]
+    if auth_edges and service_edges and not qualified:
+        unknowns.append({"kind": "lateral_identity_unresolved", "limitation": "cross-protocol service identity unresolved",
+                         "auth_edge_count": len(auth_edges), "service_edge_count": len(service_edges)})
+    proven_pairs = []
+    for auth_edge, service_edge in qualified:
+        relation = interval_relation((parse_time(auth_edge["first_seen"]), parse_time(auth_edge["last_seen"])),
+                                     (parse_time(service_edge["first_seen"]), parse_time(service_edge["last_seen"])),
+                                     clock_epsilon_seconds)
+        if relation == "PRECEDES":
+            proven_pairs.append((auth_edge, service_edge))
+    if qualified and not proven_pairs:
+        unknowns.append({"kind": "lateral_temporal_order_unproven", "qualified_pair_count": len(qualified)})
+    if proven_pairs:
+        unique_auth = {canonical_digest(a) for a, _ in proven_pairs}; unique_service = {canonical_digest(s) for _, s in proven_pairs}
+        scored["possible_lateral_activity"] = min(0.8, 0.35 + 0.1*len(unique_auth) + 0.05*len(unique_service))
+        edge_refs = [_edge_ref(edge, graph) for pair in proven_pairs for edge in pair]
+        edge_extent = extent_hull([(parse_time(edge["first_seen"]), parse_time(edge["last_seen"])) for pair in proven_pairs for edge in pair])
+        lateral_obs = sorted({ref for pair in proven_pairs for edge in pair for ref in edge["observation_ids"]})
+        item = _evidence_item("temporal_relation", True, edge_refs, lateral_obs, edge_extent)
+        evidence.append(item); evidence_for["possible_lateral_activity"].append(item["evidence_id"])
     ranked = sorted(scored.items(), key=lambda row: (-row[1], row[0])); top = ranked[0][1] if ranked else 0.0; margin = top-(ranked[1][1] if len(ranked)>1 else 0.0)
     reasons = []
     if top < 0.6: reasons.append("insufficient_support")
     if len(ranked)>1 and margin < 0.12: reasons.append("ambiguous_hypotheses")
     if contradictions and ranked and ranked[0][0] == "benign_monitoring": reasons.append("context_drift")
-    hypotheses = [{"hypothesis_id": name, "support_score": score, "evidence_refs": [row["evidence_id"] for row in evidence if (name.startswith("reconnaissance") and row["evidence_id"].startswith("corr_recon")) or (name.startswith("credential") and row["evidence_id"]=="corr_auth_failures") or (name.startswith("c2") and row["evidence_id"]=="corr_endpoint_persistence") or (name=="benign_monitoring" and row["evidence_id"]=="corr_context_role") or (name=="possible_lateral_activity" and row["evidence_id"]=="corr_auth_then_service")], "alternative": index>0} for index,(name,score) in enumerate(ranked)]
-    event_times = [row["temporal_summary"]["event_time"] for row in observations if row["temporal_summary"]["event_time"]]
-    effective_watermark = watermark or (max(event_times) if event_times else None)
-    statuses = sorted({ordering_status(row["temporal_summary"]["event_time"], row["temporal_summary"]["ingest_time"], effective_watermark, allowed_lateness_seconds) for row in observations})
-    temporal_relations = [{"relation":"PRECEDES","left":a["bundle_id"],"right":b["bundle_id"]} for a,b in zip(observations, observations[1:])]
+    hypotheses = [{"hypothesis_id": name, "support_score": score, "evidence_refs": evidence_for.get(name, []), "alternative": index>0} for index,(name,score) in enumerate(ranked)]
+    temporal_relations: list[dict[str, Any]] = []
+    for left, right in zip(observations, observations[1:]):
+        relation = interval_relation(observation_extent(left), observation_extent(right), clock_epsilon_seconds)
+        if relation in {"PRECEDES", "PRECEDES_REVERSED"}:
+            proven_left, proven_right = (left, right) if relation == "PRECEDES" else (right, left)
+            basis = temporal_basis(observation_extent(proven_left), observation_extent(proven_right), clock_epsilon_seconds,
+                                   [left["bundle_id"], right["bundle_id"]])
+            temporal_relations.append({"relation": "PRECEDES", "left": proven_left["bundle_id"], "right": proven_right["bundle_id"], "basis": basis})
+        else:
+            unknowns.append({"kind": "observation_order_unproven", "left": left["bundle_id"], "right": right["bundle_id"], "relation": relation})
+    stream_assessment = [{"bundle_id": row["bundle_id"],
+                          "stream_fitness": stream_fitness(row["temporal_summary"]["event_time"], row["temporal_summary"]["ingest_time"], watermark, allowed_lateness_seconds),
+                          "offline_eligible": bool(row["temporal_summary"]["event_time"] and row["temporal_summary"]["ingest_time"])} for row in observations]
     entities = sorted({node["node_id"] for node in graph["nodes"] if node["node_type"] == "entity"})
-    base = {"schema_version":"correlation_result_v1","linked_observations":[{"bundle_id":row["bundle_id"],"canonical_digest":row["canonical_digest"]} for row in observations],"linked_feature_bundles":[{"feature_bundle_id":row["feature_bundle_id"],"canonical_digest":row["canonical_digest"]} for row in features],"linked_detection_results":[{"result_id":row["result_id"],"canonical_digest":row["canonical_digest"]} for row in detections],"graph_ref":{"graph_id":graph["graph_id"],"canonical_digest":graph["canonical_digest"]},"context_ref":{"profile_id":context["profile_id"],"canonical_digest":context["canonical_digest"]} if context else None,"involved_entities":entities,"time_range":{"start":min(row["window"]["start"] for row in observations),"end":end},"hypotheses":hypotheses,"supporting_evidence":evidence,"contradictory_evidence":contradictions,"temporal_relations":temporal_relations,"support_score":top,"abstention":{"abstained":bool(reasons),"reasons":reasons,"final_state":"UNKNOWN" if reasons else "CONTEXTUAL_HYPOTHESIS"},"maturity":"implemented","ordering_statuses":statuses}
-    result = with_digest(base,id_field="correlation_id",id_prefix="correlation"); validate_json_schema_instance("correlation_result_v1.schema.json",result); verify_digest(result); assert_correlation_leakage_free(result)
+    base = {"schema_version":"correlation_result_v2","linked_observations":[{"bundle_id":row["bundle_id"],"canonical_digest":row["canonical_digest"]} for row in observations],"linked_feature_bundles":[{"feature_bundle_id":row["feature_bundle_id"],"canonical_digest":row["canonical_digest"]} for row in features],"linked_detection_results":[{"result_id":row["result_id"],"canonical_digest":row["canonical_digest"]} for row in detections],"graph_ref":{"graph_id":graph["graph_id"],"canonical_digest":graph["canonical_digest"]},"context_ref":{"profile_id":context["profile_id"],"canonical_digest":context["canonical_digest"]} if context else None,"involved_entities":entities,"time_range":{"start":min(row["window"]["start"] for row in observations),"end":end},"hypotheses":hypotheses,"supporting_evidence":evidence,"contradictory_evidence":contradictions,"temporal_relations":temporal_relations,"unknowns":unknowns,"support_score":top,"abstention":{"abstained":bool(reasons),"reasons":reasons,"final_state":"UNKNOWN" if reasons else "CONTEXTUAL_HYPOTHESIS"},"maturity":"implemented","temporal_policy":{"clock_epsilon_seconds":clock_epsilon_seconds,"watermark":watermark,"allowed_lateness_seconds":allowed_lateness_seconds},"stream_assessment":stream_assessment,"evidence_dependency_classes":{"diagnostic_only":True,"classes":dependency_classes(evidence)},"semantic_policy_version":SEMANTIC_POLICY_VERSION}
+    result = with_digest(base,id_field="correlation_id",id_prefix="correlation"); validate_json_schema_instance("correlation_result_v2.schema.json",result); verify_digest(result); assert_correlation_leakage_free(result)
     return result
 
 
@@ -116,13 +196,39 @@ def map_attack_evidence(correlation: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_attack_chain(correlation: dict[str, Any]) -> dict[str, Any]:
+    if correlation.get("schema_version") != "correlation_result_v2":
+        raise ContractError("attack chain requires correlation_result_v2")
     ordered_names=[name for name in ("reconnaissance_progression","credential_abuse_recurrence","possible_lateral_activity","c2_like_persistence") if any(row["hypothesis_id"]==name for row in correlation["hypotheses"])]
-    stages=[]
+    evidence_by_id={row["evidence_id"]:row for row in correlation["supporting_evidence"]}
+    epsilon=correlation["temporal_policy"]["clock_epsilon_seconds"]
+    stages=[]; unknowns=[]
     for index,name in enumerate(ordered_names):
         hypothesis=next(row for row in correlation["hypotheses"] if row["hypothesis_id"]==name)
-        stages.append({"stage_index":index,"behavior_hypothesis":name,"linked_entities":correlation["involved_entities"],"evidence":hypothesis["evidence_refs"],"temporal_relation":"PRECEDES" if index else "START","support_score":hypothesis["support_score"]})
-    base={"schema_version":"attack_chain_hypothesis_v1","stages":stages,"alternatives":[row["hypothesis_id"] for row in correlation["hypotheses"] if row["hypothesis_id"] not in ordered_names],"support_score":correlation["support_score"],"status":"hypothesis"}
-    result=with_digest(base,id_field="chain_id",id_prefix="chain"); validate_json_schema_instance("attack_chain_hypothesis_v1.schema.json",result); verify_digest(result); return result
+        extents=[evidence_by_id[ref]["time_extent"] for ref in hypothesis["evidence_refs"] if ref in evidence_by_id and evidence_by_id[ref]["time_extent"]]
+        if extents:
+            start=min(parse_time(row[0]) for row in extents); end=max(parse_time(row[1]) for row in extents)
+            extent=[to_iso(start),to_iso(end)]
+        else:
+            extent=None; unknowns.append({"stage_index":index,"kind":"ordering_unproven","behavior_hypothesis":name})
+        stages.append({"stage_index":index,"behavior_hypothesis":name,"linked_entities":correlation["involved_entities"],"evidence":hypothesis["evidence_refs"],"temporal_extent":extent,"support_score":hypothesis["support_score"]})
+    # D3: доказанные временные отношения вычисляются по T1/T2 из экстентов стадий;
+    # шаблонный порядок — только гипотеза, не факт наблюдения.
+    temporal_links=[]
+    for left,right in zip(stages,stages[1:]):
+        link={"left_stage":left["stage_index"],"right_stage":right["stage_index"]}
+        if left["temporal_extent"] and right["temporal_extent"] and epsilon is not None:
+            relation=interval_relation((parse_time(left["temporal_extent"][0]),parse_time(left["temporal_extent"][1])),(parse_time(right["temporal_extent"][0]),parse_time(right["temporal_extent"][1])),epsilon)
+            if relation in {"PRECEDES","PRECEDES_REVERSED"}:
+                proven_left,proven_right=(left,right) if relation=="PRECEDES" else (right,left)
+                basis=temporal_basis((parse_time(proven_left["temporal_extent"][0]),parse_time(proven_left["temporal_extent"][1])),(parse_time(proven_right["temporal_extent"][0]),parse_time(proven_right["temporal_extent"][1])),epsilon,[row["behavior_hypothesis"] for row in (proven_left,proven_right)])
+                temporal_links.append({**link,"relation":"PRECEDES","left_stage":proven_left["stage_index"],"right_stage":proven_right["stage_index"],"basis":basis})
+            else:
+                temporal_links.append({**link,"relation":relation})
+        else:
+            temporal_links.append({**link,"relation":"UNKNOWN"})
+    template_order={"order":["reconnaissance_progression","credential_abuse_recurrence","possible_lateral_activity","c2_like_persistence"],"basis":"canonical_template","hypothesis_only":True}
+    base={"schema_version":"attack_chain_hypothesis_v2","stages":stages,"temporal_links":temporal_links,"template_order":template_order,"unknowns":unknowns,"alternatives":[row["hypothesis_id"] for row in correlation["hypotheses"] if row["hypothesis_id"] not in ordered_names],"support_score":correlation["support_score"],"status":"hypothesis","semantic_policy_version":SEMANTIC_POLICY_VERSION}
+    result=with_digest(base,id_field="chain_id",id_prefix="chain"); validate_json_schema_instance("attack_chain_hypothesis_v2.schema.json",result); verify_digest(result); return result
 
 
 def build_incident_candidate(correlation: dict[str, Any], attack_mapping: dict[str, Any], chain: dict[str, Any]) -> dict[str, Any]:

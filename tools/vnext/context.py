@@ -101,6 +101,18 @@ def ordering_status(event_time: str | None, ingest_time: str | None, watermark: 
     return "TOO_LATE"
 
 
+def stream_fitness(event_time: str | None, ingest_time: str | None, watermark: str | None, allowed_lateness_seconds: float) -> str:
+    """Пригодность события для потокового решения (T4/T5).
+
+    Watermark задаётся только извне (потоковый режим). В пакетном режиме
+    watermark отсутствует — это НЕ опоздание: статус NOT_APPLICABLE.
+    Пригодность для офлайн-анализа этим статусом не определяется.
+    """
+    if watermark is None:
+        return "NOT_APPLICABLE"
+    return ordering_status(event_time, ingest_time, watermark, allowed_lateness_seconds)
+
+
 def network_context_feature_values(events: list[dict[str, Any]], historical_events: list[dict[str, Any]] | None = None) -> dict[str, float]:
     flows = [row for row in events if row["event_type"] == "network.flow"]
     history = [row for row in (historical_events or []) if row["event_type"] == "network.flow"]
