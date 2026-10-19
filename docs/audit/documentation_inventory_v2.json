@@ -16,7 +16,7 @@
     "redirect_count": 14,
     "broken_link_count": 0,
     "broken_anchor_count": 0,
-    "tracked_link_count": 1253,
+    "tracked_link_count": 1256,
     "generated_link_count": 0,
     "local_only_link_count": 0
   },
@@ -997,7 +997,7 @@
       "recommended_action": "maintain",
       "actual_action": "created",
       "sha256_before": null,
-      "sha256_after": "b6cc97745fe8ca4ea518ce6dab658d7d54ae64e2bd7ee70e8fb12d117056d600"
+      "sha256_after": "bbc9bdc2020b37033f85db207fcad2fef3cf05eed6f6c65ec555941089994b03"
     },
     {
       "path": "docs/architecture/filin-vnext-docker-integration-lab.md",
@@ -1748,7 +1748,7 @@
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "13bf181e4b15e3f44b39087eaf626dfe52d0eda29050a77d44dff99220fb4cc6",
-      "sha256_after": "ede837b1c2d96041f555b72309db7eb286e3f71b97439146b74be40a0ca7c695"
+      "sha256_after": "98b65a1f26e2afcdafb7b88ed0f03719df0432b9a78ea9b52d6c95d3dfd523ae"
     },
     {
       "path": "docs/audit/documentation_navigation_acceptance_v2.md",
@@ -2338,15 +2338,15 @@
       "terminology_findings": [],
       "broken_links": [],
       "broken_anchors": [],
-      "tracked_link_count": 368,
+      "tracked_link_count": 371,
       "generated_link_count": 0,
       "local_only_link_count": 0,
       "incoming_link_count": 9,
-      "outgoing_link_count": 368,
+      "outgoing_link_count": 371,
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "3baa92ef57bde83caffd8e77888ae4bfd1a3239d6af043f3cf055b8969effc48",
-      "sha256_after": "3f52e7fd1fa724859a0f590f43f8c16e96a1434af6becec7280f1cb7849a7eca"
+      "sha256_after": "bc6aa8ded16e8b7fe9b8223538e4b4f2e944412938aedf48b35ed20e41b7c4a3"
     },
     {
       "path": "docs/contracts/operator_projection_v1.md",

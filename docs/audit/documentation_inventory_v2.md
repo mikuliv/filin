@@ -12,7 +12,7 @@
 - Заменённых: **0**; замороженных подтверждающих материалов: **82**.
 - Устаревших отметок содержательной проверки среди пересмотренных документов: **0**.
 - Созданных: **128**; переписанных: **147**; перенаправлений: **14**.
-- Переносимых ссылок на отслеживаемые файлы: **1253**; на воспроизводимо создаваемые файлы: **0**.
+- Переносимых ссылок на отслеживаемые файлы: **1256**; на воспроизводимо создаваемые файлы: **0**.
 - Только локальных целей: **0**; сломанных ссылок: **0**; отсутствующих якорей: **0**.
 
 ## Документы
@@ -41,7 +41,7 @@
 | `docs/architecture/detection-and-runtime-track.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `02271c838d4f` | `5915f3e8dace` |
 | `docs/architecture/detection-pipeline.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `ceb4f5ee4f36` | `010b23ae7ac6` |
 | `docs/architecture/end-to-end-data-flow.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `f67a85cf8804` | `66ce7db485d8` |
-| `docs/architecture/filin-vnext-correlation-and-incident-architecture.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `b6cc97745fe8` |
+| `docs/architecture/filin-vnext-correlation-and-incident-architecture.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `bbc9bdc2020b` |
 | `docs/architecture/filin-vnext-docker-integration-lab.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `cebaf5aa5725` |
 | `docs/architecture/filin-vnext-engineering-research-plan.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `1f9948d05609` |
 | `docs/architecture/filin-vnext-feature-and-detection-architecture.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `2606aef4655d` |
@@ -58,7 +58,7 @@
 | `docs/architecture/storage-and-artifacts.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `ad149485cfc2` | `65c0fdd2afa7` |
 | `docs/architecture/trust-boundaries.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `1f133afa2697` | `5a0ad4d04e37` |
 | `docs/audit/documentation_inventory.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `c23a3c126926` | `5dd51395480d` |
-| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `ede837b1c2d9` |
+| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `98b65a1f26e2` |
 | `docs/audit/documentation_navigation_acceptance_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `1839146eb403` | `0a2128eb392b` |
 | `docs/audit/documentation_path_migration_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `cb437745bba4` | `800dda44df9e` |
 | `docs/audit/documentation_refactor_plan_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `8ca9d2c1f48b` | `acca03b47388` |
@@ -72,7 +72,7 @@
 | `docs/code-origin-audit.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `556db0491996` | `9951ca106598` |
 | `docs/contracts/connector_ingress_ack_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `ac3174d6e452` | `26fc213d0ce6` |
 | `docs/contracts/connector_ingress_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `d47c2c1c4ace` | `0b4d79b003a4` |
-| `docs/contracts/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `3baa92ef57bd` | `3f52e7fd1fa7` |
+| `docs/contracts/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `3baa92ef57bd` | `bc6aa8ded16e` |
 | `docs/contracts/operator_projection_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `f986ab48a46f` | `6dfb3d6f6909` |
 | `docs/contracts/receiver_batch_ack_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `d5df61679a88` | `b6ef66268f04` |
 | `docs/contracts/rehearsal_observability_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `c8ca814fb2b0` | `2af436cebaea` |
