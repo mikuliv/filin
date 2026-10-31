@@ -15,7 +15,7 @@ from .contracts import ContractError, canonical_digest
 
 # Версия внешней семантической политики (contracts/vnext/semantic_policy_v1.json).
 # Встраивается в новые v2-контракты; старые контракты ссылаются на неё извне.
-SEMANTIC_POLICY_VERSION = "1.1.0"
+SEMANTIC_POLICY_VERSION = "1.2.0"
 
 STREAM_FITNESS_STATES = {"ON_TIME", "LATE_ACCEPTED", "TOO_LATE", "UNKNOWN_ORDER", "NOT_APPLICABLE"}
 TEMPORAL_RELATIONS = {"PRECEDES", "SIMULTANEOUS", "OVERLAP_UNKNOWN", "UNKNOWN"}

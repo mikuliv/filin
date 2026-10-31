@@ -50,6 +50,48 @@ def resolve_entities(left: dict[str, Any], right: dict[str, Any], *, left_namesp
     return result
 
 
+def resolve_entity_references(
+    left_entity_id: str,
+    right_entity_id: str,
+    *,
+    left_type: str,
+    right_type: str,
+    left_namespace: str,
+    right_namespace: str,
+    provenance_refs: list[str],
+) -> dict[str, Any]:
+    """Консервативное разрешение уже нормализованных entity references.
+
+    EXACT допустим только для одинакового канонического ID, совместимых типа
+    и namespace и как минимум двух конкретных provenance-ссылок. Совпадение
+    адреса или похожее строковое значение здесь намеренно не используется.
+    """
+    refs = sorted(set(provenance_refs))
+    reasons: list[str] = []
+    if left_type != right_type:
+        state = "UNRESOLVED"; reasons.append("entity_type_mismatch")
+    elif left_namespace != right_namespace:
+        state = "UNRESOLVED"; reasons.append("identity_namespace_mismatch")
+    elif not refs or len(refs) < 2:
+        state = "UNRESOLVED"; reasons.append("insufficient_identity_provenance")
+    elif left_entity_id == right_entity_id:
+        state = "EXACT"; reasons.append("canonical_identity_equal")
+    else:
+        state = "UNRESOLVED"; reasons.append("no_explicit_identity_binding")
+    base = {
+        "schema_version": "entity_resolution_v1",
+        "left_entity_id": left_entity_id,
+        "right_entity_id": right_entity_id,
+        "state": state,
+        "namespace": left_namespace if left_namespace == right_namespace else "cross_namespace",
+        "provenance_refs": refs,
+        "reasons": reasons,
+    }
+    result = with_digest(base, id_field="resolution_id", id_prefix="resolution")
+    validate_json_schema_instance("entity_resolution_v1.schema.json", result); verify_digest(result)
+    return result
+
+
 def build_context_fact(subject_entity_id: str, fact_type: str, value: Any, *, source: str, provenance: dict[str, Any], trust: str, first_seen: str, last_seen: str, validity: dict[str, str] | None = None) -> dict[str, Any]:
     if trust not in TRUST_LEVELS or _time(first_seen) > _time(last_seen):
         raise ContractError("invalid context trust or time range")

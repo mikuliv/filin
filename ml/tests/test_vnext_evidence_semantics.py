@@ -62,12 +62,23 @@ def _verified_guarantee(domain="wave1-loopback", epsilon=0.001):
     return {domain: {"domain": domain, "scope": "event_time", "verified": True, "epsilon_seconds": epsilon}}
 
 
-def _retime(observation, start: str, end: str):
-    from tools.vnext.telemetry import with_digest
+def _retime(observation, events, start: str, end: str):
+    sealed_events = []
+    for event in events:
+        event_base = {key: deepcopy(value) for key, value in event.items() if key not in {"event_id", "canonical_digest"}}
+        event_base["temporal"]["event_timestamp"] = end
+        event_base["temporal"]["ingest_timestamp"] = end
+        sealed_events.append(with_digest(event_base, id_field="event_id", id_prefix="evt"))
     base = {key: deepcopy(value) for key, value in observation.items() if key not in {"bundle_id", "canonical_digest"}}
     base["window"] = {**base["window"], "start": start, "end": end}
     base["temporal_summary"] = {"event_time": end, "ingest_time": end}
-    return with_digest(base, id_field="bundle_id", id_prefix="obs")
+    base["event_refs"] = [{"event_id": row["event_id"], "canonical_digest": row["canonical_digest"]} for row in sealed_events]
+    return with_digest(base, id_field="bundle_id", id_prefix="obs"), sealed_events
+
+
+def _retime_windows(observations, events, ranges):
+    pairs = [_retime(observation, window, start, end) for observation, window, (start, end) in zip(observations, events, ranges)]
+    return [row[0] for row in pairs], [row[1] for row in pairs]
 
 
 # --- D1: самоссылочное свидетельство гипотезы ---------------------------------
@@ -89,8 +100,10 @@ def test_d1_detection_hypotheses_never_reference_self_derived_evidence():
 
 def test_d2_correlation_precedes_requires_proven_order_not_list_position():
     _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
-    observations = [_retime(observations[0], "2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
-                    _retime(observations[1], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z")]
+    observations, events = _retime_windows(observations, events, [
+        ("2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
+        ("2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
+    ])
     graph, features, detections = _rebuild(observations, events)
     result = correlate(observations, features, detections, graph, None)
     assert result["temporal_relations"] == [], "D2: PRECEDES не выводится из позиции во входном списке"
@@ -99,8 +112,10 @@ def test_d2_correlation_precedes_requires_proven_order_not_list_position():
 
 def test_d2_correlation_precedes_with_declared_epsilon_carries_basis():
     _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
-    observations = [_retime(observations[0], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
-                    _retime(observations[1], "2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z")]
+    observations, events = _retime_windows(observations, events, [
+        ("2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
+        ("2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
+    ])
     graph, features, detections = _rebuild(observations, events)
     guarantees = _verified_guarantee(epsilon=1.0)
     result = correlate(observations, features, detections, graph, None, clock_epsilon_seconds=1.0, clock_guarantees=guarantees)
@@ -130,8 +145,8 @@ def test_d4_lateral_requires_connecting_entity_and_proven_time():
     _, observations, _, graph, features, detections = _pipeline("scenario_credential_brute_force")
     result = correlate(observations, features, detections, graph, None, clock_epsilon_seconds=1.0)
     lateral = [row for row in result["hypotheses"] if row["hypothesis_id"] == "possible_lateral_activity"]
-    assert not lateral, "D4: без совместимой сущности правило не должно срабатывать"
-    assert any(row.get("kind") == "lateral_identity_unresolved" for row in result["unknowns"])
+    assert not lateral, "D4: без доказанного порядка правило не должно срабатывать"
+    assert any(row.get("kind") == "lateral_temporal_order_unproven" for row in result["unknowns"])
 
 
 # --- D5: идентификаторы свидетельств корреляции зависят от содержимого ---------
@@ -190,8 +205,10 @@ def test_d7_correlation_evidence_carries_provenance_and_time_extent():
 
 def test_graph_precedes_requires_proven_order_not_list_index():
     _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
-    observations = [_retime(observations[0], "2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
-                    _retime(observations[1], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z")]
+    observations, events = _retime_windows(observations, events, [
+        ("2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
+        ("2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
+    ])
     graph = build_interaction_graph(observations, events)
     assert not [row for row in graph["edges"] if row["edge_type"] == "PRECEDES"], \
         "ребро PRECEDES не создаётся из индекса списка без доказанного порядка"
@@ -200,8 +217,10 @@ def test_graph_precedes_requires_proven_order_not_list_index():
 
 def test_graph_precedes_with_declared_clock_guarantee_carries_basis():
     _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
-    observations = [_retime(observations[0], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
-                    _retime(observations[1], "2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z")]
+    observations, events = _retime_windows(observations, events, [
+        ("2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
+        ("2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
+    ])
     graph = build_interaction_graph(observations, events, clock_guarantees=_verified_guarantee())
     precedes = [row for row in graph["edges"] if row["edge_type"] == "PRECEDES"]
     assert precedes and all(row["basis"]["basis_kind"] == "event_time_extent" for row in precedes)
@@ -223,8 +242,10 @@ def test_batch_mode_without_watermark_is_not_late():
 
 def test_streaming_too_late_keeps_offline_eligibility():
     _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
-    observations = [_retime(observations[0], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
-                    _retime(observations[1], "2026-01-01T00:10:00Z", "2026-01-01T00:10:05Z")]
+    observations, events = _retime_windows(observations, events, [
+        ("2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
+        ("2026-01-01T00:10:00Z", "2026-01-01T00:10:05Z"),
+    ])
     graph, features, detections = _rebuild(observations, events)
     result = correlate(observations, features, detections, graph, None,
                        allowed_lateness_seconds=5, watermark="2026-01-01T00:10:05Z")
@@ -270,9 +291,9 @@ def test_dependency_classes_are_diagnostic_and_keep_ambiguity_ambiguous():
         "классы общности происхождения не называются статистической независимостью"
 
 
-def test_correlation_result_v2_carries_embedded_policy_version():
+def test_correlation_result_v3_carries_embedded_policy_version():
     _, observations, _, graph, features, detections = _pipeline()
     result = correlate(observations, features, detections, graph, None)
-    assert result["schema_version"] == "correlation_result_v2"
+    assert result["schema_version"] == "correlation_result_v3"
     assert result["semantic_policy_version"] == SEMANTIC_POLICY_VERSION
     assert "evidence_dependency_classes" in result and result["evidence_dependency_classes"]["diagnostic_only"] is True

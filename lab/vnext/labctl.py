@@ -21,7 +21,7 @@ from tools.vnext.detection import detect
 from tools.vnext.evidence import parse_time, to_iso
 from tools.vnext.features import build_feature_bundle
 from tools.vnext.scenarios.registry import validate_wave1_registry
-from tools.vnext.context import build_context_fact, build_context_profile
+from tools.vnext.context import build_context_fact, build_context_profile, build_stable_entity
 from tools.vnext.graph import attach_reasoning_nodes, build_interaction_graph
 from tools.vnext.correlation import build_attack_chain, build_incident_candidate, correlate, map_attack_evidence
 from tools.vnext.scenarios.runtime import WAVE1_CLOCK_GUARANTEE
@@ -146,8 +146,21 @@ def _raw_ref(path: Path, locator: str, artifact_type: str = "log") -> dict[str, 
     return {"evidence_id": "raw_" + digest, "artifact_type": artifact_type, "sha256": digest, "size_bytes": path.stat().st_size, "locator": locator}
 
 
-def _entity_id(kind: str, value: str) -> str:
+def _entity_id(kind: str, value: Any) -> str:
     return "ent_" + canonical_digest({"kind": kind, "value": value})
+
+
+def _service_entity_id(target: dict[str, Any], port: int) -> str:
+    instance_id = target.get("instance_id")
+    if not instance_id:
+        raise ContractError("target instance identity is required for canonical service binding")
+    entity = build_stable_entity(
+        "service",
+        {"kind": "service", "name": target["target_id"], "protocol": "tcp", "port": int(port)},
+        namespace=target["network_scope"],
+        provenance_scope=f"target-instance:{instance_id}",
+    )
+    return entity["entity_id"]
 
 
 def _iso(ts: Any) -> str:
@@ -156,14 +169,14 @@ def _iso(ts: Any) -> str:
     return str(ts)
 
 
-def _event(event_type: str, row: dict[str, Any], raw: dict[str, Any], sequence: int, payload: dict[str, Any], source_ip: str, destination_ip: str, action: str, outcome: str, status: str) -> dict[str, Any]:
+def _event(event_type: str, row: dict[str, Any], raw: dict[str, Any], sequence: int, payload: dict[str, Any], source_ip: str, destination_ip: str, action: str, outcome: str, status: str, *, target_service_id: str | None = None) -> dict[str, Any]:
     parsed = canonical_digest(row)
     refs = [
         {"role": "source", "entity_id": _entity_id("ip", source_ip), "entity_type": "ip"},
         {"role": "destination", "entity_id": _entity_id("ip", destination_ip), "entity_type": "ip"},
     ]
-    if event_type == "auth.attempt":
-        refs.append({"role": "target", "entity_id": payload["target_service_entity_id"], "entity_type": "service"})
+    if target_service_id is not None:
+        refs.append({"role": "target", "entity_id": target_service_id, "entity_type": "service"})
     base = {
         "schema_version": "normalized_security_event_v1", "event_type": event_type, "stage": "normalized",
         "source": {"source_type": "docker_lab_telemetry", "source_product": "zeek" if event_type != "auth.attempt" else "filin_target_auth", "source_component": raw["locator"].split("/")[-1], "collector": "vnext_docker_normalizer", "collector_version": "1.0.0"},
@@ -187,12 +200,15 @@ def normalize(case_dir: Path, generator_ip: str, target_ip: str, auth_case: bool
     conn_rows = [row for row in parse_zeek_log(conn_path) if row.get("id.orig_h") == generator_ip and row.get("id.resp_h") == target_ip]
     if not conn_rows:
         raise AssertionError("conn.log has no generator-to-target connection")
+    execution = json.loads((case_dir / "generator-result.json").read_text(encoding="utf-8"))
+    target = execution["target_capabilities"]
     events: list[dict[str, Any]] = []
     for row in conn_rows:
         orig_bytes, resp_bytes = int(row.get("orig_bytes") or 0), int(row.get("resp_bytes") or 0)
         orig_pkts, resp_pkts = int(row.get("orig_pkts") or 0), int(row.get("resp_pkts") or 0)
         payload = {"namespace": "network.flow", "source": {"ip": generator_ip, "port": int(row["id.orig_p"])}, "destination": {"ip": target_ip, "port": int(row["id.resp_p"])}, "transport": row.get("proto", "tcp"), "application_protocol": row.get("service") or "unknown", "direction": "internal", "bytes": orig_bytes + resp_bytes, "packets": orig_pkts + resp_pkts, "connection_state": row.get("conn_state", "unknown")}
-        events.append(_event("network.flow", row, conn_raw, len(events), payload, generator_ip, target_ip, "connect", "success" if row.get("conn_state") not in {"S0", "REJ"} else "failure", row.get("conn_state", "unknown")))
+        service = _service_entity_id(target, int(row["id.resp_p"]))
+        events.append(_event("network.flow", row, conn_raw, len(events), payload, generator_ip, target_ip, "connect", "success" if row.get("conn_state") not in {"S0", "REJ"} else "failure", row.get("conn_state", "unknown"), target_service_id=service))
     raw_refs = [pcap, conn_raw]
     http_path = zeek_dir / "http.log"
     if http_path.is_file() and http_path.stat().st_size:
@@ -205,7 +221,8 @@ def normalize(case_dir: Path, generator_ip: str, target_ip: str, auth_case: bool
             if not 100 <= code <= 599:
                 continue
             payload = {"namespace": "http.request", "method": row.get("method") or "UNKNOWN", "scheme": "http", "host": row.get("host") or target_ip, "path": row.get("uri") or "/", "status_code": code, "request_bytes": int(row.get("request_body_len") or 0), "response_bytes": int(row.get("response_body_len") or 0)}
-            events.append(_event("http.request", row, http_raw, len(events), payload, generator_ip, target_ip, "request", "success" if code < 400 else "failure", str(code)))
+            service = _service_entity_id(target, int(row["id.resp_p"]))
+            events.append(_event("http.request", row, http_raw, len(events), payload, generator_ip, target_ip, "request", "success" if code < 400 else "failure", str(code), target_service_id=service))
     auth_path = case_dir / "raw" / "auth.jsonl"
     if auth_case:
         auth_raw = _raw_ref(auth_path, f"{rel}/raw/auth.jsonl", "jsonl")
@@ -213,9 +230,9 @@ def normalize(case_dir: Path, generator_ip: str, target_ip: str, auth_case: bool
         for row in parse_zeek_log(auth_path):
             account = str(row.get("account", "unknown"))
             success = bool(row.get("success"))
-            service = _entity_id("service", "vnext-docker-auth")
+            service = _service_entity_id(target, int(target["http_port"]))
             payload = {"namespace": "auth.attempt", "account_entity_id": _entity_id("account", account), "authentication_type": "password", "success": success, "failure_reason": str(row.get("failure_reason", "none")), "target_service_entity_id": service}
-            events.append(_event("auth.attempt", row, auth_raw, len(events), payload, str(row.get("remote_ip") or generator_ip), target_ip, "authenticate", "success" if success else "failure", str(row.get("status_code", "unknown"))))
+            events.append(_event("auth.attempt", row, auth_raw, len(events), payload, str(row.get("remote_ip") or generator_ip), target_ip, "authenticate", "success" if success else "failure", str(row.get("status_code", "unknown")), target_service_id=service))
     times = [parse_time(row["temporal"]["event_timestamp"]) for row in events]
     ingest_times = [parse_time(row["temporal"]["ingest_timestamp"]) for row in events]
     observation_base = {
@@ -243,6 +260,7 @@ def run_case(campaign: str, slug: str, scenario: str, generator: str, seed: int)
     (case_dir / "raw").mkdir()
     auth_case = scenario in {"scenario_auth_misconfiguration", "scenario_credential_brute_force", "scenario_password_spraying"}
     target_name = CONTAINERS["target-auth" if auth_case else "target-http"]
+    target_instance_id = command(["docker", "inspect", "--format", "{{.Id}}", target_name], capture=True).strip()
     generator_ip, target_ip = _container_ip(CONTAINERS["generator"]), _container_ip(target_name)
     current_pcap = ARTIFACT_ROOT / "current.pcap"
     current_result = ARTIFACT_ROOT / "generator-result.json"
@@ -251,7 +269,7 @@ def run_case(campaign: str, slug: str, scenario: str, generator: str, seed: int)
         path.unlink(missing_ok=True)
     command(["docker", "exec", "-d", CONTAINERS["sensor"], "tcpdump", "-i", "eth0", "-U", "-s", "0", "-w", "/artifacts/current.pcap", "tcp"])
     time.sleep(0.35)
-    command(["docker", "exec", CONTAINERS["generator"], "python", "-m", "lab.vnext.generator_runner", "--scenario", scenario, "--generator", generator, "--seed", str(seed)])
+    command(["docker", "exec", CONTAINERS["generator"], "python", "-m", "lab.vnext.generator_runner", "--scenario", scenario, "--generator", generator, "--seed", str(seed), "--target-instance-id", target_instance_id])
     time.sleep(0.45)
     command(["docker", "exec", CONTAINERS["sensor"], "pkill", "-2", "tcpdump"], check=False)
     deadline = time.monotonic() + 5

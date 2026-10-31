@@ -51,6 +51,7 @@ jobs:
           ml/tests/test_vnext_context_correlation.py
           ml/tests/test_vnext_evidence_semantics.py
           ml/tests/test_vnext_aprime1_temporal_provenance.py
+          ml/tests/test_vnext_aprime2_identity_lateral.py
           ml/tests/test_vnext_docker_integration.py
 
   integrity-and-policy:

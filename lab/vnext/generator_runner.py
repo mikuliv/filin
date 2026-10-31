@@ -16,6 +16,7 @@ def main() -> int:
     parser.add_argument("--scenario", required=True)
     parser.add_argument("--generator", required=True)
     parser.add_argument("--seed", type=int, default=1701)
+    parser.add_argument("--target-instance-id", required=True)
     parser.add_argument("--output", default="/artifacts/generator-result.json")
     args = parser.parse_args()
 
@@ -35,6 +36,7 @@ def main() -> int:
         capabilities=frozenset({"http_service", "authentication_service"} if auth else {"http_service", "http_callback", "generic_tcp_services"}),
         disposable=True,
         network_scope="docker_internal",
+        instance_id=args.target_instance_id,
     )
     realization = build_realization(definition, args.generator, args.seed, target)
     limits = SafetyLimits(max_requests=48, max_duration_seconds=8.0, max_concurrency=1)

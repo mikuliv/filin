@@ -9,7 +9,7 @@ import pytest
 from tools.vnext.contracts import ContractError, validate_json_schema_instance
 from tools.vnext.correlation import correlate, validate_correlation_result
 from tools.vnext.detection import detect
-from tools.vnext.evidence import assert_no_self_support, derived_evidence_id, parse_time, validate_evidence_graph
+from tools.vnext.evidence import assert_no_self_support, derived_evidence_id, parse_time, to_iso, validate_evidence_graph
 from tools.vnext.features import build_feature_bundle
 from tools.vnext.graph import build_interaction_graph
 from tools.vnext.scenarios.registry import load_wave1_registry
@@ -17,24 +17,31 @@ from tools.vnext.scenarios.runtime import WAVE1_CLOCK_GUARANTEE, run_smoke
 from tools.vnext.telemetry import with_digest
 
 
-def _retime(observation, start: str, end: str, domain: str | None = "verified-clock"):
+def _retime(observation, events, start: str, end: str, domain: str = "verified-clock"):
+    sealed_events = []
+    for event in events:
+        event_base = {key: deepcopy(value) for key, value in event.items() if key not in {"event_id", "canonical_digest"}}
+        event_base["temporal"]["event_timestamp"] = end
+        event_base["temporal"]["ingest_timestamp"] = end
+        event_base["temporal"]["ordering"]["domain"] = domain
+        sealed_events.append(with_digest(event_base, id_field="event_id", id_prefix="evt"))
     base = {key: deepcopy(value) for key, value in observation.items() if key not in {"bundle_id", "canonical_digest"}}
-    base["window"] = {"start": start, "end": end}
-    if domain is not None:
-        base["window"]["ordering_domain"] = domain
-    base["temporal_summary"] = {"event_time": end, "ingest_time": end}
-    return with_digest(base, id_field="bundle_id", id_prefix="obs")
+    base["window"] = {"start": start, "end": end, "ordering_domain": domain}
+    canonical_end = to_iso(parse_time(end))
+    base["temporal_summary"] = {"event_time": canonical_end, "ingest_time": canonical_end}
+    base["event_refs"] = [{"event_id": row["event_id"], "canonical_digest": row["canonical_digest"]} for row in sealed_events]
+    return with_digest(base, id_field="bundle_id", id_prefix="obs"), sealed_events
 
 
 def _three_windows():
     definition = next(row for row in load_wave1_registry()["scenarios"] if row["scenario_id"] == "scenario_health_checks")
     samples = [run_smoke(definition, seed=100 + index) for index in range(3)]
-    observations = [
-        _retime(samples[0]["observation_bundle"], "2026-01-01T05:00:00+05:00", "2026-01-01T05:00:01+05:00"),
-        _retime(samples[1]["observation_bundle"], "2025-12-31T19:00:10-05:00", "2025-12-31T19:00:11-05:00"),
-        _retime(samples[2]["observation_bundle"], "2026-01-01T00:00:20Z", "2026-01-01T00:00:21Z"),
+    pairs = [
+        _retime(samples[0]["observation_bundle"], samples[0]["events"], "2026-01-01T05:00:00+05:00", "2026-01-01T05:00:01+05:00"),
+        _retime(samples[1]["observation_bundle"], samples[1]["events"], "2025-12-31T19:00:10-05:00", "2025-12-31T19:00:11-05:00"),
+        _retime(samples[2]["observation_bundle"], samples[2]["events"], "2026-01-01T00:00:20Z", "2026-01-01T00:00:21Z"),
     ]
-    return observations, [row["events"] for row in samples]
+    return [row[0] for row in pairs], [row[1] for row in pairs]
 
 
 def _verified_guarantee():
@@ -83,7 +90,7 @@ def test_explicit_epsilon_does_not_bypass_missing_or_unverified_guarantee():
 
 def test_incompatible_clock_domains_remain_unknown_with_epsilon():
     observations, events = _three_windows()
-    observations[2] = _retime(observations[2], observations[2]["window"]["start"], observations[2]["window"]["end"], "other-clock")
+    observations[2], events[2] = _retime(observations[2], events[2], observations[2]["window"]["start"], observations[2]["window"]["end"], "other-clock")
     guarantees = {**_verified_guarantee(), "other-clock": {"domain": "other-clock", "scope": "event_time", "verified": True, "epsilon_seconds": 0.1}}
     graph = build_interaction_graph(observations, events, clock_guarantees=guarantees, clock_epsilon_seconds=0.1)
     assert not [row for row in graph["edges"] if row["edge_type"] == "PRECEDES"]

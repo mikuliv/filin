@@ -75,8 +75,14 @@ def build_interaction_graph(observations: list[dict[str, Any]], event_windows: l
     aligned = sorted(zip(observations, event_windows), key=lambda row: row[0]["bundle_id"])
     for observation, events in aligned:
         validate_observation_bundle(observation)
+        window_start, window_end = parse_time(observation["window"]["start"]), parse_time(observation["window"]["end"])
         for event in events:
             validate_normalized_event(event)
+            if event["temporal"]["ordering"]["domain"] != observation["window"]["ordering_domain"]:
+                raise ContractError("event and observation ordering domains differ")
+            event_time = parse_time(event["temporal"]["event_timestamp"])
+            if not window_start <= event_time <= window_end:
+                raise ContractError("event timestamp is outside observation window")
         expected_refs = {(row["event_id"], row["canonical_digest"]) for row in observation["event_refs"]}
         supplied_refs = {(row["event_id"], row["canonical_digest"]) for row in events}
         if expected_refs != supplied_refs:
@@ -92,13 +98,18 @@ def build_interaction_graph(observations: list[dict[str, Any]], event_windows: l
             source, destination = refs.get("source"), refs.get("destination")
             if event["event_type"] == "network.flow" and source and destination:
                 _add_edge(edges, source, destination, "CONNECTED_TO", timestamp, oid)
-                service = _ephemeral_entity_id("service", f"{destination}:{event['payload']['destination'].get('port', 0)}")
-                nodes.setdefault(service, _entity_node(service, "service", "ephemeral_graph_projection"))
+                service = refs.get("target") or _ephemeral_entity_id("service", f"{destination}:{event['payload']['destination'].get('port', 0)}")
+                scope = "external_entity_reference" if refs.get("target") else "ephemeral_graph_projection"
+                nodes.setdefault(service, _entity_node(service, "service", scope))
                 _add_edge(edges, source, service, "ACCESSED_SERVICE", timestamp, oid)
             elif event["event_type"] == "http.request" and source:
                 url = _ephemeral_entity_id("url", f"{event['payload'].get('host','')}{event['payload'].get('path','')}")
                 nodes.setdefault(url, _entity_node(url, "url", "ephemeral_graph_projection"))
                 _add_edge(edges, source, url, "REQUESTED", timestamp, oid)
+                service = refs.get("target")
+                if service:
+                    nodes.setdefault(service, _entity_node(service, "service", "external_entity_reference"))
+                    _add_edge(edges, source, service, "ACCESSED_SERVICE", timestamp, oid)
             elif event["event_type"] == "auth.attempt":
                 account = event["payload"]["account_entity_id"]; service = event["payload"].get("target_service_entity_id")
                 nodes.setdefault(account, _entity_node(account, "account", "external_entity_reference"))

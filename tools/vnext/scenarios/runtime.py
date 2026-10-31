@@ -9,6 +9,7 @@ import random
 import socket
 import threading
 import time
+import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +19,7 @@ from typing import Any, Protocol
 from urllib.parse import parse_qs
 
 from tools.vnext.contracts import ContractError, canonical_bytes, canonical_digest
+from tools.vnext.context import build_stable_entity
 from tools.vnext.evidence import parse_time, to_iso
 from tools.vnext.telemetry import (
     assert_no_ground_truth_leakage,
@@ -65,6 +67,7 @@ class TargetCapabilities:
     capabilities: frozenset[str]
     disposable: bool = True
     network_scope: str = "loopback"
+    instance_id: str = ""
 
     @property
     def allowlisted_endpoints(self) -> frozenset[tuple[str, int]]:
@@ -333,7 +336,11 @@ class DisposableTarget:
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True); self.thread.start()
         port = self.server.server_address[1]
         candidates = tuple(dict.fromkeys((port, max(1025, port - 1), min(65535, port + 1), max(1025, port - 2), min(65535, port + 2), max(1025, port - 3))))
-        self.target = TargetCapabilities("wave1-loopback", "127.0.0.1", port, candidates, frozenset({"http_service", "authentication_service", "generic_tcp_services", "http_callback"}))
+        self.target = TargetCapabilities(
+            "wave1-loopback", "127.0.0.1", port, candidates,
+            frozenset({"http_service", "authentication_service", "generic_tcp_services", "http_callback"}),
+            instance_id=uuid.uuid4().hex,
+        )
         return self.target
     def __exit__(self, *_args):
         self.server.shutdown(); self.server.server_close(); self.thread.join(timeout=2)
@@ -349,7 +356,19 @@ def _entity_id(kind: str, value: str) -> str:
     return "ent_" + canonical_digest({"kind": kind, "value": value})
 
 
-def _normalize(records: tuple[dict[str, Any], ...], raw: dict[str, Any]) -> list[dict[str, Any]]:
+def _service_entity_id(target: TargetCapabilities, port: int) -> str:
+    if not target.instance_id:
+        raise ContractError("target instance identity is required for canonical service binding")
+    entity = build_stable_entity(
+        "service",
+        {"kind": "service", "name": target.target_id, "protocol": "tcp", "port": int(port)},
+        namespace=target.network_scope,
+        provenance_scope=f"target-instance:{target.instance_id}",
+    )
+    return entity["entity_id"]
+
+
+def _normalize(records: tuple[dict[str, Any], ...], raw: dict[str, Any], target: TargetCapabilities) -> list[dict[str, Any]]:
     events = []
     for sequence, row in enumerate(records):
         parsed_digest = canonical_digest(row)
@@ -364,9 +383,12 @@ def _normalize(records: tuple[dict[str, Any], ...], raw: dict[str, Any]) -> list
         source_ip = row.get("source_ip", "127.0.0.1"); destination_ip = row.get("destination_ip", "127.0.0.1")
         entity_refs.append({"role": "source", "entity_id": _entity_id("ip", source_ip), "entity_type": "ip"})
         entity_refs.append({"role": "destination", "entity_id": _entity_id("ip", destination_ip), "entity_type": "ip"})
-        if event_type == "auth.attempt":
-            entity_refs.append({"role": "target", "entity_id": _entity_id("service", "local-authentication"), "entity_type": "service"})
-            payload["target_service_entity_id"] = _entity_id("service", "local-authentication")
+        endpoint_port = int(row.get("destination_port", target.http_port))
+        if event_type in {"network.flow", "http.request", "auth.attempt"}:
+            service_id = _service_entity_id(target, endpoint_port)
+            entity_refs.append({"role": "target", "entity_id": service_id, "entity_type": "service"})
+            if event_type == "auth.attempt":
+                payload["target_service_entity_id"] = service_id
         base = {"schema_version": "normalized_security_event_v1", "event_type": event_type, "stage": "normalized",
                 "source": {"source_type": "local_service_telemetry", "source_product": "disposable_http_tcp_target", "source_component": "activity_log", "collector": "wave1_local_normalizer", "collector_version": "v1"},
                 "temporal": {"event_timestamp": row["timestamp"], "ingest_timestamp": _utc(), "ordering": {"domain": "wave1-loopback", "sequence": sequence}}, "entity_refs": entity_refs,
@@ -399,7 +421,7 @@ def run_smoke(definition: dict[str, Any], generator_id: str | None = None, seed:
         result = GENERATORS[generator_id].execute(definition, realization, context, target)
         if time.monotonic() > context.deadline_monotonic: raise ContractError("execution exceeded its deadline")
         raw = _raw_artifact(result.raw_records, Path(directory) / "activity.jsonl")
-        events = _normalize(result.raw_records, raw); bundle = _bundle(events, raw)
+        events = _normalize(result.raw_records, raw, target); bundle = _bundle(events, raw)
         sealed_ground_truth = {"scenario_id": definition["scenario_id"], "taxonomy_node_id": definition["taxonomy_node_id"], "realization_id": realization["realization_id"]}
         assert_no_ground_truth_leakage([result.observable_execution_metadata, list(result.raw_records), events, bundle])
         return {"result": result, "realization": realization, "raw_evidence": raw, "events": events, "observation_bundle": bundle, "sealed_ground_truth": sealed_ground_truth, "temporary_outputs_removed_on_return": True}

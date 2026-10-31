@@ -6,7 +6,7 @@ from datetime import datetime
 from itertools import combinations
 from typing import Any
 
-from .context import context_fact_state, ordering_status, stream_fitness
+from .context import context_fact_state, ordering_status, resolve_entity_references, stream_fitness
 from .contracts import ContractError, canonical_digest, validate_json_schema_instance
 from .evidence import (
     SEMANTIC_POLICY_VERSION, dependency_classes, derived_evidence_id, extent_hull,
@@ -57,6 +57,10 @@ def _context_ref(fact: dict[str, Any]) -> dict[str, Any]:
 
 def _edge_ref(edge: dict[str, Any], graph: dict[str, Any]) -> dict[str, Any]:
     return {"ref_type": "graph_edge", "edge_digest": canonical_digest(edge), "graph_id": graph["graph_id"]}
+
+
+def _resolution_ref(resolution: dict[str, Any]) -> dict[str, Any]:
+    return {"ref_type": "entity_resolution", "resolution_id": resolution["resolution_id"], "canonical_digest": resolution["canonical_digest"]}
 
 
 def _windows_extent(observations: list[dict[str, Any]]) -> list[str] | None:
@@ -125,14 +129,45 @@ def validate_correlation_result(
     graph: dict[str, Any] | None = None,
     context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Контрактная и содержательная проверка correlation_result_v2."""
-    validate_json_schema_instance("correlation_result_v2.schema.json", value)
+    """Контрактная и содержательная проверка correlation_result_v3."""
+    version = value.get("schema_version")
+    if version not in {"correlation_result_v2", "correlation_result_v3"}:
+        raise ContractError("unsupported correlation result version")
+    validate_json_schema_instance(f"{version}.schema.json", value)
     verify_digest(value)
+    resolutions = value.get("identity_resolutions", [])
+    resolution_ids: set[str] = set()
+    for resolution in resolutions:
+        validate_json_schema_instance("entity_resolution_v1.schema.json", resolution)
+        verify_digest(resolution)
+        if resolution["resolution_id"] in resolution_ids:
+            raise ContractError("duplicate identity resolution")
+        resolution_ids.add(resolution["resolution_id"])
+    resolution_refs = {(row["resolution_id"], row["canonical_digest"]): row for row in resolutions}
     evidence = value["supporting_evidence"] + value["contradictory_evidence"]
     validate_evidence_graph(evidence)
     evidence_ids = {row["evidence_id"] for row in evidence}
     if any(set(row["evidence_refs"]) - evidence_ids for row in value["hypotheses"]):
         raise ContractError("hypothesis references unknown correlation evidence")
+    evidence_by_id = {row["evidence_id"]: row for row in evidence}
+    for item in evidence:
+        for ref in item["derived_from"]:
+            if ref.get("ref_type") != "entity_resolution":
+                continue
+            resolution = resolution_refs.get((ref.get("resolution_id"), ref.get("canonical_digest")))
+            if resolution is None:
+                raise ContractError("unresolved identity resolution provenance reference")
+            if resolution["state"] not in {"EXACT", "STRONG"}:
+                raise ContractError("unresolved identity cannot support correlation evidence")
+    for hypothesis in value["hypotheses"]:
+        if version != "correlation_result_v3" or hypothesis["hypothesis_id"] != "possible_lateral_activity":
+            continue
+        lateral_evidence = [evidence_by_id[ref] for ref in hypothesis["evidence_refs"]]
+        if not lateral_evidence or any(
+            not any(ref.get("ref_type") == "entity_resolution" for ref in item["derived_from"])
+            for item in lateral_evidence
+        ):
+            raise ContractError("possible lateral activity requires identity resolution provenance")
     linked_observation_ids = {row["bundle_id"] for row in value["linked_observations"]}
     if any(set(row["observation_refs"]) - linked_observation_ids for row in evidence):
         raise ContractError("evidence references unknown observation")
@@ -163,8 +198,32 @@ def validate_correlation_result(
         feature_refs = {(row["feature_bundle_id"], row["canonical_digest"]): row for row in aligned_features}
         edge_refs = {(canonical_digest(row), graph["graph_id"]): row for row in graph["edges"]}
         context_refs = {(row["fact_id"], row["canonical_digest"]) for row in context["facts"]} if context else set()
+        edges_by_digest = {canonical_digest(row): row for row in graph["edges"]}
+        graph_nodes = {row["node_id"]: row for row in graph["nodes"]}
+        for resolution in resolutions:
+            resolved_edges = [edges_by_digest.get(ref) for ref in resolution["provenance_refs"]]
+            if any(edge is None for edge in resolved_edges):
+                raise ContractError("identity resolution references unknown graph provenance")
+            auth_edges = [edge for edge in resolved_edges if edge and edge["edge_type"] == "AUTHENTICATED_TO"]
+            service_edges = [edge for edge in resolved_edges if edge and edge["edge_type"] == "ACCESSED_SERVICE"]
+            if len(resolved_edges) != 2 or len(auth_edges) != 1 or len(service_edges) != 1:
+                raise ContractError("identity resolution requires one auth and one service graph edge")
+            auth_edge, service_edge = auth_edges[0], service_edges[0]
+            auth_target, service_target = graph_nodes[auth_edge["target"]], graph_nodes[service_edge["target"]]
+            expected_resolution = resolve_entity_references(
+                auth_edge["target"], service_edge["target"],
+                left_type=auth_target.get("entity_type") or "unknown",
+                right_type=service_target.get("entity_type") or "unknown",
+                left_namespace=auth_target.get("identity_scope", "unknown"),
+                right_namespace=service_target.get("identity_scope", "unknown"),
+                provenance_refs=resolution["provenance_refs"],
+            )
+            if resolution != expected_resolution:
+                raise ContractError("identity resolution does not match graph provenance")
         for item in evidence:
             expected_observations: set[str] = set()
+            item_edge_digests: set[str] = set()
+            item_resolutions: list[dict[str, Any]] = []
             for ref in item["derived_from"]:
                 ref_type = ref["ref_type"]
                 if ref_type == "feature_bundle":
@@ -177,12 +236,24 @@ def validate_correlation_result(
                     if edge is None:
                         raise ContractError("unresolved graph provenance reference")
                     expected_observations.update(edge["observation_ids"])
+                    item_edge_digests.add(ref["edge_digest"])
                 if ref_type == "context_fact" and (ref.get("fact_id"), ref.get("canonical_digest")) not in context_refs:
                     raise ContractError("unresolved context provenance reference")
-                if ref_type not in {"feature_bundle", "graph_edge", "context_fact", "correlation_evidence"}:
+                if ref_type == "entity_resolution":
+                    resolution = resolution_refs.get((ref.get("resolution_id"), ref.get("canonical_digest")))
+                    if resolution is None:
+                        raise ContractError("unresolved identity resolution provenance reference")
+                    if resolution["state"] not in {"EXACT", "STRONG"}:
+                        raise ContractError("unresolved identity cannot support correlation evidence")
+                    item_resolutions.append(resolution)
+                if ref_type not in {"feature_bundle", "graph_edge", "context_fact", "correlation_evidence", "entity_resolution"}:
                     raise ContractError("unsupported correlation evidence provenance type")
             if set(item["observation_refs"]) != expected_observations:
                 raise ContractError("evidence observation provenance mismatch")
+            if item_resolutions:
+                resolution_edges = set().union(*(set(row["provenance_refs"]) for row in item_resolutions))
+                if resolution_edges != item_edge_digests:
+                    raise ContractError("identity resolution and evidence graph edges differ")
 
         observation_map = {row["bundle_id"]: row for row in aligned_observations}
         epsilon = value["temporal_policy"]["clock_epsilon_seconds"]
@@ -272,28 +343,45 @@ def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]]
             if monitoring and expected and "c2_like_persistence" in scored: scored["c2_like_persistence"] *= 0.65
     auth_edges = [row for row in graph["edges"] if row["edge_type"] == "AUTHENTICATED_TO"]
     service_edges = [row for row in graph["edges"] if row["edge_type"] == "ACCESSED_SERVICE"]
-    # D4: соединяющая сущность обязательна (L1); время доказывается по T1 (L2);
-    # повторные рёбра той же пары сущностей учитываются один раз (L4).
-    qualified = [(a, s) for a in auth_edges for s in service_edges if a["target"] == s["target"]]
+    graph_nodes = {row["node_id"]: row for row in graph["nodes"]}
+    identity_resolutions_by_id: dict[str, dict[str, Any]] = {}
+    qualified: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+    for auth_edge in auth_edges:
+        for service_edge in service_edges:
+            auth_target = graph_nodes[auth_edge["target"]]
+            service_target = graph_nodes[service_edge["target"]]
+            resolution = resolve_entity_references(
+                auth_edge["target"], service_edge["target"],
+                left_type=auth_target.get("entity_type") or "unknown",
+                right_type=service_target.get("entity_type") or "unknown",
+                left_namespace=auth_target.get("identity_scope", "unknown"),
+                right_namespace=service_target.get("identity_scope", "unknown"),
+                provenance_refs=[canonical_digest(auth_edge), canonical_digest(service_edge)],
+            )
+            identity_resolutions_by_id[resolution["resolution_id"]] = resolution
+            if resolution["state"] in {"EXACT", "STRONG"}:
+                qualified.append((auth_edge, service_edge, resolution))
+    identity_resolutions = sorted(identity_resolutions_by_id.values(), key=lambda row: row["resolution_id"])
     if auth_edges and service_edges and not qualified:
         unknowns.append({"kind": "lateral_identity_unresolved", "limitation": "cross-protocol service identity unresolved",
                          "auth_edge_count": len(auth_edges), "service_edge_count": len(service_edges)})
     proven_pairs = []
-    for auth_edge, service_edge in qualified:
+    for auth_edge, service_edge, resolution in qualified:
         relation = interval_relation((parse_time(auth_edge["first_seen"]), parse_time(auth_edge["last_seen"])),
                                      (parse_time(service_edge["first_seen"]), parse_time(service_edge["last_seen"])),
                                      effective_epsilon)
         if relation == "PRECEDES":
-            proven_pairs.append((auth_edge, service_edge))
+            proven_pairs.append((auth_edge, service_edge, resolution))
     if qualified and not proven_pairs:
         unknowns.append({"kind": "lateral_temporal_order_unproven", "qualified_pair_count": len(qualified)})
     if proven_pairs:
-        unique_auth = {canonical_digest(a) for a, _ in proven_pairs}; unique_service = {canonical_digest(s) for _, s in proven_pairs}
+        unique_auth = {canonical_digest(a) for a, _, _ in proven_pairs}; unique_service = {canonical_digest(s) for _, s, _ in proven_pairs}
         scored["possible_lateral_activity"] = min(0.8, 0.35 + 0.1*len(unique_auth) + 0.05*len(unique_service))
-        edge_refs = [_edge_ref(edge, graph) for pair in proven_pairs for edge in pair]
-        edge_extent = extent_hull([(parse_time(edge["first_seen"]), parse_time(edge["last_seen"])) for pair in proven_pairs for edge in pair])
-        lateral_obs = sorted({ref for pair in proven_pairs for edge in pair for ref in edge["observation_ids"]})
-        item = _evidence_item("temporal_relation", True, edge_refs, lateral_obs, edge_extent)
+        edge_refs = [_edge_ref(edge, graph) for auth_edge, service_edge, _ in proven_pairs for edge in (auth_edge, service_edge)]
+        resolution_refs = [_resolution_ref(resolution) for _, _, resolution in proven_pairs]
+        edge_extent = extent_hull([(parse_time(edge["first_seen"]), parse_time(edge["last_seen"])) for auth_edge, service_edge, _ in proven_pairs for edge in (auth_edge, service_edge)])
+        lateral_obs = sorted({ref for auth_edge, service_edge, _ in proven_pairs for edge in (auth_edge, service_edge) for ref in edge["observation_ids"]})
+        item = _evidence_item("temporal_relation", True, edge_refs + resolution_refs, lateral_obs, edge_extent)
         evidence.append(item); evidence_for["possible_lateral_activity"].append(item["evidence_id"])
     ranked = sorted(scored.items(), key=lambda row: (-row[1], row[0])); top = ranked[0][1] if ranked else 0.0; margin = top-(ranked[1][1] if len(ranked)>1 else 0.0)
     reasons = []
@@ -316,7 +404,7 @@ def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]]
                           "offline_eligible": bool(row["temporal_summary"]["event_time"] and row["temporal_summary"]["ingest_time"])} for row in observations]
     entities = sorted({node["node_id"] for node in graph["nodes"] if node["node_type"] == "entity"})
     validate_evidence_graph(evidence + contradictions)
-    base = {"schema_version":"correlation_result_v2","linked_observations":[{"bundle_id":row["bundle_id"],"canonical_digest":row["canonical_digest"]} for row in observations],"linked_feature_bundles":[{"feature_bundle_id":row["feature_bundle_id"],"canonical_digest":row["canonical_digest"]} for row in features],"linked_detection_results":[{"result_id":row["result_id"],"canonical_digest":row["canonical_digest"]} for row in detections],"graph_ref":{"graph_id":graph["graph_id"],"canonical_digest":graph["canonical_digest"]},"context_ref":{"profile_id":context["profile_id"],"canonical_digest":context["canonical_digest"]} if context else None,"involved_entities":entities,"time_range":{"start":start,"end":end},"hypotheses":hypotheses,"supporting_evidence":evidence,"contradictory_evidence":contradictions,"temporal_relations":sorted(temporal_relations,key=lambda row:(row["left"],row["right"])),"unknowns":sorted(unknowns,key=canonical_digest),"support_score":top,"abstention":{"abstained":bool(reasons),"reasons":reasons,"final_state":"UNKNOWN" if reasons else "CONTEXTUAL_HYPOTHESIS"},"maturity":"implemented","temporal_policy":{"clock_epsilon_seconds":effective_epsilon,"ordering_domain":ordering_domain,"watermark":watermark,"allowed_lateness_seconds":allowed_lateness_seconds},"stream_assessment":stream_assessment,"evidence_dependency_classes":{"diagnostic_only":True,"classes":dependency_classes(evidence)},"semantic_policy_version":SEMANTIC_POLICY_VERSION}
+    base = {"schema_version":"correlation_result_v3","linked_observations":[{"bundle_id":row["bundle_id"],"canonical_digest":row["canonical_digest"]} for row in observations],"linked_feature_bundles":[{"feature_bundle_id":row["feature_bundle_id"],"canonical_digest":row["canonical_digest"]} for row in features],"linked_detection_results":[{"result_id":row["result_id"],"canonical_digest":row["canonical_digest"]} for row in detections],"graph_ref":{"graph_id":graph["graph_id"],"canonical_digest":graph["canonical_digest"]},"context_ref":{"profile_id":context["profile_id"],"canonical_digest":context["canonical_digest"]} if context else None,"identity_resolutions":identity_resolutions,"involved_entities":entities,"time_range":{"start":start,"end":end},"hypotheses":hypotheses,"supporting_evidence":evidence,"contradictory_evidence":contradictions,"temporal_relations":sorted(temporal_relations,key=lambda row:(row["left"],row["right"])),"unknowns":sorted(unknowns,key=canonical_digest),"support_score":top,"abstention":{"abstained":bool(reasons),"reasons":reasons,"final_state":"UNKNOWN" if reasons else "CONTEXTUAL_HYPOTHESIS"},"maturity":"implemented","temporal_policy":{"clock_epsilon_seconds":effective_epsilon,"ordering_domain":ordering_domain,"watermark":watermark,"allowed_lateness_seconds":allowed_lateness_seconds},"stream_assessment":stream_assessment,"evidence_dependency_classes":{"diagnostic_only":True,"classes":dependency_classes(evidence)},"semantic_policy_version":SEMANTIC_POLICY_VERSION}
     result = with_digest(base,id_field="correlation_id",id_prefix="correlation")
     return validate_correlation_result(result, observations=observations, features=features, detections=detections, graph=graph, context=context)
 
@@ -340,8 +428,8 @@ def map_attack_evidence(correlation: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_attack_chain(correlation: dict[str, Any]) -> dict[str, Any]:
-    if correlation.get("schema_version") != "correlation_result_v2":
-        raise ContractError("attack chain requires correlation_result_v2")
+    if correlation.get("schema_version") not in {"correlation_result_v2", "correlation_result_v3"}:
+        raise ContractError("attack chain requires correlation_result_v2 or correlation_result_v3")
     ordered_names=[name for name in ("reconnaissance_progression","credential_abuse_recurrence","possible_lateral_activity","c2_like_persistence") if any(row["hypothesis_id"]==name for row in correlation["hypotheses"])]
     evidence_by_id={row["evidence_id"]:row for row in correlation["supporting_evidence"]}
     epsilon=correlation["temporal_policy"]["clock_epsilon_seconds"]
