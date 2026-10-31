@@ -3,14 +3,18 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import datetime
+from itertools import combinations
 from typing import Any
 
 from .context import context_fact_state, ordering_status, stream_fitness
 from .contracts import ContractError, canonical_digest, validate_json_schema_instance
 from .evidence import (
     SEMANTIC_POLICY_VERSION, dependency_classes, derived_evidence_id, extent_hull,
-    interval_relation, observation_extent, parse_time, temporal_basis, to_iso,
+    interval_relation, observation_extent, parse_time, resolve_clock_guarantee,
+    temporal_basis, to_iso, validate_evidence_graph,
 )
+from .detection import validate_detection_result
+from .features import validate_feature_bundle
 from .graph import validate_interaction_graph
 from .telemetry import validate_observation_bundle, verify_digest, with_digest
 
@@ -65,11 +69,146 @@ def _evidence_item(kind: str, value: Any, derived_from: list[dict[str, Any]], ob
             "derived_from": derived_from, "observation_refs": refs, "time_extent": time_extent}
 
 
-def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]], detections: list[dict[str, Any]], graph: dict[str, Any], context: dict[str, Any] | None, *, allowed_lateness_seconds: float = 10, watermark: str | None = None, clock_epsilon_seconds: float | None = None) -> dict[str, Any]:
+def _align_inputs(observations: list[dict[str, Any]], features: list[dict[str, Any]], detections: list[dict[str, Any]], graph: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Проверяет и канонически упорядочивает provenance-цепочку D7."""
+    observation_by_id: dict[str, dict[str, Any]] = {}
+    for observation in observations:
+        validate_observation_bundle(observation)
+        if observation["bundle_id"] in observation_by_id:
+            raise ContractError("duplicate observation in correlation input")
+        observation_by_id[observation["bundle_id"]] = observation
+
+    feature_by_observation: dict[str, dict[str, Any]] = {}
+    feature_by_id: dict[str, dict[str, Any]] = {}
+    for bundle in features:
+        validate_feature_bundle(bundle)
+        ref = bundle["observation_ref"]
+        observation = observation_by_id.get(ref.get("bundle_id"))
+        if observation is None or ref.get("canonical_digest") != observation["canonical_digest"]:
+            raise ContractError("feature bundle observation provenance mismatch")
+        if ref["bundle_id"] in feature_by_observation or bundle["feature_bundle_id"] in feature_by_id:
+            raise ContractError("duplicate feature bundle in correlation input")
+        feature_by_observation[ref["bundle_id"]] = bundle
+        feature_by_id[bundle["feature_bundle_id"]] = bundle
+
+    detection_by_feature: dict[str, dict[str, Any]] = {}
+    for detection in detections:
+        validate_detection_result(detection)
+        ref = detection["feature_bundle_ref"]
+        bundle = feature_by_id.get(ref.get("feature_bundle_id"))
+        if bundle is None or ref.get("canonical_digest") != bundle["canonical_digest"]:
+            raise ContractError("detection result feature provenance mismatch")
+        if ref["feature_bundle_id"] in detection_by_feature:
+            raise ContractError("duplicate detection result in correlation input")
+        detection_by_feature[ref["feature_bundle_id"]] = detection
+
+    if set(feature_by_observation) != set(observation_by_id) or set(detection_by_feature) != set(feature_by_id):
+        raise ContractError("correlation provenance chain is incomplete")
+    if set(graph["source_observations"]) != set(observation_by_id):
+        raise ContractError("interaction graph observation provenance mismatch")
+    graph_observations = {node["node_id"]: node for node in graph["nodes"] if node["node_type"] == "observation"}
+    for bundle_id, observation in observation_by_id.items():
+        node = graph_observations.get(bundle_id)
+        if node is None or node.get("canonical_ref") != observation["canonical_digest"]:
+            raise ContractError("interaction graph observation digest mismatch")
+
+    ordered_observations = sorted(observations, key=lambda row: row["bundle_id"])
+    ordered_features = [feature_by_observation[row["bundle_id"]] for row in ordered_observations]
+    ordered_detections = [detection_by_feature[row["feature_bundle_id"]] for row in ordered_features]
+    return ordered_observations, ordered_features, ordered_detections
+
+
+def validate_correlation_result(
+    value: dict[str, Any], *, observations: list[dict[str, Any]] | None = None,
+    features: list[dict[str, Any]] | None = None,
+    detections: list[dict[str, Any]] | None = None,
+    graph: dict[str, Any] | None = None,
+    context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Контрактная и содержательная проверка correlation_result_v2."""
+    validate_json_schema_instance("correlation_result_v2.schema.json", value)
+    verify_digest(value)
+    evidence = value["supporting_evidence"] + value["contradictory_evidence"]
+    validate_evidence_graph(evidence)
+    evidence_ids = {row["evidence_id"] for row in evidence}
+    if any(set(row["evidence_refs"]) - evidence_ids for row in value["hypotheses"]):
+        raise ContractError("hypothesis references unknown correlation evidence")
+    linked_observation_ids = {row["bundle_id"] for row in value["linked_observations"]}
+    if any(set(row["observation_refs"]) - linked_observation_ids for row in evidence):
+        raise ContractError("evidence references unknown observation")
+    start, end = parse_time(value["time_range"]["start"]), parse_time(value["time_range"]["end"])
+    if start > end:
+        raise ContractError("correlation time range is reversed")
+    for item in evidence:
+        extent = item.get("time_extent")
+        if extent is not None and (len(extent) != 2 or parse_time(extent[0]) > parse_time(extent[1])):
+            raise ContractError("evidence time extent is invalid")
+        prefix = item["evidence_id"].split("_", 1)[0]
+        if derived_evidence_id(prefix, item["kind"], item["value"], item["derived_from"]) != item["evidence_id"]:
+            raise ContractError("derived evidence identifier does not match provenance")
+
+    if observations is not None and features is not None and detections is not None and graph is not None:
+        aligned_observations, aligned_features, aligned_detections = _align_inputs(observations, features, detections, graph)
+        expected_observations = [{"bundle_id": row["bundle_id"], "canonical_digest": row["canonical_digest"]} for row in aligned_observations]
+        expected_features = [{"feature_bundle_id": row["feature_bundle_id"], "canonical_digest": row["canonical_digest"]} for row in aligned_features]
+        expected_detections = [{"result_id": row["result_id"], "canonical_digest": row["canonical_digest"]} for row in aligned_detections]
+        if value["linked_observations"] != expected_observations or value["linked_feature_bundles"] != expected_features or value["linked_detection_results"] != expected_detections:
+            raise ContractError("correlation linked input provenance mismatch")
+        if value["graph_ref"] != {"graph_id": graph["graph_id"], "canonical_digest": graph["canonical_digest"]}:
+            raise ContractError("correlation graph provenance mismatch")
+        expected_context = {"profile_id": context["profile_id"], "canonical_digest": context["canonical_digest"]} if context else None
+        if value["context_ref"] != expected_context:
+            raise ContractError("correlation context provenance mismatch")
+
+        feature_refs = {(row["feature_bundle_id"], row["canonical_digest"]): row for row in aligned_features}
+        edge_refs = {(canonical_digest(row), graph["graph_id"]): row for row in graph["edges"]}
+        context_refs = {(row["fact_id"], row["canonical_digest"]) for row in context["facts"]} if context else set()
+        for item in evidence:
+            expected_observations: set[str] = set()
+            for ref in item["derived_from"]:
+                ref_type = ref["ref_type"]
+                if ref_type == "feature_bundle":
+                    bundle = feature_refs.get((ref.get("feature_bundle_id"), ref.get("canonical_digest")))
+                    if bundle is None:
+                        raise ContractError("unresolved feature provenance reference")
+                    expected_observations.add(bundle["observation_ref"]["bundle_id"])
+                if ref_type == "graph_edge":
+                    edge = edge_refs.get((ref.get("edge_digest"), ref.get("graph_id")))
+                    if edge is None:
+                        raise ContractError("unresolved graph provenance reference")
+                    expected_observations.update(edge["observation_ids"])
+                if ref_type == "context_fact" and (ref.get("fact_id"), ref.get("canonical_digest")) not in context_refs:
+                    raise ContractError("unresolved context provenance reference")
+                if ref_type not in {"feature_bundle", "graph_edge", "context_fact", "correlation_evidence"}:
+                    raise ContractError("unsupported correlation evidence provenance type")
+            if set(item["observation_refs"]) != expected_observations:
+                raise ContractError("evidence observation provenance mismatch")
+
+        observation_map = {row["bundle_id"]: row for row in aligned_observations}
+        epsilon = value["temporal_policy"]["clock_epsilon_seconds"]
+        domain = value["temporal_policy"]["ordering_domain"]
+        for relation in value["temporal_relations"]:
+            left, right = observation_map.get(relation["left"]), observation_map.get(relation["right"])
+            if left is None or right is None or epsilon is None or domain is None:
+                raise ContractError("temporal relation has unresolved ordering provenance")
+            if set(relation["basis"].get("source_refs", [])) != {left["bundle_id"], right["bundle_id"]}:
+                raise ContractError("temporal relation source basis mismatch")
+            if relation["basis"].get("ordering_domain") != domain or relation["basis"].get("epsilon_seconds") != epsilon:
+                raise ContractError("temporal relation clock basis mismatch")
+            if interval_relation(observation_extent(left), observation_extent(right), epsilon) != "PRECEDES":
+                raise ContractError("temporal relation is not supported by observation extents")
+    assert_correlation_leakage_free(value)
+    return value
+
+
+def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]], detections: list[dict[str, Any]], graph: dict[str, Any], context: dict[str, Any] | None, *, allowed_lateness_seconds: float = 10, watermark: str | None = None, clock_epsilon_seconds: float | None = None, clock_guarantees: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     if not (len(observations) == len(features) == len(detections)) or len(observations) < 2:
         raise ContractError("correlation requires aligned multiple windows")
     assert_correlation_leakage_free([observations, features, detections, graph, context]); validate_interaction_graph(graph)
-    for observation in observations: validate_observation_bundle(observation)
+    observations, features, detections = _align_inputs(observations, features, detections, graph)
+    if context is not None:
+        verify_digest(context)
+    effective_epsilon, ordering_domain = resolve_clock_guarantee(observations, clock_guarantees, clock_epsilon_seconds)
     network = _groups(features, "network_context_v1"); temporal = _groups(features, "temporal_v1"); auth = _groups(features, "authentication_v1"); http = _groups(features, "http_behavior_v1"); graph_groups = _groups(features, "interaction_graph_v1")
     network_bundles = [bundle for bundle in features for group in bundle["groups"] if group["group_id"] == "network_context_v1" and group["status"] == "AVAILABLE"]
     auth_bundles = [bundle for bundle in features for group in bundle["groups"] if group["group_id"] == "authentication_v1" and group["status"] == "AVAILABLE"]
@@ -101,7 +240,8 @@ def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]]
         scored["c2_like_persistence"] = min(0.85, 0.3*recurrence + 0.25*endpoint_stability + 0.2*periodicity + 0.15*path_repeat)
         item = _evidence_item("entity_relationship", endpoint_stability, network_refs, network_obs, _windows_extent(network_obs_rows))
         evidence.append(item); evidence_for["c2_like_persistence"].append(item["evidence_id"])
-    end = max(row["window"]["end"] for row in observations)
+    start = to_iso(min(observation_extent(row)[0] for row in observations))
+    end = to_iso(max(observation_extent(row)[1] for row in observations))
     approved = _active_context(context, "approved_scanner_role", end); monitoring = _active_context(context, "monitoring_system_role", end); expected = _active_context(context, "expected_communication_relationship", end); maintenance = _active_context(context, "maintenance_window", end)
     new_targets = float(network[-1].get("new_target_ratio", 0)) if network else 0.0
     overlap = float(network[-1].get("historical_target_overlap", 0)) if network else 0.0
@@ -124,6 +264,9 @@ def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]]
             drift_obs = [bundle_observation[network_bundles[-1]["feature_bundle_id"]]] if network_bundles else []
             item = _evidence_item("context_poisoning_guard", drift_value, drift_refs, drift_obs, _windows_extent(network_obs_rows[-1:]) if network_obs_rows else role_extent, prefix="ccx")
             contradictions.append(item)
+            # Сохраняем числовую семантику до A′: подтверждённый drift
+            # уменьшает доверие к benign_monitoring, не меняя provenance.
+            scored["benign_monitoring"] *= 0.35
         else:
             if approved and "reconnaissance_progression" in scored: scored["reconnaissance_progression"] *= 0.45
             if monitoring and expected and "c2_like_persistence" in scored: scored["c2_like_persistence"] *= 0.65
@@ -139,7 +282,7 @@ def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]]
     for auth_edge, service_edge in qualified:
         relation = interval_relation((parse_time(auth_edge["first_seen"]), parse_time(auth_edge["last_seen"])),
                                      (parse_time(service_edge["first_seen"]), parse_time(service_edge["last_seen"])),
-                                     clock_epsilon_seconds)
+                                     effective_epsilon)
         if relation == "PRECEDES":
             proven_pairs.append((auth_edge, service_edge))
     if qualified and not proven_pairs:
@@ -159,12 +302,12 @@ def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]]
     if contradictions and ranked and ranked[0][0] == "benign_monitoring": reasons.append("context_drift")
     hypotheses = [{"hypothesis_id": name, "support_score": score, "evidence_refs": evidence_for.get(name, []), "alternative": index>0} for index,(name,score) in enumerate(ranked)]
     temporal_relations: list[dict[str, Any]] = []
-    for left, right in zip(observations, observations[1:]):
-        relation = interval_relation(observation_extent(left), observation_extent(right), clock_epsilon_seconds)
+    for left, right in combinations(observations, 2):
+        relation = interval_relation(observation_extent(left), observation_extent(right), effective_epsilon)
         if relation in {"PRECEDES", "PRECEDES_REVERSED"}:
             proven_left, proven_right = (left, right) if relation == "PRECEDES" else (right, left)
-            basis = temporal_basis(observation_extent(proven_left), observation_extent(proven_right), clock_epsilon_seconds,
-                                   [left["bundle_id"], right["bundle_id"]])
+            basis = temporal_basis(observation_extent(proven_left), observation_extent(proven_right), effective_epsilon,
+                                   [left["bundle_id"], right["bundle_id"]], domain=ordering_domain)
             temporal_relations.append({"relation": "PRECEDES", "left": proven_left["bundle_id"], "right": proven_right["bundle_id"], "basis": basis})
         else:
             unknowns.append({"kind": "observation_order_unproven", "left": left["bundle_id"], "right": right["bundle_id"], "relation": relation})
@@ -172,9 +315,10 @@ def correlate(observations: list[dict[str, Any]], features: list[dict[str, Any]]
                           "stream_fitness": stream_fitness(row["temporal_summary"]["event_time"], row["temporal_summary"]["ingest_time"], watermark, allowed_lateness_seconds),
                           "offline_eligible": bool(row["temporal_summary"]["event_time"] and row["temporal_summary"]["ingest_time"])} for row in observations]
     entities = sorted({node["node_id"] for node in graph["nodes"] if node["node_type"] == "entity"})
-    base = {"schema_version":"correlation_result_v2","linked_observations":[{"bundle_id":row["bundle_id"],"canonical_digest":row["canonical_digest"]} for row in observations],"linked_feature_bundles":[{"feature_bundle_id":row["feature_bundle_id"],"canonical_digest":row["canonical_digest"]} for row in features],"linked_detection_results":[{"result_id":row["result_id"],"canonical_digest":row["canonical_digest"]} for row in detections],"graph_ref":{"graph_id":graph["graph_id"],"canonical_digest":graph["canonical_digest"]},"context_ref":{"profile_id":context["profile_id"],"canonical_digest":context["canonical_digest"]} if context else None,"involved_entities":entities,"time_range":{"start":min(row["window"]["start"] for row in observations),"end":end},"hypotheses":hypotheses,"supporting_evidence":evidence,"contradictory_evidence":contradictions,"temporal_relations":temporal_relations,"unknowns":unknowns,"support_score":top,"abstention":{"abstained":bool(reasons),"reasons":reasons,"final_state":"UNKNOWN" if reasons else "CONTEXTUAL_HYPOTHESIS"},"maturity":"implemented","temporal_policy":{"clock_epsilon_seconds":clock_epsilon_seconds,"watermark":watermark,"allowed_lateness_seconds":allowed_lateness_seconds},"stream_assessment":stream_assessment,"evidence_dependency_classes":{"diagnostic_only":True,"classes":dependency_classes(evidence)},"semantic_policy_version":SEMANTIC_POLICY_VERSION}
-    result = with_digest(base,id_field="correlation_id",id_prefix="correlation"); validate_json_schema_instance("correlation_result_v2.schema.json",result); verify_digest(result); assert_correlation_leakage_free(result)
-    return result
+    validate_evidence_graph(evidence + contradictions)
+    base = {"schema_version":"correlation_result_v2","linked_observations":[{"bundle_id":row["bundle_id"],"canonical_digest":row["canonical_digest"]} for row in observations],"linked_feature_bundles":[{"feature_bundle_id":row["feature_bundle_id"],"canonical_digest":row["canonical_digest"]} for row in features],"linked_detection_results":[{"result_id":row["result_id"],"canonical_digest":row["canonical_digest"]} for row in detections],"graph_ref":{"graph_id":graph["graph_id"],"canonical_digest":graph["canonical_digest"]},"context_ref":{"profile_id":context["profile_id"],"canonical_digest":context["canonical_digest"]} if context else None,"involved_entities":entities,"time_range":{"start":start,"end":end},"hypotheses":hypotheses,"supporting_evidence":evidence,"contradictory_evidence":contradictions,"temporal_relations":sorted(temporal_relations,key=lambda row:(row["left"],row["right"])),"unknowns":sorted(unknowns,key=canonical_digest),"support_score":top,"abstention":{"abstained":bool(reasons),"reasons":reasons,"final_state":"UNKNOWN" if reasons else "CONTEXTUAL_HYPOTHESIS"},"maturity":"implemented","temporal_policy":{"clock_epsilon_seconds":effective_epsilon,"ordering_domain":ordering_domain,"watermark":watermark,"allowed_lateness_seconds":allowed_lateness_seconds},"stream_assessment":stream_assessment,"evidence_dependency_classes":{"diagnostic_only":True,"classes":dependency_classes(evidence)},"semantic_policy_version":SEMANTIC_POLICY_VERSION}
+    result = with_digest(base,id_field="correlation_id",id_prefix="correlation")
+    return validate_correlation_result(result, observations=observations, features=features, detections=detections, graph=graph, context=context)
 
 
 ATTACK_SUBSET = {

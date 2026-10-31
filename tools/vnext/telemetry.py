@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import re
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -80,6 +80,13 @@ def _parse_time(value: str) -> datetime:
         return datetime.fromisoformat(value.replace("Z", "+00:00"))
     except (AttributeError, ValueError) as exc:
         raise ContractError("invalid timestamp") from exc
+
+
+def _canonical_time(value: str) -> str:
+    moment = _parse_time(value)
+    if moment.tzinfo is None:
+        raise ContractError("timestamps must include timezone")
+    return moment.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def _walk_keys(value: Any, path: str = "") -> Iterable[tuple[str, str]]:
@@ -160,11 +167,12 @@ def validate_observation_bundle(value: dict[str, Any], *, events: Iterable[dict[
         raise ContractError("observation event references mismatch")
     supplied = {event["event_id"]: event for event in events}
     if supplied:
-        event_times = [event["temporal"]["event_timestamp"] for event in supplied.values()]
-        ingest_times = [event["temporal"]["ingest_timestamp"] for event in supplied.values()]
-        if _parse_time(value["window"]["start"]) > _parse_time(min(event_times)) or _parse_time(value["window"]["end"]) < _parse_time(max(event_times)):
+        event_times = [_parse_time(event["temporal"]["event_timestamp"]) for event in supplied.values()]
+        ingest_times = [_parse_time(event["temporal"]["ingest_timestamp"]) for event in supplied.values()]
+        if _parse_time(value["window"]["start"]) > min(event_times) or _parse_time(value["window"]["end"]) < max(event_times):
             raise ContractError("observation event-time window mismatch")
-        if value["temporal_summary"] != {"event_time": max(event_times), "ingest_time": max(ingest_times)}:
+        expected_summary = {"event_time": _canonical_time(max(event_times).isoformat()), "ingest_time": _canonical_time(max(ingest_times).isoformat())}
+        if value["temporal_summary"] != expected_summary:
             raise ContractError("observation temporal summary mismatch")
         for ref in refs:
             event = supplied.get(ref["event_id"])

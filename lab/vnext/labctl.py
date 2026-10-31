@@ -18,6 +18,7 @@ from lab.network_validation.feature_adapter import SessionFeatureAdapter
 from lab.sensor.zeek_log_parser import parse_zeek_log
 from tools.vnext.contracts import canonical_digest
 from tools.vnext.detection import detect
+from tools.vnext.evidence import parse_time, to_iso
 from tools.vnext.features import build_feature_bundle
 from tools.vnext.scenarios.registry import validate_wave1_registry
 from tools.vnext.context import build_context_fact, build_context_profile
@@ -215,11 +216,11 @@ def normalize(case_dir: Path, generator_ip: str, target_ip: str, auth_case: bool
             service = _entity_id("service", "vnext-docker-auth")
             payload = {"namespace": "auth.attempt", "account_entity_id": _entity_id("account", account), "authentication_type": "password", "success": success, "failure_reason": str(row.get("failure_reason", "none")), "target_service_entity_id": service}
             events.append(_event("auth.attempt", row, auth_raw, len(events), payload, str(row.get("remote_ip") or generator_ip), target_ip, "authenticate", "success" if success else "failure", str(row.get("status_code", "unknown"))))
-    times = [row["temporal"]["event_timestamp"] for row in events]
-    ingest_times = [row["temporal"]["ingest_timestamp"] for row in events]
+    times = [parse_time(row["temporal"]["event_timestamp"]) for row in events]
+    ingest_times = [parse_time(row["temporal"]["ingest_timestamp"]) for row in events]
     observation_base = {
-        "schema_version": "observation_bundle_v1", "window": {"start": min(times), "end": max(times), "ordering_domain": NETWORK},
-        "temporal_summary": {"event_time": max(times), "ingest_time": max(ingest_times)},
+        "schema_version": "observation_bundle_v1", "window": {"start": to_iso(min(times)), "end": to_iso(max(times)), "ordering_domain": NETWORK},
+        "temporal_summary": {"event_time": to_iso(max(times)), "ingest_time": to_iso(max(ingest_times))},
         "event_refs": [{"event_id": row["event_id"], "canonical_digest": row["canonical_digest"]} for row in events], "entity_refs": [],
         "aggregation": {"method": "docker_execution_window", "builder": "vnext_docker_observation_builder", "builder_version": "1.0.0", "causal": True, "event_count": len(events)},
         "telemetry_capability_refs": sorted({row["event_type"] for row in events}), "raw_evidence_refs": [{"evidence_id": row["evidence_id"], "sha256": row["sha256"]} for row in raw_refs], "feature_generation_refs": [],
@@ -372,7 +373,14 @@ def _correlate_docker_sequence(campaign_dir: Path, sealed_name: str, context_kin
         local, explanation = detect(bundle)
         _write(case_dir / "context-feature-bundle.json", bundle); _write(case_dir / "context-local-detection.json", local); _write(case_dir / "context-local-explanation.json", explanation)
         contextual_features.append(bundle); contextual_detections.append(local); history += window_events
-    result = correlate(observations, contextual_features, contextual_detections, graph, context, clock_epsilon_seconds=WAVE1_CLOCK_GUARANTEE["epsilon_seconds"])
+    result = correlate(
+        observations,
+        contextual_features,
+        contextual_detections,
+        graph,
+        context,
+        clock_guarantees={WAVE1_CLOCK_GUARANTEE["domain"]: WAVE1_CLOCK_GUARANTEE},
+    )
     attack = map_attack_evidence(result); chain = build_attack_chain(result); incident = build_incident_candidate(result, attack, chain)
     reasoning_graph = attach_reasoning_nodes(graph, result, incident)
     output_dir = campaign_dir / "correlation"; output_dir.mkdir()

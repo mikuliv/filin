@@ -21,6 +21,7 @@ from tools.vnext.features import build_feature_bundle
 from tools.vnext.graph import attach_reasoning_nodes, build_interaction_graph, validate_interaction_graph
 from tools.vnext.scenarios.registry import load_wave1_registry
 from tools.vnext.scenarios.runtime import WAVE1_CLOCK_GUARANTEE, run_smoke
+from tools.vnext.telemetry import with_digest
 
 
 def _samples(scenario: str = "scenario_service_discovery"):
@@ -42,7 +43,23 @@ def _set_group(bundle, group_id: str, values: dict[str, float]):
     result = deepcopy(bundle)
     group = next(row for row in result["groups"] if row["group_id"] == group_id)
     group["status"] = "AVAILABLE"; group["values"].update(values)
-    return result
+    sealed_group = with_digest({key: value for key, value in group.items() if key != "canonical_digest"})
+    result["groups"] = [sealed_group if row["group_id"] == group_id else row for row in result["groups"]]
+    return with_digest({key: value for key, value in result.items() if key not in {"feature_bundle_id", "canonical_digest"}}, id_field="feature_bundle_id", id_prefix="feature_bundle")
+
+
+def _redetect(features):
+    return [detect(row)[0] for row in features]
+
+
+def _rebuild(observations, events):
+    graph = build_interaction_graph(observations, events)
+    features = [build_feature_bundle(obs, ev, historical_events=events[0] if index else [], interaction_graph=graph) for index, (obs, ev) in enumerate(zip(observations, events))]
+    return graph, features, _redetect(features)
+
+
+def _verified_guarantee(domain="wave1-loopback", epsilon=0.001):
+    return {domain: {"domain": domain, "scope": "event_time", "verified": True, "epsilon_seconds": epsilon}}
 
 
 def _retime(observation, start: str, end: str):
@@ -71,19 +88,22 @@ def test_d1_detection_hypotheses_never_reference_self_derived_evidence():
 # --- D2: temporal_relations корреляции не строятся из порядка списка ----------
 
 def test_d2_correlation_precedes_requires_proven_order_not_list_position():
-    _, observations, _, graph, features, detections = _pipeline("scenario_health_checks")
+    _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
     observations = [_retime(observations[0], "2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
                     _retime(observations[1], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z")]
+    graph, features, detections = _rebuild(observations, events)
     result = correlate(observations, features, detections, graph, None)
     assert result["temporal_relations"] == [], "D2: PRECEDES не выводится из позиции во входном списке"
-    assert any(row["left"] == observations[0]["bundle_id"] for row in result["unknowns"])
+    assert any({row.get("left"), row.get("right")} == {item["bundle_id"] for item in observations} for row in result["unknowns"])
 
 
 def test_d2_correlation_precedes_with_declared_epsilon_carries_basis():
-    _, observations, _, graph, features, detections = _pipeline("scenario_health_checks")
+    _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
     observations = [_retime(observations[0], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
                     _retime(observations[1], "2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z")]
-    result = correlate(observations, features, detections, graph, None, clock_epsilon_seconds=1.0)
+    graph, features, detections = _rebuild(observations, events)
+    guarantees = _verified_guarantee(epsilon=1.0)
+    result = correlate(observations, features, detections, graph, None, clock_epsilon_seconds=1.0, clock_guarantees=guarantees)
     assert len(result["temporal_relations"]) == 1
     relation = result["temporal_relations"][0]
     assert relation["relation"] == "PRECEDES" and relation["basis"]["epsilon_seconds"] == 1.0
@@ -95,6 +115,7 @@ def test_d2_correlation_precedes_with_declared_epsilon_carries_basis():
 def test_d3_attack_chain_marks_template_order_as_hypothesis_only():
     _, observations, _, graph, features, detections = _pipeline()
     features = [_set_group(row, "network_context_v1", {"port_fan_out": 6, "cross_window_recurrence": 1, "endpoint_stability": 0.2, "new_target_ratio": 0, "historical_target_overlap": 1}) for row in features]
+    detections = _redetect(features)
     correlation = correlate(observations, features, detections, graph, None)
     chain = build_attack_chain(correlation)
     assert chain["schema_version"] == "attack_chain_hypothesis_v2"
@@ -119,13 +140,13 @@ def test_d5_correlation_evidence_ids_are_content_and_provenance_derived():
     _, observations, _, graph, features, detections = _pipeline()
     low = [_set_group(row, "network_context_v1", {"port_fan_out": 3, "cross_window_recurrence": 0.5, "endpoint_stability": 0.2, "new_target_ratio": 0, "historical_target_overlap": 1}) for row in features]
     high = [_set_group(row, "network_context_v1", {"port_fan_out": 8, "cross_window_recurrence": 0.5, "endpoint_stability": 0.2, "new_target_ratio": 0, "historical_target_overlap": 1}) for row in features]
-    first = correlate(observations, low, detections, graph, None)
-    second = correlate(observations, high, detections, graph, None)
+    first = correlate(observations, low, _redetect(low), graph, None)
+    second = correlate(observations, high, _redetect(high), graph, None)
     first_ids = {row["kind"]: row["evidence_id"] for row in first["supporting_evidence"]}
     second_ids = {row["kind"]: row["evidence_id"] for row in second["supporting_evidence"]}
     assert first_ids["network_context"] != second_ids["network_context"], "D5: разное содержимое не может делить ID"
     assert all(row["evidence_id"].startswith(("cev_", "ccx_")) for row in first["supporting_evidence"])
-    repeat = correlate(observations, low, detections, graph, None)
+    repeat = correlate(observations, low, _redetect(low), graph, None)
     assert repeat == first, "детерминированный повтор обязан воспроизводить ID"
 
 
@@ -134,6 +155,7 @@ def test_d5_correlation_evidence_ids_are_content_and_provenance_derived():
 def test_d6_contradicts_edge_anchors_to_contradiction_source_observation():
     _, observations, _, graph, features, detections = _pipeline()
     features = [_set_group(row, "network_context_v1", {"port_fan_out": 10, "cross_window_recurrence": 0, "endpoint_stability": 0.1, "new_target_ratio": 1, "historical_target_overlap": 0}) for row in features]
+    detections = _redetect(features)
     from tools.vnext.context import build_context_fact, build_context_profile
     source = next(node["node_id"] for node in graph["nodes"] if node.get("entity_type") == "ip")
     stamp = observations[-1]["window"]["end"]
@@ -156,6 +178,7 @@ def test_d6_contradicts_edge_anchors_to_contradiction_source_observation():
 def test_d7_correlation_evidence_carries_provenance_and_time_extent():
     _, observations, _, graph, features, detections = _pipeline()
     features = [_set_group(row, "network_context_v1", {"port_fan_out": 6, "cross_window_recurrence": 1, "endpoint_stability": 0.2, "new_target_ratio": 0, "historical_target_overlap": 1}) for row in features]
+    detections = _redetect(features)
     result = correlate(observations, features, detections, graph, None)
     assert result["supporting_evidence"]
     for row in result["supporting_evidence"]:
@@ -179,7 +202,7 @@ def test_graph_precedes_with_declared_clock_guarantee_carries_basis():
     _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
     observations = [_retime(observations[0], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
                     _retime(observations[1], "2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z")]
-    graph = build_interaction_graph(observations, events, clock_guarantees={WAVE1_CLOCK_GUARANTEE["domain"]: WAVE1_CLOCK_GUARANTEE})
+    graph = build_interaction_graph(observations, events, clock_guarantees=_verified_guarantee())
     precedes = [row for row in graph["edges"] if row["edge_type"] == "PRECEDES"]
     assert precedes and all(row["basis"]["basis_kind"] == "event_time_extent" for row in precedes)
     assert all(row["basis"]["epsilon_seconds"] == WAVE1_CLOCK_GUARANTEE["epsilon_seconds"] for row in precedes)
@@ -199,9 +222,10 @@ def test_batch_mode_without_watermark_is_not_late():
 
 
 def test_streaming_too_late_keeps_offline_eligibility():
-    _, observations, _, graph, features, detections = _pipeline("scenario_health_checks")
+    _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
     observations = [_retime(observations[0], "2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
                     _retime(observations[1], "2026-01-01T00:10:00Z", "2026-01-01T00:10:05Z")]
+    graph, features, detections = _rebuild(observations, events)
     result = correlate(observations, features, detections, graph, None,
                        allowed_lateness_seconds=5, watermark="2026-01-01T00:10:05Z")
     assessment = {row["bundle_id"]: row for row in result["stream_assessment"]}
