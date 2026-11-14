@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .contracts import CONTRACT_ROOT, ROOT, ContractError, canonical_digest, load_json, validate_json_schema_instance, validate_taxonomy
-from tools.integrity.git_objects import git_blob_bytes, git_blob_sha256
 
 
 DIGEST_FIELD = "canonical_digest"
@@ -356,9 +355,12 @@ def validate_feature_compatibility(value: dict[str, Any], available_event_types:
     names = feature["ordered_feature_names"]
     if feature["contract_id"] == "network_features_v2":
         contract_path = feature["contract_path"]
-        if git_blob_sha256(ROOT, contract_path) != feature["contract_sha256"]:
+        path = ROOT / contract_path
+        normalized_text = path.read_text(encoding="utf-8")
+        normalized_bytes = normalized_text.encode("utf-8")
+        if hashlib.sha256(normalized_bytes).hexdigest() != feature["contract_sha256"]:
             raise ContractError("historical feature contract digest mismatch")
-        lines = git_blob_bytes(ROOT, contract_path).decode("utf-8").splitlines()
+        lines = normalized_text.splitlines()
         start = lines.index("features:") + 1
         observed = [line.strip()[2:] for line in lines[start:] if line.startswith("  - ")]
         if observed != names or feature["feature_count"] != 51 or not feature["order_immutable"]:

@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import argparse
+import subprocess
 from pathlib import Path
 
 from .common import ROOT, canonical_sha256, canonical_sha256_many, classify, dump, index_sha256_many, load, protected_rows, tracked
@@ -25,8 +26,13 @@ DERIVED_SBOMS = {
 }
 
 
-def files_for_build()->list[str]:
-    return [p for p in tracked(root=ROOT) if not p.endswith((".pyc",".pyo")) and "__pycache__" not in p and p != MANIFEST]
+def files_for_build(revision: str = "HEAD")->list[str]:
+    if revision == "INDEX":
+        paths=tracked(root=ROOT)
+    else:
+        process=subprocess.run(["git","ls-tree","-r","--name-only","-z",revision],cwd=ROOT,capture_output=True,check=True)
+        paths=sorted(item.decode("utf-8") for item in process.stdout.split(b"\0") if item)
+    return [p for p in paths if not p.endswith((".pyc",".pyo")) and "__pycache__" not in p and p != MANIFEST]
 
 
 def build_frozen()->dict:
@@ -46,7 +52,7 @@ def self_digest(payload:dict)->str:
 
 
 def inventory_rows(revision: str = "HEAD", *, include_manifest: bool = True)->list[dict]:
-    rows=[]; paths=files_for_build(); digests=index_sha256_many(ROOT,paths) if revision=="INDEX" else canonical_sha256_many(ROOT,paths,revision)
+    rows=[]; paths=files_for_build(revision); digests=index_sha256_many(ROOT,paths) if revision=="INDEX" else canonical_sha256_many(ROOT,paths,revision)
     for path in paths: rows.append({"path":path,"sha256":digests[path],**classify(path)})
     if include_manifest:
         rows.append({"path":MANIFEST,"sha256":"SELF",**classify(MANIFEST)})

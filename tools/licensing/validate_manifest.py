@@ -2,6 +2,7 @@
 from __future__ import annotations
 import hashlib,json
 from .common import ROOT, canonical_sha256_many, forbidden_text, finish, parser, tracked
+from tools.integrity.git_objects import GitObjectError, git_tree
 MANIFEST="licensing/repository-license-manifest.json"
 def validate(root=ROOT):
  errors=[];path=root/MANIFEST
@@ -10,8 +11,19 @@ def validate(root=ROOT):
  if data.get("digest_basis")!="sha256_of_git_blob_bytes":errors.append({"code":"repository_manifest_digest_basis_invalid","actual":data.get("digest_basis")})
  if not data.get("digest_revision"):errors.append({"code":"repository_manifest_digest_revision_missing"})
  if not data.get("source_tree"):errors.append({"code":"repository_manifest_source_tree_missing"})
+ revision=data.get("digest_revision")
+ if revision:
+  try:
+   declared_tree=git_tree(root,revision)
+   if data.get("source_tree")!=declared_tree:errors.append({"code":"repository_manifest_source_tree_mismatch","expected":declared_tree,"actual":data.get("source_tree")})
+  except GitObjectError:
+   errors.append({"code":"repository_manifest_digest_revision_unavailable","revision":revision})
  candidates=sorted(p for p in tracked(root=root) if "__pycache__" not in p and not p.endswith((".pyc",".pyo")))
  digests=canonical_sha256_many(root,[p for p in candidates if p!=MANIFEST])
+ if revision:
+  try:declared_digests=canonical_sha256_many(root,[p for p in candidates if p!=MANIFEST],revision)
+  except GitObjectError as exc:
+   declared_digests={};errors.append({"code":"repository_manifest_declared_revision_content_unavailable","revision":revision,"detail":str(exc)})
  if set(names)!=set(candidates):
   for p in sorted(set(candidates)-set(names)):errors.append({"code":"repository_manifest_file_missing","path":p})
   for p in sorted(set(names)-set(candidates)):errors.append({"code":"repository_manifest_extra_file","path":p})
@@ -23,6 +35,7 @@ def validate(root=ROOT):
   missing=sorted(required_fields-set(row))
   if missing:errors.append({"code":"repository_manifest_schema_fields_missing","path":p,"fields":missing})
   if target and target.is_file() and p!=MANIFEST and digests.get(p)!=row.get("sha256"):errors.append({"code":"repository_manifest_sha_mismatch","path":p,"expected":row.get("sha256"),"actual":digests.get(p),"source":"HEAD_git_blob_bytes"})
+  if target and target.is_file() and p!=MANIFEST and declared_digests and declared_digests.get(p)!=row.get("sha256"):errors.append({"code":"repository_manifest_declared_revision_sha_mismatch","path":p,"expected":row.get("sha256"),"actual":declared_digests.get(p),"source":revision})
   if not row.get("license_expression"):errors.append({"code":"repository_manifest_license_missing","path":p})
   if row.get("ownership") not in allowed_ownership:errors.append({"code":"repository_manifest_ownership_invalid","path":p})
   if row.get("upstream_standard_text") and (row.get("ownership")!="upstream_standard_text" or row.get("project_authored") or row.get("third_party") is not True):errors.append({"code":"upstream_standard_text_classification_conflict","path":p})

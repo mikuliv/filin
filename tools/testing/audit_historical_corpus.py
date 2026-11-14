@@ -1,56 +1,23 @@
-"""Report whether the optional historical research corpus is available.
-
-Absence is reported as NOT_REPRODUCIBLE and is not converted into a skipped or
-successful scientific test.  ``--require-full-corpus`` is the fail-closed gate
-for an environment that claims to run the complete historical suite.
-"""
+"""Verify the optional historical corpus against its hash-only inventory."""
 from __future__ import annotations
-
-import argparse
-import hashlib
-import json
+import argparse,hashlib,json
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
-
-REQUIRED_SENTINELS = {
-    "v0.3.3 model": "ml/artifacts/v0_3_3/frozen_network_sensor_v0_3_v031.joblib",
-    "v0.3.4 candidate manifest": "ml/experiments/v0_3_4/frozen_candidate_manifest.yaml",
-    "v0.3.10 reports": "ml/reports/v0_3_10/candidate_selection.json",
-    "v0.3.11 reports": "ml/reports/v0_3_11/v0_3_11_policy_result.json",
-    "v0.3.12 reports": "ml/reports/v0_3_12/v0_3_12_policy_result.json",
-    "v0.3.12.1 reports": "ml/reports/v0_3_12_1/v0_3_12_1_audit_result.json",
-    "v0.3.12.2 reports": "ml/reports/v0_3_12_2/v0_3_12_2_policy_result.json",
-    "v0.3.13 reports": "ml/reports/v0_3_13/v0_3_13_policy_result.json",
-    "v0.3.14 reports": "ml/reports/v0_3_14/v0_3_14_summary.md",
-}
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def audit(root: Path = ROOT) -> dict:
-    materials=[]
-    for role, relative in REQUIRED_SENTINELS.items():
-        target=root/relative; present=target.is_file()
-        materials.append({"role":role,"path":relative,"present":present,"sha256":sha256(target) if present else None,"tracked":False,"distribution_status":"not_approved_for_automatic_git_inclusion"})
-    missing=[row["path"] for row in materials if not row["present"]]
-    return {"schema_version":"filin_historical_corpus_audit_v1","status":"REPRODUCIBLE" if not missing else "NOT_REPRODUCIBLE","clean_clone_required":False,"external_corpus_required":True,"missing_count":len(missing),"missing":missing,"materials":materials}
-
-
-def main() -> int:
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root",type=Path,default=ROOT)
-    parser.add_argument("--require-full-corpus",action="store_true")
-    args=parser.parse_args(); payload=audit(args.root)
-    print(json.dumps(payload,ensure_ascii=False,indent=2))
-    return 1 if args.require_full_corpus and payload["missing_count"] else 0
-
-
-if __name__=="__main__":
-    raise SystemExit(main())
+ROOT=Path(__file__).resolve().parents[2]
+MANIFEST="docs/research/historical-corpus-manifest.json"
+def sha256(path:Path)->str:
+ value=hashlib.sha256()
+ with path.open("rb") as stream:
+  for block in iter(lambda:stream.read(1024*1024),b""):value.update(block)
+ return value.hexdigest()
+def audit(root:Path=ROOT)->dict:
+ registry=json.loads((root/MANIFEST).read_text(encoding="utf-8"));missing=[];mismatched=[]
+ for row in registry["files"]:
+  target=root/row["path"]
+  if not target.is_file():missing.append(row["path"])
+  elif sha256(target)!=row["sha256"]:mismatched.append(row["path"])
+ complete=not missing and not mismatched and len(registry["files"])==registry["file_count"]
+ return {"schema_version":"filin_historical_corpus_audit_v1","status":"REPRODUCIBLE" if complete else "NOT_REPRODUCIBLE","external_corpus_required":True,"expected_count":registry["file_count"],"missing_count":len(missing),"hash_mismatch_count":len(mismatched),"missing":missing,"hash_mismatches":mismatched,"distribution_ready":registry["distribution_ready"]}
+def main()->int:
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--root",type=Path,default=ROOT);parser.add_argument("--require-full-corpus",action="store_true");parser.add_argument("--details",action="store_true")
+ args=parser.parse_args();payload=audit(args.root);shown=payload if args.details else {key:value for key,value in payload.items() if key not in {"missing","hash_mismatches"}};print(json.dumps(shown,ensure_ascii=False,indent=2));return 1 if args.require_full_corpus and payload["status"]!="REPRODUCIBLE" else 0
+if __name__=="__main__":raise SystemExit(main())

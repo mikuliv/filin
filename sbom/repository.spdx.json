@@ -56,7 +56,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "05f7d3a7d9527cb851af89b17f5f5aa05bdcb16612a41c6d785e8311a1de233d"
+          "checksumValue": "b011efc1fdc4f0b160d9621a01821b0f15d595662c3982e92467dd96259bc117"
         }
       ],
       "fileTypes": [
@@ -9019,6 +9019,25 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/research/historical-corpus-manifest.json",
+      "SPDXID": "SPDXRef-File-ee13582794c742ba",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "76c005d48bed91d0b90d1ef2ae71121ecd11a2a46a3421f2716eed1c49b16d08"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/research/incident-reconstruction.md",
       "SPDXID": "SPDXRef-File-c596198521edc169",
       "checksums": [
@@ -9404,7 +9423,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "89b1824a0f86d3acabad16ffb9a2175532337c2b623b0851e6ada33d8f6c5e42"
+          "checksumValue": "317866da20e172a5d1824525210cf37c2ebb5faadddbadbbe70a1a79bb085d1e"
         }
       ],
       "fileTypes": [
@@ -63326,7 +63345,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "66ee56019fc93e091179073f389fe8966797844e3a4343538ce5c91d44893b18"
+          "checksumValue": "0bd7ec9ae451ca737b79ddf0c4c19c7a47e8120874f54de1c48c8a2e011864ee"
         }
       ],
       "fileTypes": [
@@ -63630,7 +63649,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "dde83caec749dd92507a3e9f4e08ac9a3a5603466a5c4b056a1379ce394dde01"
+          "checksumValue": "6f1732768470741bae22a677e8a448ba5c2cc96e029487b67373b3d5ff20f3a6"
         }
       ],
       "fileTypes": [
@@ -63763,7 +63782,26 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f947279fcabf1c6ee02c18c561c9be2c31808fcb3085b329ea325ca99d0b2525"
+          "checksumValue": "7d01c2f4ebeddccf76621bf8f76dd6d0b4d6498579a3cf195a652cfc9c70e881"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/testing/build_historical_corpus_manifest.py",
+      "SPDXID": "SPDXRef-File-a8987ddc32bf653d",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "695d474157f3d8d45e8d574cc7721d0e774654f52f0b780e0f2fb82f2c29dad0"
         }
       ],
       "fileTypes": [
@@ -64029,7 +64067,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b4192ea08082fe76d2eb80a4caca722d2deab332088aa318d8830c31f5cf0fb5"
+          "checksumValue": "2448f9bfbdb54cabaa8a626a599a99a595937424468a26f986c989fbe434a302"
         }
       ],
       "fileTypes": [
