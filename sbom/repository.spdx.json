@@ -9019,8 +9019,8 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./docs/research/historical-corpus-manifest.json",
-      "SPDXID": "SPDXRef-File-ee13582794c742ba",
+      "fileName": "./docs/research/historical-corpus-inventory.json",
+      "SPDXID": "SPDXRef-File-da8fd81776e9be74",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -9423,7 +9423,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "317866da20e172a5d1824525210cf37c2ebb5faadddbadbbe70a1a79bb085d1e"
+          "checksumValue": "66f7cd577550c71ac4111722cf527a2414184c83c3120c330db1ff3c4414466b"
         }
       ],
       "fileTypes": [
@@ -63649,7 +63649,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6f1732768470741bae22a677e8a448ba5c2cc96e029487b67373b3d5ff20f3a6"
+          "checksumValue": "7acfd167af175d7561b6a6e6ff913d58dc60c42267e5edd731bd1d3b832af7b5"
         }
       ],
       "fileTypes": [
@@ -63782,7 +63782,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7d01c2f4ebeddccf76621bf8f76dd6d0b4d6498579a3cf195a652cfc9c70e881"
+          "checksumValue": "d18f251bdf4f727a07d560b8cf41972fae71f481250cb3f7c102285a5ed1d15b"
         }
       ],
       "fileTypes": [
@@ -63796,12 +63796,12 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./tools/testing/build_historical_corpus_manifest.py",
-      "SPDXID": "SPDXRef-File-a8987ddc32bf653d",
+      "fileName": "./tools/testing/build_historical_corpus_inventory.py",
+      "SPDXID": "SPDXRef-File-e37f1d4244b227c4",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "695d474157f3d8d45e8d574cc7721d0e774654f52f0b780e0f2fb82f2c29dad0"
+          "checksumValue": "0227769911e98d86f1d2d37cc067918b915cd68cf9409a18833db1712401066d"
         }
       ],
       "fileTypes": [

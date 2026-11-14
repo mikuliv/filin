@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse,hashlib,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-MANIFEST="docs/research/historical-corpus-manifest.json"
+MANIFEST="docs/research/historical-corpus-inventory.json"
 def sha256(path:Path)->str:
  value=hashlib.sha256()
  with path.open("rb") as stream:

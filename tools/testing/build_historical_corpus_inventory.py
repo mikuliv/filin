@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib,json,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-OUTPUT=ROOT/"docs/research/historical-corpus-manifest.json"
+OUTPUT=ROOT/"docs/research/historical-corpus-inventory.json"
 SCOPES=("ml/artifacts","ml/reports","ml/experiments/v0_3_4/frozen_candidate_manifest.yaml")
 def digest(path:Path)->str:
  value=hashlib.sha256()

@@ -3273,7 +3273,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.json",
-      "sha256": "3d691f642df8a471c55ab1914804b105148203d88dfe8dd5cf0223f600350ec3",
+      "sha256": "7f593574ee07f1af15e82d9de8b11ebe836ee383ec6c4536811cb06128129b4e",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -3284,7 +3284,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.md",
-      "sha256": "bafc758127f1ec0f3ab8ed06e698a5fd374ec92f621c6a10dee3d973119f93d1",
+      "sha256": "dcac8cdc648bb10704e65bb72c9111041e5090017763d52a8709c6de694249cb",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -5879,12 +5879,13 @@
       "review_required": false
     },
     {
-      "path": "docs/research/historical-corpus-manifest.json",
+      "path": "docs/research/historical-corpus-inventory.json",
       "sha256": "76c005d48bed91d0b90d1ef2ae71121ecd11a2a46a3421f2716eed1c49b16d08",
-      "first_commit": "ebbc9e5b376d772ff6e157b5b2f79c30ce9cf605",
-      "first_date": "2026-11-15T02:14:47+07:00",
-      "first_author": "mikuliv",
-      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
+      "first_date": null,
+      "first_author": "Руслан Покатилов",
+      "first_author_email": null,
+      "introduction": "current_maintenance_worktree",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false
@@ -6111,7 +6112,7 @@
     },
     {
       "path": "docs/research/repository-ci-reproducibility.md",
-      "sha256": "317866da20e172a5d1824525210cf37c2ebb5faadddbadbbe70a1a79bb085d1e",
+      "sha256": "66f7cd577550c71ac4111722cf527a2414184c83c3120c330db1ff3c4414466b",
       "first_commit": "d2699cd4c7d73752a8133dc48a39f6e7d1f440f2",
       "first_date": "2026-11-15T01:51:51+07:00",
       "first_author": "mikuliv",
@@ -35723,7 +35724,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "25911f19a5cba5f8547462bdcfde83da7fe3eb22b32f4bfd05b3195770e764e2",
+      "sha256": "6a83a1e99c221d73a92effa06bc2148e47d07b7f6ec3d7929058e36b53ded490",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37637,7 +37638,7 @@
     },
     {
       "path": "tools/testing/audit_historical_corpus.py",
-      "sha256": "7d01c2f4ebeddccf76621bf8f76dd6d0b4d6498579a3cf195a652cfc9c70e881",
+      "sha256": "d18f251bdf4f727a07d560b8cf41972fae71f481250cb3f7c102285a5ed1d15b",
       "first_commit": "d2699cd4c7d73752a8133dc48a39f6e7d1f440f2",
       "first_date": "2026-11-15T01:51:51+07:00",
       "first_author": "mikuliv",
@@ -37647,12 +37648,13 @@
       "review_required": false
     },
     {
-      "path": "tools/testing/build_historical_corpus_manifest.py",
-      "sha256": "695d474157f3d8d45e8d574cc7721d0e774654f52f0b780e0f2fb82f2c29dad0",
-      "first_commit": "ebbc9e5b376d772ff6e157b5b2f79c30ce9cf605",
-      "first_date": "2026-11-15T02:14:47+07:00",
-      "first_author": "mikuliv",
-      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "path": "tools/testing/build_historical_corpus_inventory.py",
+      "sha256": "0227769911e98d86f1d2d37cc067918b915cd68cf9409a18833db1712401066d",
+      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
+      "first_date": null,
+      "first_author": "Руслан Покатилов",
+      "first_author_email": null,
+      "introduction": "current_maintenance_worktree",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false
