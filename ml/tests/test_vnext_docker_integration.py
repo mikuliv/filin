@@ -2,13 +2,28 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 
 import pytest
 
-from lab.vnext.labctl import MATRIX, SEQUENCES, docker_available, down, run_matrix, run_multi_window_sequences, up
+from lab.vnext.labctl import ARTIFACT_ROOT, MATRIX, SEQUENCES, docker_available, down, parse_zeek_log, run_matrix, run_multi_window_sequences, up
+from tools.vnext.contracts import canonical_digest
 
 
 pytestmark = pytest.mark.docker_integration
+
+
+def _assert_raw_record_provenance(case_dir: Path) -> None:
+    events = json.loads((case_dir / "normalized-events.json").read_text(encoding="utf-8"))
+    parsed_sources: dict[str, list[dict[str, object]]] = {}
+    for event in events:
+        raw = event["provenance"]["raw_evidence"]
+        locator = raw["locator"]
+        rows = parsed_sources.setdefault(locator, parse_zeek_log(ARTIFACT_ROOT / locator))
+        offset = raw["record_offset"]
+        assert 0 <= offset < len(rows)
+        assert event["provenance"]["source_record_id"] == f"{raw['evidence_id']}:{offset}"
+        assert canonical_digest(rows[offset]) == event["provenance"]["transformation_chain"][0]["output_digest"]
 
 def test_real_docker_pcap_zeek_pipeline() -> None:
     if os.environ.get("FILIN_RUN_DOCKER_INTEGRATION") != "1":
@@ -26,6 +41,7 @@ def test_real_docker_pcap_zeek_pipeline() -> None:
         assert len(manifests) == len(MATRIX)
         for manifest_path in manifests:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            _assert_raw_record_provenance(manifest_path.parent)
             assert manifest["pcap_sha256"]
             assert "conn.log" in manifest["zeek_log_digests"]
             assert manifest["event_counts"]["network.flow"] > 0
@@ -40,5 +56,8 @@ def test_real_docker_pcap_zeek_pipeline() -> None:
             assert len(sequence["pcap_sha256"]) == 2
             assert sequence["graph_digest"] and sequence["reasoning_graph_digest"]
             assert sequence["correlation_digest"] and sequence["incident_digest"]
+            sequence_case_dir = ARTIFACT_ROOT / "runs" / sequence["sequence_run_id"]
+            _assert_raw_record_provenance(sequence_case_dir / "window-001")
+            _assert_raw_record_provenance(sequence_case_dir / "window-002")
     finally:
         down()

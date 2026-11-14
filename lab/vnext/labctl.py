@@ -169,7 +169,7 @@ def _iso(ts: Any) -> str:
     return str(ts)
 
 
-def _event(event_type: str, row: dict[str, Any], raw: dict[str, Any], sequence: int, payload: dict[str, Any], source_ip: str, destination_ip: str, action: str, outcome: str, status: str, *, target_service_id: str | None = None) -> dict[str, Any]:
+def _event(event_type: str, row: dict[str, Any], raw: dict[str, Any], sequence: int, raw_record_offset: int, payload: dict[str, Any], source_ip: str, destination_ip: str, action: str, outcome: str, status: str, *, target_service_id: str | None = None) -> dict[str, Any]:
     parsed = canonical_digest(row)
     refs = [
         {"role": "source", "entity_id": _entity_id("ip", source_ip), "entity_type": "ip"},
@@ -182,7 +182,7 @@ def _event(event_type: str, row: dict[str, Any], raw: dict[str, Any], sequence: 
         "source": {"source_type": "docker_lab_telemetry", "source_product": "zeek" if event_type != "auth.attempt" else "filin_target_auth", "source_component": raw["locator"].split("/")[-1], "collector": "vnext_docker_normalizer", "collector_version": "1.0.0"},
         "temporal": {"event_timestamp": _iso(row["ts"] if "ts" in row else row["timestamp"]), "ingest_timestamp": utc_now(), "ordering": {"domain": NETWORK, "sequence": sequence}},
         "entity_refs": refs, "action": {"name": action, "outcome": outcome, "status": status}, "payload": payload,
-        "provenance": {"source_record_id": f"{raw['evidence_id']}:{sequence}", "raw_evidence": {**raw, "record_offset": sequence}, "transformation_chain": [
+        "provenance": {"source_record_id": f"{raw['evidence_id']}:{raw_record_offset}", "raw_evidence": {**raw, "record_offset": raw_record_offset}, "transformation_chain": [
             {"stage": "parsed", "component": "lab.sensor.zeek_log_parser", "version": "existing", "input_digest": raw["sha256"], "output_digest": parsed},
             {"stage": "normalized", "component": "vnext_docker_normalizer", "version": "1.0.0", "input_digest": parsed, "output_digest": canonical_digest(payload)},
         ]}, "enrichments": [],
@@ -197,24 +197,28 @@ def normalize(case_dir: Path, generator_ip: str, target_ip: str, auth_case: bool
     pcap = _raw_ref(case_dir / "capture" / "traffic.pcap", f"{rel}/capture/traffic.pcap", "pcap")
     conn_path = zeek_dir / "conn.log"
     conn_raw = _raw_ref(conn_path, f"{rel}/zeek/conn.log")
-    conn_rows = [row for row in parse_zeek_log(conn_path) if row.get("id.orig_h") == generator_ip and row.get("id.resp_h") == target_ip]
+    conn_rows = [
+        (offset, row)
+        for offset, row in enumerate(parse_zeek_log(conn_path))
+        if row.get("id.orig_h") == generator_ip and row.get("id.resp_h") == target_ip
+    ]
     if not conn_rows:
         raise AssertionError("conn.log has no generator-to-target connection")
     execution = json.loads((case_dir / "generator-result.json").read_text(encoding="utf-8"))
     target = execution["target_capabilities"]
     events: list[dict[str, Any]] = []
-    for row in conn_rows:
+    for raw_record_offset, row in conn_rows:
         orig_bytes, resp_bytes = int(row.get("orig_bytes") or 0), int(row.get("resp_bytes") or 0)
         orig_pkts, resp_pkts = int(row.get("orig_pkts") or 0), int(row.get("resp_pkts") or 0)
         payload = {"namespace": "network.flow", "source": {"ip": generator_ip, "port": int(row["id.orig_p"])}, "destination": {"ip": target_ip, "port": int(row["id.resp_p"])}, "transport": row.get("proto", "tcp"), "application_protocol": row.get("service") or "unknown", "direction": "internal", "bytes": orig_bytes + resp_bytes, "packets": orig_pkts + resp_pkts, "connection_state": row.get("conn_state", "unknown")}
         service = _service_entity_id(target, int(row["id.resp_p"]))
-        events.append(_event("network.flow", row, conn_raw, len(events), payload, generator_ip, target_ip, "connect", "success" if row.get("conn_state") not in {"S0", "REJ"} else "failure", row.get("conn_state", "unknown"), target_service_id=service))
+        events.append(_event("network.flow", row, conn_raw, len(events), raw_record_offset, payload, generator_ip, target_ip, "connect", "success" if row.get("conn_state") not in {"S0", "REJ"} else "failure", row.get("conn_state", "unknown"), target_service_id=service))
     raw_refs = [pcap, conn_raw]
     http_path = zeek_dir / "http.log"
     if http_path.is_file() and http_path.stat().st_size:
         http_raw = _raw_ref(http_path, f"{rel}/zeek/http.log")
         raw_refs.append(http_raw)
-        for row in parse_zeek_log(http_path):
+        for raw_record_offset, row in enumerate(parse_zeek_log(http_path)):
             if row.get("id.orig_h") != generator_ip or row.get("id.resp_h") != target_ip:
                 continue
             code = int(row.get("status_code") or 0)
@@ -222,17 +226,17 @@ def normalize(case_dir: Path, generator_ip: str, target_ip: str, auth_case: bool
                 continue
             payload = {"namespace": "http.request", "method": row.get("method") or "UNKNOWN", "scheme": "http", "host": row.get("host") or target_ip, "path": row.get("uri") or "/", "status_code": code, "request_bytes": int(row.get("request_body_len") or 0), "response_bytes": int(row.get("response_body_len") or 0)}
             service = _service_entity_id(target, int(row["id.resp_p"]))
-            events.append(_event("http.request", row, http_raw, len(events), payload, generator_ip, target_ip, "request", "success" if code < 400 else "failure", str(code), target_service_id=service))
+            events.append(_event("http.request", row, http_raw, len(events), raw_record_offset, payload, generator_ip, target_ip, "request", "success" if code < 400 else "failure", str(code), target_service_id=service))
     auth_path = case_dir / "raw" / "auth.jsonl"
     if auth_case:
         auth_raw = _raw_ref(auth_path, f"{rel}/raw/auth.jsonl", "jsonl")
         raw_refs.append(auth_raw)
-        for row in parse_zeek_log(auth_path):
+        for raw_record_offset, row in enumerate(parse_zeek_log(auth_path)):
             account = str(row.get("account", "unknown"))
             success = bool(row.get("success"))
             service = _service_entity_id(target, int(target["http_port"]))
             payload = {"namespace": "auth.attempt", "account_entity_id": _entity_id("account", account), "authentication_type": "password", "success": success, "failure_reason": str(row.get("failure_reason", "none")), "target_service_entity_id": service}
-            events.append(_event("auth.attempt", row, auth_raw, len(events), payload, str(row.get("remote_ip") or generator_ip), target_ip, "authenticate", "success" if success else "failure", str(row.get("status_code", "unknown")), target_service_id=service))
+            events.append(_event("auth.attempt", row, auth_raw, len(events), raw_record_offset, payload, str(row.get("remote_ip") or generator_ip), target_ip, "authenticate", "success" if success else "failure", str(row.get("status_code", "unknown")), target_service_id=service))
     times = [parse_time(row["temporal"]["event_timestamp"]) for row in events]
     ingest_times = [parse_time(row["temporal"]["ingest_timestamp"]) for row in events]
     observation_base = {
