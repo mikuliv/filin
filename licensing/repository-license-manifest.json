@@ -3,8 +3,8 @@
   "manifest_schema": "licensing/repository-license-manifest.schema.json",
   "baseline_commit": "4948af7434c8e7b38731d8df8aae0b3360f2badf",
   "digest_basis": "sha256_of_git_blob_bytes",
-  "digest_revision": "b5970a9a57af8c2d2a8929e5a97f5bedfce04f2c",
-  "source_tree": "dcfe376721f7e0e38204e326b0c350315f4d2b38",
+  "digest_revision": "a4f684efd1e646861b1c70d7c261ca788fd6381c",
+  "source_tree": "22563203e5ab66cb267976384916a19f8d018237",
   "self_hash_mode": "canonical_json_with_self_sha_set_to_SELF",
   "summary": {
     "tracked_file_count": 3437,
@@ -60,7 +60,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "b011efc1fdc4f0b160d9621a01821b0f15d595662c3982e92467dd96259bc117",
+      "sha256": "742e222f64fc947f11e9df19afe7d1dd57123126a27c162bef42e984f05bb6de",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -6261,7 +6261,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.json",
-      "sha256": "7f593574ee07f1af15e82d9de8b11ebe836ee383ec6c4536811cb06128129b4e",
+      "sha256": "37aef4cf75653f9e1c99152af7cca03338a7e71d7562c2f1e643430b3f5518b8",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -6282,7 +6282,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.md",
-      "sha256": "dcac8cdc648bb10704e65bb72c9111041e5090017763d52a8709c6de694249cb",
+      "sha256": "12f7ec41eac27fe3c4f1adc4f02cbee1a0c9bd4f018d02e6a351faba42ae33bf",
       "file_type": "documentation",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -9642,7 +9642,7 @@
     },
     {
       "path": "docs/licensing/file-provenance-audit.json",
-      "sha256": "854bcf33cf43d82aed55badb595c31a81e568a8c43c4f5162e59f15bfa8c69d3",
+      "sha256": "3766398fc2d10dd2f82ccb4c266b833f36c951f7d82889d85c2915aeb4e262fe",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -11679,7 +11679,7 @@
     },
     {
       "path": "docs/research/repository-ci-reproducibility.md",
-      "sha256": "66f7cd577550c71ac4111722cf527a2414184c83c3120c330db1ff3c4414466b",
+      "sha256": "51ab55230ee8f18bfbf600ffd393fd84b4a1c1f63b335170cf1e68b52651bc5a",
       "file_type": "documentation",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -26400,7 +26400,7 @@
     },
     {
       "path": "licensing/repository-license-manifest.json",
-      "sha256": "1ebd81c6089de54ee55600f207b8f64caeafb422d0f986226642a30b18a6748b",
+      "sha256": "8572d402b89a383dab246796fa6afe07445ab881b244de766e938342a63e5549",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -68211,7 +68211,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "6a83a1e99c221d73a92effa06bc2148e47d07b7f6ec3d7929058e36b53ded490",
+      "sha256": "fc662bff81cf693ed23c4bcfdc6245aa8d24b4d53a85192f1a5e05cbd7db897e",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -71718,7 +71718,7 @@
     },
     {
       "path": "tools/licensing/validate_manifest.py",
-      "sha256": "7acfd167af175d7561b6a6e6ff913d58dc60c42267e5edd731bd1d3b832af7b5",
+      "sha256": "d65df50cb3eecc4ef6993630ca02fa4f480025c25e48adc3f0903aea34ceb105",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
