@@ -35712,7 +35712,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "528ad6b39a425ddf0cfd8cb4251b919b23e834faecc564ed732ba6433106460c",
+      "sha256": "ca97924446d2603b5ef56da4cabd9ec047c7729781ba849ef29f399a6fec953d",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37780,7 +37780,7 @@
     },
     {
       "path": "tools/vnext/telemetry.py",
-      "sha256": "f23ec0d6ab13e88d478824f462a75210daf4f2c86be2d0d46d88c6f270557e7e",
+      "sha256": "b4192ea08082fe76d2eb80a4caca722d2deab332088aa318d8830c31f5cf0fb5",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
