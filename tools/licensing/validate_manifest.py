@@ -1,6 +1,6 @@
 """Validate repository manifest completeness, hashes, SBOM hygiene and release summary."""
 from __future__ import annotations
-import hashlib,json
+import hashlib,json,subprocess
 from .common import ROOT, canonical_sha256_many, forbidden_text, finish, parser, tracked
 from tools.integrity.git_objects import GitObjectError, git_tree
 MANIFEST="licensing/repository-license-manifest.json"
@@ -19,6 +19,11 @@ def validate(root=ROOT):
   except GitObjectError:
    errors.append({"code":"repository_manifest_digest_revision_unavailable","revision":revision})
  candidates=sorted(p for p in tracked(root=root) if "__pycache__" not in p and not p.endswith((".pyc",".pyo")))
+ declared_candidates=[]
+ if revision:
+  process=subprocess.run(["git","ls-tree","-r","--name-only","-z",revision],cwd=root,capture_output=True)
+  if process.returncode:errors.append({"code":"repository_manifest_declared_revision_paths_unavailable","revision":revision})
+  else:declared_candidates=sorted(item.decode("utf-8") for item in process.stdout.split(b"\0") if item and "__pycache__" not in item.decode("utf-8") and not item.decode("utf-8").endswith((".pyc",".pyo")))
  digests=canonical_sha256_many(root,[p for p in candidates if p!=MANIFEST])
  if revision:
   try:declared_digests=canonical_sha256_many(root,[p for p in candidates if p!=MANIFEST],revision)
@@ -27,6 +32,9 @@ def validate(root=ROOT):
  if set(names)!=set(candidates):
   for p in sorted(set(candidates)-set(names)):errors.append({"code":"repository_manifest_file_missing","path":p})
   for p in sorted(set(names)-set(candidates)):errors.append({"code":"repository_manifest_extra_file","path":p})
+ if declared_candidates and set(names)!=set(declared_candidates):
+  for p in sorted(set(declared_candidates)-set(names)):errors.append({"code":"repository_manifest_declared_revision_file_missing","path":p,"revision":revision})
+  for p in sorted(set(names)-set(declared_candidates)):errors.append({"code":"repository_manifest_declared_revision_extra_file","path":p,"revision":revision})
  if len(names)!=len(set(names)):errors.append({"code":"repository_manifest_duplicate_path"})
  allowed_ownership={"project_owned","upstream_standard_text","third_party_component","generated_project_file","separate_license_artifact"}
  required_fields={"path","sha256","file_type","ownership","copyright_holder","license_expression","assignment_source","frozen","third_party","generated","project_authored","upstream_standard_text","included_for_compliance","text_modification_allowed","distribution_profiles","review_required"}

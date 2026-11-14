@@ -28,7 +28,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "b011efc1fdc4f0b160d9621a01821b0f15d595662c3982e92467dd96259bc117",
+      "sha256": "742e222f64fc947f11e9df19afe7d1dd57123126a27c162bef42e984f05bb6de",
       "first_commit": "efe86029dca2e732765464a833173f3ab48a9e15",
       "first_date": "2026-07-12T18:24:10+07:00",
       "first_author": "mikuliv",
@@ -5881,11 +5881,10 @@
     {
       "path": "docs/research/historical-corpus-inventory.json",
       "sha256": "76c005d48bed91d0b90d1ef2ae71121ecd11a2a46a3421f2716eed1c49b16d08",
-      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
-      "first_date": null,
-      "first_author": "Руслан Покатилов",
-      "first_author_email": null,
-      "introduction": "current_maintenance_worktree",
+      "first_commit": "b5970a9a57af8c2d2a8929e5a97f5bedfce04f2c",
+      "first_date": "2026-11-15T02:21:46+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false
@@ -6112,7 +6111,7 @@
     },
     {
       "path": "docs/research/repository-ci-reproducibility.md",
-      "sha256": "66f7cd577550c71ac4111722cf527a2414184c83c3120c330db1ff3c4414466b",
+      "sha256": "51ab55230ee8f18bfbf600ffd393fd84b4a1c1f63b335170cf1e68b52651bc5a",
       "first_commit": "d2699cd4c7d73752a8133dc48a39f6e7d1f440f2",
       "first_date": "2026-11-15T01:51:51+07:00",
       "first_author": "mikuliv",
@@ -35724,7 +35723,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "6a83a1e99c221d73a92effa06bc2148e47d07b7f6ec3d7929058e36b53ded490",
+      "sha256": "fc662bff81cf693ed23c4bcfdc6245aa8d24b4d53a85192f1a5e05cbd7db897e",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37561,7 +37560,7 @@
     },
     {
       "path": "tools/licensing/validate_manifest.py",
-      "sha256": "7acfd167af175d7561b6a6e6ff913d58dc60c42267e5edd731bd1d3b832af7b5",
+      "sha256": "d65df50cb3eecc4ef6993630ca02fa4f480025c25e48adc3f0903aea34ceb105",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37650,11 +37649,10 @@
     {
       "path": "tools/testing/build_historical_corpus_inventory.py",
       "sha256": "0227769911e98d86f1d2d37cc067918b915cd68cf9409a18833db1712401066d",
-      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
-      "first_date": null,
-      "first_author": "Руслан Покатилов",
-      "first_author_email": null,
-      "introduction": "current_maintenance_worktree",
+      "first_commit": "b5970a9a57af8c2d2a8929e5a97f5bedfce04f2c",
+      "first_date": "2026-11-15T02:21:46+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false
