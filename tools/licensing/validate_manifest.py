@@ -7,6 +7,9 @@ def validate(root=ROOT):
  errors=[];path=root/MANIFEST
  if not path.is_file():return [{"code":"repository_manifest_missing"}]
  data=json.loads(path.read_text(encoding="utf-8"));rows=data.get("files",[]); names=[x.get("path") for x in rows]
+ if data.get("digest_basis")!="sha256_of_git_blob_bytes":errors.append({"code":"repository_manifest_digest_basis_invalid","actual":data.get("digest_basis")})
+ if not data.get("digest_revision"):errors.append({"code":"repository_manifest_digest_revision_missing"})
+ if not data.get("source_tree"):errors.append({"code":"repository_manifest_source_tree_missing"})
  candidates=sorted(p for p in tracked(root=root) if "__pycache__" not in p and not p.endswith((".pyc",".pyo")))
  digests=canonical_sha256_many(root,[p for p in candidates if p!=MANIFEST])
  if set(names)!=set(candidates):
@@ -19,7 +22,7 @@ def validate(root=ROOT):
   p=row.get("path"); target=root/p if p else None
   missing=sorted(required_fields-set(row))
   if missing:errors.append({"code":"repository_manifest_schema_fields_missing","path":p,"fields":missing})
-  if target and target.is_file() and p!=MANIFEST and digests.get(p)!=row.get("sha256"):errors.append({"code":"repository_manifest_sha_mismatch","path":p})
+  if target and target.is_file() and p!=MANIFEST and digests.get(p)!=row.get("sha256"):errors.append({"code":"repository_manifest_sha_mismatch","path":p,"expected":row.get("sha256"),"actual":digests.get(p),"source":"HEAD_git_blob_bytes"})
   if not row.get("license_expression"):errors.append({"code":"repository_manifest_license_missing","path":p})
   if row.get("ownership") not in allowed_ownership:errors.append({"code":"repository_manifest_ownership_invalid","path":p})
   if row.get("upstream_standard_text") and (row.get("ownership")!="upstream_standard_text" or row.get("project_authored") or row.get("third_party") is not True):errors.append({"code":"upstream_standard_text_classification_conflict","path":p})

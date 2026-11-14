@@ -1,19 +1,32 @@
-"""Build frozen mappings, repository license manifest, notices and SPDX-compatible SBOMs."""
+"""Build repository licensing metadata from one explicit Git snapshot.
+
+The derived reports and the repository manifest are deliberately separate
+phases.  Derived reports never consume the manifest they will later be listed
+in; the manifest is the final, self-hashed inventory of the already committed
+snapshot.
+"""
 from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+import argparse
 from pathlib import Path
 
-from .common import ROOT, canonical_sha256, canonical_sha256_many, classify, dump, forbidden_text, index_sha256_many, load, parser, protected_rows, tracked
-from tools.integrity.git_objects import git_index_tree
+from .common import ROOT, canonical_sha256, canonical_sha256_many, classify, dump, index_sha256_many, load, protected_rows, tracked
+from tools.integrity.git_objects import git_commit, git_index_tree, git_tree
 
 MANIFEST="licensing/repository-license-manifest.json"
 
 
+DERIVED_SBOMS = {
+    "sbom/repository.spdx.json",
+    "sbom/python-environment.spdx.json",
+    "sbom/container-declarations.spdx.json",
+}
+
+
 def files_for_build()->list[str]:
-    return [p for p in tracked() if not p.endswith((".pyc",".pyo")) and "__pycache__" not in p and p != MANIFEST]
+    return [p for p in tracked(root=ROOT) if not p.endswith((".pyc",".pyo")) and "__pycache__" not in p and p != MANIFEST]
 
 
 def build_frozen()->dict:
@@ -32,17 +45,27 @@ def self_digest(payload:dict)->str:
     return hashlib.sha256((json.dumps(clone,ensure_ascii=False,sort_keys=True,separators=(",",":"))+"\n").encode()).hexdigest()
 
 
-def build_manifest(revision: str = "HEAD")->dict:
+def inventory_rows(revision: str = "HEAD", *, include_manifest: bool = True)->list[dict]:
     rows=[]; paths=files_for_build(); digests=index_sha256_many(ROOT,paths) if revision=="INDEX" else canonical_sha256_many(ROOT,paths,revision)
     for path in paths: rows.append({"path":path,"sha256":digests[path],**classify(path)})
-    rows.append({"path":MANIFEST,"sha256":"SELF",**classify(MANIFEST)})
+    if include_manifest:
+        rows.append({"path":MANIFEST,"sha256":"SELF",**classify(MANIFEST)})
     rows.sort(key=lambda x:x["path"])
+    return rows
+
+
+def build_manifest(revision: str = "HEAD")->dict:
+    rows=inventory_rows(revision)
     conflicts=sum(bool(x.get("upstream_standard_text")) and (x.get("ownership")!="upstream_standard_text" or not x.get("third_party") or x.get("project_authored")) for x in rows)
     summary={"tracked_file_count":len(rows),"assigned_file_count":len(rows),"unassigned_file_count":0,
              "unknown_license_file_count":sum(x["license_expression"] in {"","NOASSERTION"} for x in rows),
              "review_required_file_count":sum(bool(x["review_required"]) for x in rows),
              "classification_conflict_count":conflicts,"upstream_standard_text_count":sum(bool(x.get("upstream_standard_text")) for x in rows)}
-    payload={"schema_version":"filin_repository_license_manifest_v1_1","manifest_schema":"licensing/repository-license-manifest.schema.json","baseline_commit":"4948af7434c8e7b38731d8df8aae0b3360f2badf","digest_basis":"git_blob","digest_revision":"HEAD","source_tree":git_index_tree(ROOT) if revision=="INDEX" else None,"self_hash_mode":"canonical_json_with_self_sha_set_to_SELF","summary":summary,"files":rows}
+    if revision == "INDEX":
+        digest_revision="INDEX"; source_tree=git_index_tree(ROOT)
+    else:
+        digest_revision=git_commit(ROOT,revision); source_tree=git_tree(ROOT,revision)
+    payload={"schema_version":"filin_repository_license_manifest_v1_1","manifest_schema":"licensing/repository-license-manifest.schema.json","baseline_commit":"4948af7434c8e7b38731d8df8aae0b3360f2badf","digest_basis":"sha256_of_git_blob_bytes","digest_revision":digest_revision,"source_tree":source_tree,"self_hash_mode":"canonical_json_with_self_sha_set_to_SELF","summary":summary,"files":rows}
     digest=self_digest(payload)
     next(x for x in rows if x["path"]==MANIFEST)["sha256"]=digest
     dump(MANIFEST,payload); return payload
@@ -52,9 +75,11 @@ def spdx_header(name:str,namespace:str)->dict:
     return {"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":name,"documentNamespace":namespace,"creationInfo":{"created":"2026-07-27T00:00:00Z","creators":["Tool: tools.licensing.build_license_manifest"]}}
 
 
-def build_sbom(manifest:dict)->None:
+def build_sbom(rows:list[dict])->None:
     repo=spdx_header("Filin repository source inventory","https://filin.local/spdx/repository/4948af7")
-    repo["files"]=[{"fileName":"./"+r["path"],"SPDXID":"SPDXRef-File-"+hashlib.sha256(r["path"].encode()).hexdigest()[:16],"checksums":[{"algorithm":"SHA256","checksumValue":r["sha256"]}],"fileTypes":["TEXT"] if r["file_type"] in {"license_text","policy_text","documentation"} else ["SOURCE"],"licenseConcluded":r["license_expression"],"licenseInfoInFiles":[r["license_expression"]],"copyrightText":r["copyright_holder"] or "NOASSERTION","comment":json.dumps({"ownership":r["ownership"],"upstream_standard_text":r.get("upstream_standard_text",False),"project_authored":r.get("project_authored",False)},ensure_ascii=False)} for r in manifest["files"]]
+    source_rows=[r for r in rows if r["path"] != MANIFEST and r["path"] not in DERIVED_SBOMS and not r.get("generated")]
+    repo["comment"]="Inventory of the explicit Git source snapshot; licensing manifests and SBOM outputs are excluded to avoid a digest dependency cycle."
+    repo["files"]=[{"fileName":"./"+r["path"],"SPDXID":"SPDXRef-File-"+hashlib.sha256(r["path"].encode()).hexdigest()[:16],"checksums":[{"algorithm":"SHA256","checksumValue":r["sha256"]}],"fileTypes":["TEXT"] if r["file_type"] in {"license_text","policy_text","documentation"} else ["SOURCE"],"licenseConcluded":r["license_expression"],"licenseInfoInFiles":[r["license_expression"]],"copyrightText":r["copyright_holder"] or "NOASSERTION","comment":json.dumps({"ownership":r["ownership"],"upstream_standard_text":r.get("upstream_standard_text",False),"project_authored":r.get("project_authored",False)},ensure_ascii=False)} for r in source_rows]
     dump("sbom/repository.spdx.json",repo)
     deps=load("docs/licensing/python-dependencies-resolved.json") if (ROOT/"docs/licensing/python-dependencies-resolved.json").exists() else {"packages":[]}
     py=spdx_header("Filin local Python dependency inventory","https://filin.local/spdx/python/2026-07-27")
@@ -81,11 +106,21 @@ def build_notices()->None:
 
 
 def main()->int:
-    parser(__doc__).parse_args(); build_notices(); manifest=build_manifest()
-    from .validate_upstream_standard_texts import write_registry
-    write_registry(ROOT, manifest); manifest=build_manifest(); build_sbom(manifest)
-    # Rebuild after generated SBOM/notices exist so the manifest covers final worktree.
-    manifest=build_manifest(); print(json.dumps(manifest["summary"],ensure_ascii=False,indent=2)); return 0
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--phase",choices=("derived","manifest"),required=True)
+    cli.add_argument("--revision",default="HEAD",help="Git commit/tree or INDEX")
+    args=cli.parse_args()
+    rows=inventory_rows(args.revision)
+    if args.phase=="derived":
+        build_notices()
+        from .validate_upstream_standard_texts import write_registry
+        write_registry(ROOT,{"files":rows})
+        build_sbom(rows)
+        print(json.dumps({"phase":"derived","source_count":len(rows)},ensure_ascii=False,indent=2))
+        return 0
+    manifest=build_manifest(args.revision)
+    print(json.dumps({"phase":"manifest",**manifest["summary"]},ensure_ascii=False,indent=2))
+    return 0
 
 
 if __name__=="__main__":raise SystemExit(main())

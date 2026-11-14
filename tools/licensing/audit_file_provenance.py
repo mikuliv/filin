@@ -28,7 +28,7 @@ def first_seen() -> dict[str, dict]:
 
 
 def audit() -> tuple[list[dict], dict]:
-    seen = first_seen(); rows=[]; errors=[]; paths=tracked(include_untracked=True)
+    seen = first_seen(); rows=[]; errors=[]; paths=tracked(include_untracked=False)
     digests=index_sha256_many(ROOT,paths)
     for path in paths:
         info = seen.get(path)
@@ -37,7 +37,8 @@ def audit() -> tuple[list[dict], dict]:
             # New files therefore use an explicit self-reference resolved by the final commit.
             info={"first_commit":"FINAL_LICENSING_COMMIT_SELF_REFERENCE","first_date":None,"first_author":HOLDER,"first_author_email":None,"introduction":"current_maintenance_worktree"}
         assignment=classify(path)
-        rows.append({"path":path,"sha256":digests[path],**info,"current_holder":assignment["copyright_holder"],"third_party_markers":[],"review_required":not bool(info)})
+        digest = "SELF" if path == "docs/licensing/file-provenance-audit.json" else digests[path]
+        rows.append({"path":path,"sha256":digest,**info,"current_holder":assignment["copyright_holder"],"third_party_markers":[],"review_required":not bool(info)})
     details={"history_scope":"all refs","tracked_file_count":len(rows),"provenance_record_count":len(rows),"review_required_count":len(errors),"files":rows}
     return errors,details
 

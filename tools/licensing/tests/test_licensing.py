@@ -79,3 +79,17 @@ def test_v11_campaign_minimums():
  from tools.licensing.run_licensing_campaign_v1_1 import NEGATIVE_RULES, positive_scenarios
  assert len(NEGATIVE_RULES)>=35
  assert len(positive_scenarios())>=25
+
+def test_manifest_declares_sha256_of_git_blob_bytes():
+ manifest=json.loads((Path(__file__).resolve().parents[3]/"licensing/repository-license-manifest.json").read_text(encoding="utf-8"))
+ assert manifest["digest_basis"]=="sha256_of_git_blob_bytes"
+ assert len(manifest["digest_revision"])==40
+ assert len(manifest["source_tree"])==40
+
+def test_sbom_has_no_digest_cycle():
+ from tools.licensing.build_license_manifest import DERIVED_SBOMS, MANIFEST
+ sbom=json.loads((Path(__file__).resolve().parents[3]/"sbom/repository.spdx.json").read_text(encoding="utf-8"))
+ paths={row["fileName"].removeprefix("./") for row in sbom["files"]}
+ assert MANIFEST not in paths
+ assert paths.isdisjoint(DERIVED_SBOMS)
+ assert not any(path.startswith(("docs/licensing/","licensing/","sbom/")) for path in paths)

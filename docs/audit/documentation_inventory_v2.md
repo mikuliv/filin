@@ -5,14 +5,14 @@
 <!-- generated:start -->
 ## Сводка
 
-- Документов: **389**.
+- Документов: **390**.
 - Защищённых: **82**.
-- Текущих: **243**.
+- Текущих: **244**.
 - Исторических и замороженных: **146**.
 - Заменённых: **0**; замороженных подтверждающих материалов: **82**.
 - Устаревших отметок содержательной проверки среди пересмотренных документов: **0**.
-- Созданных: **128**; переписанных: **147**; перенаправлений: **14**.
-- Переносимых ссылок на отслеживаемые файлы: **1256**; на воспроизводимо создаваемые файлы: **0**.
+- Созданных: **129**; переписанных: **147**; перенаправлений: **14**.
+- Переносимых ссылок на отслеживаемые файлы: **1259**; на воспроизводимо создаваемые файлы: **0**.
 - Только локальных целей: **0**; сломанных ссылок: **0**; отсутствующих якорей: **0**.
 
 ## Документы
@@ -58,7 +58,7 @@
 | `docs/architecture/storage-and-artifacts.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `ad149485cfc2` | `65c0fdd2afa7` |
 | `docs/architecture/trust-boundaries.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `1f133afa2697` | `5a0ad4d04e37` |
 | `docs/audit/documentation_inventory.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `c23a3c126926` | `5dd51395480d` |
-| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `98b65a1f26e2` |
+| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `ea2daa0ce25b` |
 | `docs/audit/documentation_navigation_acceptance_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `1839146eb403` | `0a2128eb392b` |
 | `docs/audit/documentation_path_migration_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `cb437745bba4` | `800dda44df9e` |
 | `docs/audit/documentation_refactor_plan_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `8ca9d2c1f48b` | `acca03b47388` |
@@ -72,7 +72,7 @@
 | `docs/code-origin-audit.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `556db0491996` | `9951ca106598` |
 | `docs/contracts/connector_ingress_ack_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `ac3174d6e452` | `26fc213d0ce6` |
 | `docs/contracts/connector_ingress_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `d47c2c1c4ace` | `0b4d79b003a4` |
-| `docs/contracts/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `3baa92ef57bd` | `bc6aa8ded16e` |
+| `docs/contracts/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `3baa92ef57bd` | `f84fc4826c09` |
 | `docs/contracts/operator_projection_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `f986ab48a46f` | `6dfb3d6f6909` |
 | `docs/contracts/receiver_batch_ack_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `d5df61679a88` | `b6ef66268f04` |
 | `docs/contracts/rehearsal_observability_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `c8ca814fb2b0` | `2af436cebaea` |
@@ -224,7 +224,7 @@
 | `docs/licensing/reuse-compliance.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `722f52167210` |
 | `docs/licensing/static-assets-audit.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `4eb861f904cd` |
 | `docs/licensing/third-party-components.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `f64ada1b4706` |
-| `docs/licensing/upstream-standard-texts.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `c8cc068356a4` |
+| `docs/licensing/upstream-standard-texts.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `7bec00e4203d` |
 | `docs/limitations.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `f88e43119901` | `1ee298ee0192` |
 | `docs/methodology/index.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `86988c7c7bb0` | `3eb27c036d35` |
 | `docs/mitre-mapping.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `5a7c82167d5d` | `490b1b4f5e15` |
@@ -247,7 +247,7 @@
 | `docs/reference/terminology.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `420c70d80b52` | `2d116b821531` |
 | `docs/regression-artifact-retention.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `7d6ddf4f5b99` | `861f391c49bf` |
 | `docs/reports/documentation-language-maintenance-v3.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `4155bff2b96d` |
-| `docs/reports/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `f493cadaf5ee` | `8eada927cc2c` |
+| `docs/reports/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `f493cadaf5ee` | `d12a40561385` |
 | `docs/repository-migration.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `a894073ac386` | `4b9db3c91f03` |
 | `docs/repository-separation-plan.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `e139b5a1fd74` | `53c5a2b92a4e` |
 | `docs/reproducibility.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `6db6e3b8dca6` | `1d8e6fc0b4c3` |
@@ -285,6 +285,7 @@
 | `docs/research/phase1-execution-package-history.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `84a6a4c4d1e6` |
 | `docs/research/phase1-feature-construction.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `fbf288fe5fe1` |
 | `docs/research/post-blind-data-governance.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `30520cd380c8` |
+| `docs/research/repository-ci-reproducibility.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `f55be0ea4cdd` |
 | `docs/research/reproducibility.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `955a99dedc74` | `772ea97717ea` |
 | `docs/research/temporal-reconstruction.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `8b2d805c7549` | `8b2d805c7549` |
 | `docs/research/training-data-lineage.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `ea3b552cecda` |
@@ -354,7 +355,7 @@
 | `ml/experiments/v0_3_9/README.md` | `Историческое описание` | `historical` | `historical` | нет | `unchanged` | `2a3d6898bb49` | `2a3d6898bb49` |
 | `ml/features/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `39941b07c9f5` | `06c4b12ed557` |
 | `ml/protocols/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `3a7ba294e87a` | `db43c94461ef` |
-| `ml/reports/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `daccac679f5e` | `0c4268b5f2de` |
+| `ml/reports/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `daccac679f5e` | `74196857f5a6` |
 | `ml/reports/v0_3_15/v0_3_15_summary.md` | `Историческое описание` | `historical` | `historical` | нет | `unchanged` | `009a46666439` | `009a46666439` |
 | `ml/reports/v0_3_15_1/v0_3_15_1_summary.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `01d8756742fc` | `01d8756742fc` |
 | `ml/reports/v0_3_15_2/v0_3_15_2_summary.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `0fda64e224c9` | `0fda64e224c9` |

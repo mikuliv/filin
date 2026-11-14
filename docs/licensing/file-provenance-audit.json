@@ -1,7 +1,7 @@
 {
   "history_scope": "all refs",
-  "tracked_file_count": 3424,
-  "provenance_record_count": 3424,
+  "tracked_file_count": 3435,
+  "provenance_record_count": 3435,
   "review_required_count": 0,
   "files": [
     {
@@ -28,7 +28,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "752f39f34d2a43763359ceeb10846219179d8221e9c92d35638f693537a4ff48",
+      "sha256": "05f7d3a7d9527cb851af89b17f5f5aa05bdcb16612a41c6d785e8311a1de233d",
       "first_commit": "efe86029dca2e732765464a833173f3ab48a9e15",
       "first_date": "2026-07-12T18:24:10+07:00",
       "first_author": "mikuliv",
@@ -2216,6 +2216,17 @@
       "review_required": false
     },
     {
+      "path": "contracts/vnext/attack_chain_hypothesis_v2.schema.json",
+      "sha256": "bdc0ed17f6d06a88585fb58d9e01fc61382ae292344d4138b3ed1dd1cd4b5c84",
+      "first_commit": "0993de8a752d2d1de39b9eeedb9ff84c99e7dbe0",
+      "first_date": "2026-10-19T22:33:23+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
       "path": "contracts/vnext/attack_evidence_mapping_v1.schema.json",
       "sha256": "bc34537aa79b5875dbbd3f049c00085c44ce2048f16ba7375496f7e23d6feeeb",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
@@ -2363,6 +2374,28 @@
       "sha256": "b995a7cd1d2c164ed37897f5fe4fc4966265414a22fcf6c022bb3c90c8999414",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
+      "path": "contracts/vnext/correlation_result_v2.schema.json",
+      "sha256": "e4d81e8ca3788fc49ac2fc80197f7e0e5af8b884707d6af294fdd34b5ac83b76",
+      "first_commit": "0993de8a752d2d1de39b9eeedb9ff84c99e7dbe0",
+      "first_date": "2026-10-19T22:33:23+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
+      "path": "contracts/vnext/correlation_result_v3.schema.json",
+      "sha256": "444db75b65b0f0bb8374e68a4387445ce2bfd43ff5fdb595a28b281fc516bce8",
+      "first_commit": "8346a567fe7f3312c24f7c600139d84cf28ea199",
+      "first_date": "2026-10-31T15:42:25+07:00",
       "first_author": "mikuliv",
       "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
@@ -2667,6 +2700,17 @@
       "review_required": false
     },
     {
+      "path": "contracts/vnext/interaction_graph_v2.schema.json",
+      "sha256": "919976e6ec2e6cf8e5b1b31a56273072896854c60cc0b43eb51938a7e751d401",
+      "first_commit": "0993de8a752d2d1de39b9eeedb9ff84c99e7dbe0",
+      "first_date": "2026-10-19T22:33:23+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
       "path": "contracts/vnext/legacy_network_features_v2_compatibility.json",
       "sha256": "21d7f1c9038e71fe61a16f467b7f3a875951dc181b5d6f2bad7ff0301b881b42",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
@@ -2748,6 +2792,17 @@
       "sha256": "09331ca2ff79f0b5d681a8db55b5527a451ef8d6ca06a49f37955d62993d43cb",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
+      "path": "contracts/vnext/semantic_policy_v1.json",
+      "sha256": "9e7606791f52d1e213b4bae8060e9614d0906794bc086a79c9570e25d518bf64",
+      "first_commit": "0993de8a752d2d1de39b9eeedb9ff84c99e7dbe0",
+      "first_date": "2026-10-19T22:33:23+07:00",
       "first_author": "mikuliv",
       "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
@@ -3020,7 +3075,7 @@
     },
     {
       "path": "docs/architecture/filin-vnext-correlation-and-incident-architecture.md",
-      "sha256": "b6cc97745fe8ca4ea518ce6dab658d7d54ae64e2bd7ee70e8fb12d117056d600",
+      "sha256": "bbc9bdc2020b37033f85db207fcad2fef3cf05eed6f6c65ec555941089994b03",
       "first_commit": "d45697b5cb1c0011dbf67fc2dfd2f889ac69eda6",
       "first_date": "2026-09-12T14:53:32+07:00",
       "first_author": "mikuliv",
@@ -3218,7 +3273,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.json",
-      "sha256": "921156f86a79a435b01e6f43855ae01b8399a7d57d7efa94a30fc32253798ba9",
+      "sha256": "4210db733d4cb2ed9ee77542a3226af26c158cc58c165c2e0c150168d42c96cc",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -3229,7 +3284,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.md",
-      "sha256": "98b65a1f26e2afcdafb7b88ed0f03719df0432b9a78ea9b52d6c95d3dfd523ae",
+      "sha256": "ea2daa0ce25be698aa475625d55b78fd2906d70125254fff7f0410b7ee0e8bb4",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -3372,7 +3427,7 @@
     },
     {
       "path": "docs/audit/protected_documentation_v2.json",
-      "sha256": "901c03154197383379a20748f94446fd53e1fe0bd4958528750ff3466f0e7776",
+      "sha256": "8e98380270c36eb980d6cc1157ca9f4752f663d12dd882b57610c25940a7ca7c",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -3471,7 +3526,7 @@
     },
     {
       "path": "docs/contracts/index.md",
-      "sha256": "3f52e7fd1fa724859a0f590f43f8c16e96a1434af6becec7280f1cb7849a7eca",
+      "sha256": "f84fc4826c0927fad53c425d996d94213e43e71465e9ac35486ce834f141b900",
       "first_commit": "89127eb05e078ea7c047dda628d960360b0a59cc",
       "first_date": "2026-07-21T12:51:35+07:00",
       "first_author": "mikuliv",
@@ -4989,7 +5044,7 @@
     },
     {
       "path": "docs/licensing/file-provenance-audit.json",
-      "sha256": "c4ff99ab0dffa233d89b131a5a51e44c68186d71e26082b2e7e7761027fada6b",
+      "sha256": "SELF",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -5319,7 +5374,7 @@
     },
     {
       "path": "docs/licensing/upstream-standard-texts.md",
-      "sha256": "c8cc068356a497c233ce2c1a0491bcc08f04e5be23ec7219bfdffff50bfc87a7",
+      "sha256": "7bec00e4203ded917317e7a08d760fb6b9d3fdd63a99f865e1d4979b30dc45d9",
       "first_commit": "07428d063da146147068655a98bc380ae737de01",
       "first_date": "2026-07-27T19:51:08+07:00",
       "first_author": "mikuliv",
@@ -5616,7 +5671,7 @@
     },
     {
       "path": "docs/reports/index.md",
-      "sha256": "8eada927cc2c885f459a8150d0a5944a316e00a95a98e09332ca18433355ae3e",
+      "sha256": "d12a405613851f5629842dde6c05847234eaa3b1c94c207653f84f585458d710",
       "first_commit": "d9988e4e59c3fccd804f7f4a9922e56b13819cf2",
       "first_date": "2026-07-23T00:20:23+07:00",
       "first_author": "mikuliv",
@@ -6039,6 +6094,18 @@
       "first_date": "2026-07-30T00:07:03+07:00",
       "first_author": "mikuliv",
       "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
+      "path": "docs/research/repository-ci-reproducibility.md",
+      "sha256": "f55be0ea4cdda80915fda186e08a9f8f9a8a66ddcd34bd490209ab01998c8430",
+      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
+      "first_date": null,
+      "first_author": "Руслан Покатилов",
+      "first_author_email": null,
+      "introduction": "current_maintenance_worktree",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false
@@ -9917,7 +9984,7 @@
     },
     {
       "path": "lab/vnext/generator_runner.py",
-      "sha256": "dae5e50d8400333de0646dc75464b9f3d19b50db4789d7067d7e38dbe59b0874",
+      "sha256": "ebebd54ab4829ca3e81d32e9ad9ae21c39c400c7eb850989778a0d2dcf9ecb87",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
@@ -9928,7 +9995,7 @@
     },
     {
       "path": "lab/vnext/labctl.py",
-      "sha256": "6cbd1aa4e476f8ac071e05aab344a13f22a6a6af03f04ae3a910649bbd754b7f",
+      "sha256": "76472ab8cbd8b75a6dde019e66cb9d3100660066e0f0288c78cc425cf5d3f243",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
@@ -13745,7 +13812,7 @@
     },
     {
       "path": "licensing/repository-license-manifest.json",
-      "sha256": "e45adcc5a0e63b47f5fd2073cf1be9a9941e822c017b565217e95f2cf472b75a",
+      "sha256": "993f57c2b066ed398f04dd3aa190fd1e6a8de1fd929d1d16a8cb00549b9f453b",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -13756,7 +13823,7 @@
     },
     {
       "path": "licensing/repository-license-manifest.schema.json",
-      "sha256": "f17fcc50e22ea997973b660eb3146b8bfa88a294c1e30129acc07e6618dc1b16",
+      "sha256": "bb14fbd1fdfcd24d79e5b1a7b1a60a77be3e2f2d60d86bb20449c942f89b807b",
       "first_commit": "07428d063da146147068655a98bc380ae737de01",
       "first_date": "2026-07-27T19:51:08+07:00",
       "first_author": "mikuliv",
@@ -19652,7 +19719,7 @@
     },
     {
       "path": "ml/reports/index.md",
-      "sha256": "0c4268b5f2de21e7d384066abdad7b34d5d46f45eb6a4252eba2555ce303eae2",
+      "sha256": "74196857f5a674cf14b92367b28f1be3039d353bcc868a1a339f38663aeb6010",
       "first_commit": "77168fb6ac194ff2db4da5d81dc2f7a694cf504e",
       "first_date": "2026-07-24T20:27:29+07:00",
       "first_author": "mikuliv",
@@ -35007,8 +35074,30 @@
       "review_required": false
     },
     {
+      "path": "ml/tests/test_vnext_aprime1_temporal_provenance.py",
+      "sha256": "31bf7dba8a2dfafbdb375d4998092a19663e0c14e65d3777da22acc816957f71",
+      "first_commit": "7341386a0e601dce325c5f56ba7c0d6d7d149bea",
+      "first_date": "2026-10-31T14:51:00+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
+      "path": "ml/tests/test_vnext_aprime2_identity_lateral.py",
+      "sha256": "e5b2869c424ee8d50b11e9ca0a4cd08dfd98c227c95c5d597e22290c621e9a11",
+      "first_commit": "8346a567fe7f3312c24f7c600139d84cf28ea199",
+      "first_date": "2026-10-31T15:42:25+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
       "path": "ml/tests/test_vnext_context_correlation.py",
-      "sha256": "2b6d94f9b617a785c28b6cb51d326a21fe0960aa2aa93d57dd8405e04731c7c5",
+      "sha256": "d07eb1c54c304756c3ba26c3f4872615603fc61747059f6ad186635fc5e57e77",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
@@ -35040,8 +35129,19 @@
       "review_required": false
     },
     {
+      "path": "ml/tests/test_vnext_evidence_semantics.py",
+      "sha256": "c607391ad7b83891ba09d6cf4560a4a725be2c43b7ce2842b15cc550c32f0833",
+      "first_commit": "0993de8a752d2d1de39b9eeedb9ff84c99e7dbe0",
+      "first_date": "2026-10-19T22:33:23+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
       "path": "ml/tests/test_vnext_feature_detection_foundation.py",
-      "sha256": "44f7d265826d1b219c18629465cb02b09f6028f6506b692493b241cf79c768bf",
+      "sha256": "45d5f557a8d95da8501bc5f607a7f2544d7650a525bafee243a9cccb12715761",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
@@ -35613,7 +35713,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "6863bcea76af175ba43413432983c876e4f3f743c1610e1a370710e3d3047d51",
+      "sha256": "7ae8eeba80d254bfa4674c6aca76e14ffe86b3efd8e719dc6640fad3444a896c",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37219,7 +37319,7 @@
     },
     {
       "path": "tools/licensing/audit_file_provenance.py",
-      "sha256": "02488324ae9d22a8fbb34216b154ddac4cf89f14ce160918a8bb660bf10fb0bc",
+      "sha256": "7840dc14e79d7dcdfcf4448156c23611a409aeeda4a777d228cbb0cabc8503b6",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37274,7 +37374,7 @@
     },
     {
       "path": "tools/licensing/build_license_manifest.py",
-      "sha256": "3394de3c7e41903e548af433244eef184f011b2c7447ab1334b3a0d5234f1783",
+      "sha256": "66ee56019fc93e091179073f389fe8966797844e3a4343538ce5c91d44893b18",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37362,7 +37462,7 @@
     },
     {
       "path": "tools/licensing/tests/test_licensing.py",
-      "sha256": "d5a22d1dd442fb4651689e443551d9f58f3338122b504469ea6bbfb430f175ba",
+      "sha256": "788925b1f3bf7cd82daf7680a1672fbafe0ef0ffb6ce79ba7be8175a597b6efe",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37450,7 +37550,7 @@
     },
     {
       "path": "tools/licensing/validate_manifest.py",
-      "sha256": "a9f8bd619f1ed7e83f24920def0ff24dac8edcb823a0e1fb6109613bc883fea3",
+      "sha256": "dde83caec749dd92507a3e9f4e08ac9a3a5603466a5c4b056a1379ce394dde01",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37526,6 +37626,18 @@
       "review_required": false
     },
     {
+      "path": "tools/testing/audit_historical_corpus.py",
+      "sha256": "f947279fcabf1c6ee02c18c561c9be2c31808fcb3085b329ea325ca99d0b2525",
+      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
+      "first_date": null,
+      "first_author": "Руслан Покатилов",
+      "first_author_email": null,
+      "introduction": "current_maintenance_worktree",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
       "path": "tools/vnext/__init__.py",
       "sha256": "8e8bab43a50638bc632127bdc8f3875cd2ce84e182336725cd06489b67fb8cb7",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
@@ -37549,7 +37661,7 @@
     },
     {
       "path": "tools/vnext/context.py",
-      "sha256": "d15c6b2114becb8d0adc2446ee2783cad91c14b7446679f7a3b8ec16ad3e54fb",
+      "sha256": "64177b668efbfb0e8bfb5671d15ed20cf61f59a91a7ac10fbee3f99205e534d4",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
@@ -37571,7 +37683,7 @@
     },
     {
       "path": "tools/vnext/correlation.py",
-      "sha256": "fbc810a5a3fcf94a70815033d39708a2ed47f9ac802192e9785faf17c99dfc98",
+      "sha256": "d429473b2a7eeb45b46608327c0e9b6d503f458ccfa164d3fe440942ab4886c7",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
@@ -37582,9 +37694,20 @@
     },
     {
       "path": "tools/vnext/detection.py",
-      "sha256": "9d0df1409fdc7304a53a0f9c0ab2abdde9d3b7f27be632a5e02c77d11d2d63e5",
+      "sha256": "f9a588a2e349594537535994a4b9f6c0554975fac3495f00af31ed3e50db820b",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
+      "current_holder": "Руслан Покатилов",
+      "third_party_markers": [],
+      "review_required": false
+    },
+    {
+      "path": "tools/vnext/evidence.py",
+      "sha256": "8502b59f88cb90ab8c7b48b8b41ddec0ff1af8f260df089f9c239b3069d51a62",
+      "first_commit": "0993de8a752d2d1de39b9eeedb9ff84c99e7dbe0",
+      "first_date": "2026-10-19T22:33:23+07:00",
       "first_author": "mikuliv",
       "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
@@ -37604,7 +37727,7 @@
     },
     {
       "path": "tools/vnext/graph.py",
-      "sha256": "654bea181c12b12e713e8a8f9f2727e6bf95b1cd03cf1b7c89296eaab457ff97",
+      "sha256": "08386d7957807c947d3545a44b1eb78c5d29daaab19dc4947e52f9a66af59a73",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
@@ -37648,7 +37771,7 @@
     },
     {
       "path": "tools/vnext/scenarios/runtime.py",
-      "sha256": "78d10d80203db5cedb74e62b0571b7508cbfb030ab7c23bf47adbbf8a6a1d6a1",
+      "sha256": "cef74f1889cd4ae34ce57b0e56f6235ca5d1dc6d8891fb1c51b11157288a92de",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",
@@ -37659,7 +37782,7 @@
     },
     {
       "path": "tools/vnext/telemetry.py",
-      "sha256": "7415104c812e6c1d671d3c85cd0faab5571e7cc43bd67e3f41f941bcabccd323",
+      "sha256": "f23ec0d6ab13e88d478824f462a75210daf4f2c86be2d0d46d88c6f270557e7e",
       "first_commit": "ce91ece8592c75656494cdbd89a494a81ab31c6f",
       "first_date": "2026-09-12T14:52:58+07:00",
       "first_author": "mikuliv",

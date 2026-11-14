@@ -3,20 +3,20 @@
   "digest_basis": "git_blob",
   "digest_revision": "HEAD",
   "summary": {
-    "document_count": 389,
+    "document_count": 390,
     "protected_count": 82,
-    "current_count": 243,
+    "current_count": 244,
     "historical_count": 146,
     "generated_count": 6,
     "superseded_count": 0,
     "frozen_evidence_count": 82,
     "stale_last_reviewed_stage_count": 0,
-    "created_count": 128,
+    "created_count": 129,
     "rewritten_count": 147,
     "redirect_count": 14,
     "broken_link_count": 0,
     "broken_anchor_count": 0,
-    "tracked_link_count": 1256,
+    "tracked_link_count": 1259,
     "generated_link_count": 0,
     "local_only_link_count": 0
   },
@@ -1748,7 +1748,7 @@
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "13bf181e4b15e3f44b39087eaf626dfe52d0eda29050a77d44dff99220fb4cc6",
-      "sha256_after": "98b65a1f26e2afcdafb7b88ed0f03719df0432b9a78ea9b52d6c95d3dfd523ae"
+      "sha256_after": "ea2daa0ce25be698aa475625d55b78fd2906d70125254fff7f0410b7ee0e8bb4"
     },
     {
       "path": "docs/audit/documentation_navigation_acceptance_v2.md",
@@ -2338,15 +2338,15 @@
       "terminology_findings": [],
       "broken_links": [],
       "broken_anchors": [],
-      "tracked_link_count": 371,
+      "tracked_link_count": 372,
       "generated_link_count": 0,
       "local_only_link_count": 0,
       "incoming_link_count": 9,
-      "outgoing_link_count": 371,
+      "outgoing_link_count": 372,
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "3baa92ef57bde83caffd8e77888ae4bfd1a3239d6af043f3cf055b8969effc48",
-      "sha256_after": "bc6aa8ded16e8b7fe9b8223538e4b4f2e944412938aedf48b35ed20e41b7c4a3"
+      "sha256_after": "f84fc4826c0927fad53c425d996d94213e43e71465e9ac35486ce834f141b900"
     },
     {
       "path": "docs/contracts/operator_projection_v1.md",
@@ -8711,7 +8711,7 @@
     },
     {
       "path": "docs/licensing/upstream-standard-texts.md",
-      "title": "Официальные стандартные тексты исходных проектов",
+      "title": "Официальные upstream standard texts",
       "category": "Текущий справочный документ",
       "doc_schema": "filin_document_v2",
       "document_type": "reference",
@@ -8748,7 +8748,7 @@
       "recommended_action": "maintain",
       "actual_action": "created",
       "sha256_before": null,
-      "sha256_after": "c8cc068356a497c233ce2c1a0491bcc08f04e5be23ec7219bfdffff50bfc87a7"
+      "sha256_after": "7bec00e4203ded917317e7a08d760fb6b9d3fdd63a99f865e1d4979b30dc45d9"
     },
     {
       "path": "docs/limitations.md",
@@ -9745,15 +9745,15 @@
       "terminology_findings": [],
       "broken_links": [],
       "broken_anchors": [],
-      "tracked_link_count": 85,
+      "tracked_link_count": 86,
       "generated_link_count": 0,
       "local_only_link_count": 0,
       "incoming_link_count": 10,
-      "outgoing_link_count": 85,
+      "outgoing_link_count": 86,
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "f493cadaf5eef1a7a6fcb73e5b73751958a87feb63f36ad9e7545b608ec0324e",
-      "sha256_after": "8eada927cc2c885f459a8150d0a5944a316e00a95a98e09332ca18433355ae3e"
+      "sha256_after": "d12a405613851f5629842dde6c05847234eaa3b1c94c207653f84f585458d710"
     },
     {
       "path": "docs/repository-migration.md",
@@ -11317,6 +11317,47 @@
       "actual_action": "created",
       "sha256_before": null,
       "sha256_after": "30520cd380c891d658286e3ac0308793ec563c4681b1b1b980c10793a24d3a5c"
+    },
+    {
+      "path": "docs/research/repository-ci-reproducibility.md",
+      "title": "Воспроизводимость репозитория и CI",
+      "category": "Текущий справочный документ",
+      "doc_schema": "filin_document_v2",
+      "document_type": "reference",
+      "audience": [
+        "developer"
+      ],
+      "lifecycle_status": "current",
+      "current_or_historical": "current",
+      "authoritative": false,
+      "authoritative_for": [],
+      "generated": false,
+      "evidence_immutable": false,
+      "protected_by_manifest": false,
+      "source_of_truth": [],
+      "duplicate_of": "",
+      "supersedes": [],
+      "superseded_by": "",
+      "redirect_target": "",
+      "last_reviewed_stage": "unknown",
+      "reviewed_in_current_language_pass": false,
+      "last_relevant_stage": "unknown",
+      "current_stage_mentioned": "",
+      "stale_status": false,
+      "stale_architecture": false,
+      "stale_command": false,
+      "terminology_findings": [],
+      "broken_links": [],
+      "broken_anchors": [],
+      "tracked_link_count": 0,
+      "generated_link_count": 0,
+      "local_only_link_count": 0,
+      "incoming_link_count": 0,
+      "outgoing_link_count": 0,
+      "recommended_action": "maintain",
+      "actual_action": "created",
+      "sha256_before": null,
+      "sha256_after": "f55be0ea4cdda80915fda186e08a9f8f9a8a66ddcd34bd490209ab01998c8430"
     },
     {
       "path": "docs/research/reproducibility.md",
@@ -14257,15 +14298,15 @@
       "terminology_findings": [],
       "broken_links": [],
       "broken_anchors": [],
-      "tracked_link_count": 85,
+      "tracked_link_count": 86,
       "generated_link_count": 0,
       "local_only_link_count": 0,
       "incoming_link_count": 1,
-      "outgoing_link_count": 85,
+      "outgoing_link_count": 86,
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "daccac679f5ed83f6a9acdee3094a02a5f273c9f11562c2212769f9e5fdde7c9",
-      "sha256_after": "0c4268b5f2de21e7d384066abdad7b34d5d46f45eb6a4252eba2555ce303eae2"
+      "sha256_after": "74196857f5a674cf14b92367b28f1be3039d353bcc868a1a339f38663aeb6010"
     },
     {
       "path": "ml/reports/v0_3_15/v0_3_15_summary.md",

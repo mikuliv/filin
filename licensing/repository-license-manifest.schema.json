@@ -7,7 +7,7 @@
   "properties": {
     "schema_version": {"const": "filin_repository_license_manifest_v1_1"},
     "manifest_schema": {"const": "licensing/repository-license-manifest.schema.json"},
-    "digest_basis": {"const": "git_blob"},
+    "digest_basis": {"const": "sha256_of_git_blob_bytes"},
     "digest_revision": {"type": "string", "minLength": 1},
     "self_hash_mode": {"const": "canonical_json_with_self_sha_set_to_SELF"},
     "summary": {
