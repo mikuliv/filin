@@ -3,8 +3,8 @@
   "manifest_schema": "licensing/repository-license-manifest.schema.json",
   "baseline_commit": "4948af7434c8e7b38731d8df8aae0b3360f2badf",
   "digest_basis": "sha256_of_git_blob_bytes",
-  "digest_revision": "95cce0a523176a39165285d0f4f39aa705fab8a1",
-  "source_tree": "d6783b3ca2d535bed461f756b9ff4424e224129f",
+  "digest_revision": "63e3347ec198c3d1eaffca3c02dce0a45edf50df",
+  "source_tree": "7f03577a9d0718b591c187c8193a7737e6a87305",
   "self_hash_mode": "canonical_json_with_self_sha_set_to_SELF",
   "summary": {
     "tracked_file_count": 3435,
@@ -9642,7 +9642,7 @@
     },
     {
       "path": "docs/licensing/file-provenance-audit.json",
-      "sha256": "02a44d62322bc747fe04b07a95885365002866fade80eb802f136a4434adcb28",
+      "sha256": "cba048980449738cf5aa5c7e1222fa65b8192fe7e72de2e675e697077ebe87c1",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -26379,7 +26379,7 @@
     },
     {
       "path": "licensing/repository-license-manifest.json",
-      "sha256": "9d271f8c52d61426c749dcdd43e7e1d205edf5742367ac6504ef8ece6189fa2d",
+      "sha256": "b826eb8e23d31e870d38bd6a73bfaaa970de5a68005c38fa2657f502eecf0dc6",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -68190,7 +68190,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "528ad6b39a425ddf0cfd8cb4251b919b23e834faecc564ed732ba6433106460c",
+      "sha256": "ca97924446d2603b5ef56da4cabd9ec047c7729781ba849ef29f399a6fec953d",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -72138,7 +72138,7 @@
     },
     {
       "path": "tools/vnext/telemetry.py",
-      "sha256": "f23ec0d6ab13e88d478824f462a75210daf4f2c86be2d0d46d88c6f270557e7e",
+      "sha256": "b4192ea08082fe76d2eb80a4caca722d2deab332088aa318d8830c31f5cf0fb5",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
