@@ -1748,7 +1748,7 @@
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "13bf181e4b15e3f44b39087eaf626dfe52d0eda29050a77d44dff99220fb4cc6",
-      "sha256_after": "850fdeb27c5c1658f77189022cb50ec278d57cfaf5175e308e904399a70beb2b"
+      "sha256_after": "6c66c23f07ae95656d443d990591beb6a8556fd02758a32596a807e006c15dcb"
     },
     {
       "path": "docs/audit/documentation_navigation_acceptance_v2.md",
@@ -11357,7 +11357,7 @@
       "recommended_action": "maintain",
       "actual_action": "created",
       "sha256_before": null,
-      "sha256_after": "89b1824a0f86d3acabad16ffb9a2175532337c2b623b0851e6ada33d8f6c5e42"
+      "sha256_after": "317866da20e172a5d1824525210cf37c2ebb5faadddbadbbe70a1a79bb085d1e"
     },
     {
       "path": "docs/research/reproducibility.md",

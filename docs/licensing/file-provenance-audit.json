@@ -3273,7 +3273,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.json",
-      "sha256": "25f9900349826e1daa7a12278a846db0af02a5c69185043545926f3b874cb8e6",
+      "sha256": "3d691f642df8a471c55ab1914804b105148203d88dfe8dd5cf0223f600350ec3",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -3284,7 +3284,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.md",
-      "sha256": "6c66c23f07ae95656d443d990591beb6a8556fd02758a32596a807e006c15dcb",
+      "sha256": "bafc758127f1ec0f3ab8ed06e698a5fd374ec92f621c6a10dee3d973119f93d1",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -5881,11 +5881,10 @@
     {
       "path": "docs/research/historical-corpus-manifest.json",
       "sha256": "76c005d48bed91d0b90d1ef2ae71121ecd11a2a46a3421f2716eed1c49b16d08",
-      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
-      "first_date": null,
-      "first_author": "Руслан Покатилов",
-      "first_author_email": null,
-      "introduction": "current_maintenance_worktree",
+      "first_commit": "ebbc9e5b376d772ff6e157b5b2f79c30ce9cf605",
+      "first_date": "2026-11-15T02:14:47+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false
@@ -37561,7 +37560,7 @@
     },
     {
       "path": "tools/licensing/validate_manifest.py",
-      "sha256": "6f1732768470741bae22a677e8a448ba5c2cc96e029487b67373b3d5ff20f3a6",
+      "sha256": "7acfd167af175d7561b6a6e6ff913d58dc60c42267e5edd731bd1d3b832af7b5",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37650,11 +37649,10 @@
     {
       "path": "tools/testing/build_historical_corpus_manifest.py",
       "sha256": "695d474157f3d8d45e8d574cc7721d0e774654f52f0b780e0f2fb82f2c29dad0",
-      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
-      "first_date": null,
-      "first_author": "Руслан Покатилов",
-      "first_author_email": null,
-      "introduction": "current_maintenance_worktree",
+      "first_commit": "ebbc9e5b376d772ff6e157b5b2f79c30ce9cf605",
+      "first_date": "2026-11-15T02:14:47+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false
