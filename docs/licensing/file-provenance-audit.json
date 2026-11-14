@@ -3273,7 +3273,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.json",
-      "sha256": "4210db733d4cb2ed9ee77542a3226af26c158cc58c165c2e0c150168d42c96cc",
+      "sha256": "25f9900349826e1daa7a12278a846db0af02a5c69185043545926f3b874cb8e6",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -3284,7 +3284,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.md",
-      "sha256": "ea2daa0ce25be698aa475625d55b78fd2906d70125254fff7f0410b7ee0e8bb4",
+      "sha256": "6c66c23f07ae95656d443d990591beb6a8556fd02758a32596a807e006c15dcb",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -3427,7 +3427,7 @@
     },
     {
       "path": "docs/audit/protected_documentation_v2.json",
-      "sha256": "8e98380270c36eb980d6cc1157ca9f4752f663d12dd882b57610c25940a7ca7c",
+      "sha256": "901c03154197383379a20748f94446fd53e1fe0bd4958528750ff3466f0e7776",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -6100,12 +6100,11 @@
     },
     {
       "path": "docs/research/repository-ci-reproducibility.md",
-      "sha256": "f55be0ea4cdda80915fda186e08a9f8f9a8a66ddcd34bd490209ab01998c8430",
-      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
-      "first_date": null,
-      "first_author": "Руслан Покатилов",
-      "first_author_email": null,
-      "introduction": "current_maintenance_worktree",
+      "sha256": "89b1824a0f86d3acabad16ffb9a2175532337c2b623b0851e6ada33d8f6c5e42",
+      "first_commit": "d2699cd4c7d73752a8133dc48a39f6e7d1f440f2",
+      "first_date": "2026-11-15T01:51:51+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false
@@ -13812,7 +13811,7 @@
     },
     {
       "path": "licensing/repository-license-manifest.json",
-      "sha256": "993f57c2b066ed398f04dd3aa190fd1e6a8de1fd929d1d16a8cb00549b9f453b",
+      "sha256": "MANIFEST_SELF_HASH",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -35713,7 +35712,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "7ae8eeba80d254bfa4674c6aca76e14ffe86b3efd8e719dc6640fad3444a896c",
+      "sha256": "528ad6b39a425ddf0cfd8cb4251b919b23e834faecc564ed732ba6433106460c",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37319,7 +37318,7 @@
     },
     {
       "path": "tools/licensing/audit_file_provenance.py",
-      "sha256": "7840dc14e79d7dcdfcf4448156c23611a409aeeda4a777d228cbb0cabc8503b6",
+      "sha256": "4fcc83b52f260df2a15b9a99ffe94f84c4bac97d51536e03d68e72281071742c",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
@@ -37628,11 +37627,10 @@
     {
       "path": "tools/testing/audit_historical_corpus.py",
       "sha256": "f947279fcabf1c6ee02c18c561c9be2c31808fcb3085b329ea325ca99d0b2525",
-      "first_commit": "FINAL_LICENSING_COMMIT_SELF_REFERENCE",
-      "first_date": null,
-      "first_author": "Руслан Покатилов",
-      "first_author_email": null,
-      "introduction": "current_maintenance_worktree",
+      "first_commit": "d2699cd4c7d73752a8133dc48a39f6e7d1f440f2",
+      "first_date": "2026-11-15T01:51:51+07:00",
+      "first_author": "mikuliv",
+      "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
       "third_party_markers": [],
       "review_required": false

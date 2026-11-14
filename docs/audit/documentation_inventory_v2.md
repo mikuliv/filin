@@ -58,7 +58,7 @@
 | `docs/architecture/storage-and-artifacts.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `ad149485cfc2` | `65c0fdd2afa7` |
 | `docs/architecture/trust-boundaries.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `1f133afa2697` | `5a0ad4d04e37` |
 | `docs/audit/documentation_inventory.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `c23a3c126926` | `5dd51395480d` |
-| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `ea2daa0ce25b` |
+| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `850fdeb27c5c` |
 | `docs/audit/documentation_navigation_acceptance_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `1839146eb403` | `0a2128eb392b` |
 | `docs/audit/documentation_path_migration_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `cb437745bba4` | `800dda44df9e` |
 | `docs/audit/documentation_refactor_plan_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `8ca9d2c1f48b` | `acca03b47388` |
@@ -285,7 +285,7 @@
 | `docs/research/phase1-execution-package-history.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `84a6a4c4d1e6` |
 | `docs/research/phase1-feature-construction.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `fbf288fe5fe1` |
 | `docs/research/post-blind-data-governance.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `30520cd380c8` |
-| `docs/research/repository-ci-reproducibility.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `f55be0ea4cdd` |
+| `docs/research/repository-ci-reproducibility.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `89b1824a0f86` |
 | `docs/research/reproducibility.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `955a99dedc74` | `772ea97717ea` |
 | `docs/research/temporal-reconstruction.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `8b2d805c7549` | `8b2d805c7549` |
 | `docs/research/training-data-lineage.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `ea3b552cecda` |
