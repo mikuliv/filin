@@ -3,12 +3,12 @@
   "manifest_schema": "licensing/repository-license-manifest.schema.json",
   "baseline_commit": "4948af7434c8e7b38731d8df8aae0b3360f2badf",
   "digest_basis": "sha256_of_git_blob_bytes",
-  "digest_revision": "a4f684efd1e646861b1c70d7c261ca788fd6381c",
-  "source_tree": "22563203e5ab66cb267976384916a19f8d018237",
+  "digest_revision": "928543ca8356d63cafde97104c35910f93e74848",
+  "source_tree": "e3b0d5584d44bde60c34ad8d049d6a1f6b7c0070",
   "self_hash_mode": "canonical_json_with_self_sha_set_to_SELF",
   "summary": {
-    "tracked_file_count": 3437,
-    "assigned_file_count": 3437,
+    "tracked_file_count": 3441,
+    "assigned_file_count": 3441,
     "unassigned_file_count": 0,
     "unknown_license_file_count": 0,
     "review_required_file_count": 0,
@@ -5693,6 +5693,48 @@
       "review_required": false
     },
     {
+      "path": "distribution/profiles/source-public.json",
+      "sha256": "b8cac4350fc62ccb393399ad795a539dd18120d3d9b440679053e8905b6c4c9f",
+      "file_type": "source_or_configuration",
+      "ownership": "project_owned",
+      "copyright_holder": "Руслан Покатилов",
+      "license_expression": "MPL-2.0",
+      "assignment_source": "reuse_toml",
+      "frozen": false,
+      "third_party": false,
+      "generated": false,
+      "project_authored": true,
+      "upstream_standard_text": false,
+      "included_for_compliance": false,
+      "text_modification_allowed": true,
+      "distribution_profiles": [
+        "source-core",
+        "laboratory-source"
+      ],
+      "review_required": false
+    },
+    {
+      "path": "distribution/public/README.md",
+      "sha256": "7a2522e323cfd8e01ee42d5fc976bf888abefdb016c3e05f98cdf13ecc6c78a9",
+      "file_type": "documentation",
+      "ownership": "project_owned",
+      "copyright_holder": "Руслан Покатилов",
+      "license_expression": "CC-BY-4.0",
+      "assignment_source": "reuse_toml",
+      "frozen": false,
+      "third_party": false,
+      "generated": false,
+      "project_authored": true,
+      "upstream_standard_text": false,
+      "included_for_compliance": false,
+      "text_modification_allowed": true,
+      "distribution_profiles": [
+        "source-core",
+        "laboratory-source"
+      ],
+      "review_required": false
+    },
+    {
       "path": "docs/architecture.md",
       "sha256": "faf101e37ac48f6f00975ddf8fd05d90ec1b899ecaf11bb5c469010aa31a83d4",
       "file_type": "documentation",
@@ -6261,7 +6303,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.json",
-      "sha256": "37aef4cf75653f9e1c99152af7cca03338a7e71d7562c2f1e643430b3f5518b8",
+      "sha256": "a30a7918290c6d413be177ce29f63ccb5c2a0efe872a1b0f896d94476d33d5f3",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -6282,7 +6324,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.md",
-      "sha256": "12f7ec41eac27fe3c4f1adc4f02cbee1a0c9bd4f018d02e6a351faba42ae33bf",
+      "sha256": "66b87757ddf90610e56753c207ccd0b4d17423e9086dab9cd0b3a040bb4aca17",
       "file_type": "documentation",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -9621,7 +9663,7 @@
     },
     {
       "path": "docs/licensing/distribution-profiles.md",
-      "sha256": "dfbca853f25370af53c5baa9b1c431fe4235edfbdaa2ec97f5ab5edd1c0effb9",
+      "sha256": "37daafdec4f9b0b8a14169122dfe594e8f8c5df6f8ab212a6f278b56b51df2e6",
       "file_type": "documentation",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -9642,7 +9684,7 @@
     },
     {
       "path": "docs/licensing/file-provenance-audit.json",
-      "sha256": "3766398fc2d10dd2f82ccb4c266b833f36c951f7d82889d85c2915aeb4e262fe",
+      "sha256": "aba1da560a1a4f6fa0ce67136c22d50a79365c8bf7440855fd2e19ef9040fd22",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -9978,7 +10020,7 @@
     },
     {
       "path": "docs/licensing/license-validation-result.json",
-      "sha256": "c93589181677912b859a10b2b8d57060e7c1076c34c1ff2c79fe692b05feccd4",
+      "sha256": "1d973db33d441b90ea6d0480d0214425bb8e9c668577ec40e57b3ef6c499a85b",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -19113,7 +19155,7 @@
     },
     {
       "path": "lab/vnext/labctl.py",
-      "sha256": "76472ab8cbd8b75a6dde019e66cb9d3100660066e0f0288c78cc425cf5d3f243",
+      "sha256": "9f63c67125eafd60208026c196b60931e4c0ad1640bc03c8ed30113a3a166000",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -26400,7 +26442,7 @@
     },
     {
       "path": "licensing/repository-license-manifest.json",
-      "sha256": "8572d402b89a383dab246796fa6afe07445ab881b244de766e938342a63e5549",
+      "sha256": "4560761f2627df7d2b4f26f4b5bcd5e80d9048d458cbc4f12a6cca3ab6c7f517",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -67077,7 +67119,7 @@
     },
     {
       "path": "ml/tests/test_vnext_docker_integration.py",
-      "sha256": "e3ca859788ea5224720a602f4912a0123ec21a4ef5518f72f430d08f8f51debc",
+      "sha256": "f4f74f71905380cdceef6801bfcecf27b2234f8e97ca986595a0f0699564fffc",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -68211,7 +68253,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "fc662bff81cf693ed23c4bcfdc6245aa8d24b4d53a85192f1a5e05cbd7db897e",
+      "sha256": "e3157f55f9201bf9eed0c8ab3a2f45f46286b1206fdbeaa15a904f4de77466ad",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -71486,6 +71528,27 @@
       "review_required": false
     },
     {
+      "path": "tools/licensing/public_zip.py",
+      "sha256": "8d904cbc71d7f5f154e064348c9c3287739f11a8a4acb22d105222f3cab7f8ad",
+      "file_type": "source_or_configuration",
+      "ownership": "project_owned",
+      "copyright_holder": "Руслан Покатилов",
+      "license_expression": "MPL-2.0",
+      "assignment_source": "reuse_toml",
+      "frozen": false,
+      "third_party": false,
+      "generated": false,
+      "project_authored": true,
+      "upstream_standard_text": false,
+      "included_for_compliance": false,
+      "text_modification_allowed": true,
+      "distribution_profiles": [
+        "source-core",
+        "laboratory-source"
+      ],
+      "review_required": false
+    },
+    {
       "path": "tools/licensing/run_licensing_campaign.py",
       "sha256": "77034db5166e44bfdcdfa5c22ab547b7d4d85a7e6153a7c446f438acaa6b4e2e",
       "file_type": "source_or_configuration",
@@ -71570,8 +71633,29 @@
       "review_required": false
     },
     {
+      "path": "tools/licensing/tests/test_public_zip.py",
+      "sha256": "72a8bb2378bbf1ee464904525c5d706887c4e09480c65b047738fcca79ffd65f",
+      "file_type": "source_or_configuration",
+      "ownership": "project_owned",
+      "copyright_holder": "Руслан Покатилов",
+      "license_expression": "MPL-2.0",
+      "assignment_source": "reuse_toml",
+      "frozen": false,
+      "third_party": false,
+      "generated": false,
+      "project_authored": true,
+      "upstream_standard_text": false,
+      "included_for_compliance": false,
+      "text_modification_allowed": true,
+      "distribution_profiles": [
+        "source-core",
+        "laboratory-source"
+      ],
+      "review_required": false
+    },
+    {
       "path": "tools/licensing/validate_all.py",
-      "sha256": "33940aacdd8c2094d556727d87c996b7b8df9c23058fc706b4e016c4cbab03dc",
+      "sha256": "03546bca0fac73397e088074dcc90a3265798d2a4b25219c822391bf6d15cbd9",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
@@ -71655,7 +71739,7 @@
     },
     {
       "path": "tools/licensing/validate_distribution_profiles.py",
-      "sha256": "6054e90f856ee1cc33152060188a2171b82ec51d72be13ae0796d6112eb6b122",
+      "sha256": "f144c60800bd82fda90a9cfb816cb84bc25d762900e8755415b748600e20e522",
       "file_type": "source_or_configuration",
       "ownership": "project_owned",
       "copyright_holder": "Руслан Покатилов",
