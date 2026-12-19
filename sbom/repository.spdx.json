@@ -5143,6 +5143,44 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./distribution/profiles/source-public.json",
+      "SPDXID": "SPDXRef-File-826137ce33cdf8b9",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b8cac4350fc62ccb393399ad795a539dd18120d3d9b440679053e8905b6c4c9f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./distribution/public/README.md",
+      "SPDXID": "SPDXRef-File-8f93ec634dd1e0c2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7a2522e323cfd8e01ee42d5fc976bf888abefdb016c3e05f98cdf13ecc6c78a9"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/architecture.md",
       "SPDXID": "SPDXRef-File-140eef3ba41bdcf4",
       "checksums": [
@@ -16149,7 +16187,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "76472ab8cbd8b75a6dde019e66cb9d3100660066e0f0288c78cc425cf5d3f243"
+          "checksumValue": "9f63c67125eafd60208026c196b60931e4c0ad1640bc03c8ed30113a3a166000"
         }
       ],
       "fileTypes": [
@@ -59507,7 +59545,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e3ca859788ea5224720a602f4912a0123ec21a4ef5518f72f430d08f8f51debc"
+          "checksumValue": "f4f74f71905380cdceef6801bfcecf27b2234f8e97ca986595a0f0699564fffc"
         }
       ],
       "fileTypes": [
@@ -63435,6 +63473,25 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./tools/licensing/public_zip.py",
+      "SPDXID": "SPDXRef-File-539db1f34ac6b334",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8d904cbc71d7f5f154e064348c9c3287739f11a8a4acb22d105222f3cab7f8ad"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./tools/licensing/run_licensing_campaign.py",
       "SPDXID": "SPDXRef-File-4da1a8c8e325d491",
       "checksums": [
@@ -63511,12 +63568,31 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./tools/licensing/tests/test_public_zip.py",
+      "SPDXID": "SPDXRef-File-8052a311aad7d5b8",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "72a8bb2378bbf1ee464904525c5d706887c4e09480c65b047738fcca79ffd65f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./tools/licensing/validate_all.py",
       "SPDXID": "SPDXRef-File-16e0ba6e175cb192",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "33940aacdd8c2094d556727d87c996b7b8df9c23058fc706b4e016c4cbab03dc"
+          "checksumValue": "03546bca0fac73397e088074dcc90a3265798d2a4b25219c822391bf6d15cbd9"
         }
       ],
       "fileTypes": [
@@ -63592,7 +63668,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6054e90f856ee1cc33152060188a2171b82ec51d72be13ae0796d6112eb6b122"
+          "checksumValue": "f144c60800bd82fda90a9cfb816cb84bc25d762900e8755415b748600e20e522"
         }
       ],
       "fileTypes": [
