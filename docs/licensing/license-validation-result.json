@@ -88,10 +88,11 @@
   "unapproved_release_profiles": [
     "offline-third-party-bundle",
     "model-package",
-    "dataset-package"
+    "dataset-package",
+    "source-public"
   ],
   "approved_release_profile_count": 2,
-  "unapproved_release_profile_count": 3,
+  "unapproved_release_profile_count": 4,
   "all_distribution_profiles_ready": false,
   "repository_source_release_ready": true,
   "laboratory_source_release_ready": true,

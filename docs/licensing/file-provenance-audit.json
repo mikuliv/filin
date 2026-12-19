@@ -5242,7 +5242,7 @@
     },
     {
       "path": "docs/licensing/license-validation-result.json",
-      "sha256": "c93589181677912b859a10b2b8d57060e7c1076c34c1ff2c79fe692b05feccd4",
+      "sha256": "1d973db33d441b90ea6d0480d0214425bb8e9c668577ec40e57b3ef6c499a85b",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
