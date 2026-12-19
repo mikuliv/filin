@@ -5,14 +5,14 @@
 <!-- generated:start -->
 ## Сводка
 
-- Документов: **390**.
+- Документов: **391**.
 - Защищённых: **82**.
-- Текущих: **244**.
+- Текущих: **245**.
 - Исторических и замороженных: **146**.
 - Заменённых: **0**; замороженных подтверждающих материалов: **82**.
 - Устаревших отметок содержательной проверки среди пересмотренных документов: **0**.
-- Созданных: **129**; переписанных: **147**; перенаправлений: **14**.
-- Переносимых ссылок на отслеживаемые файлы: **1259**; на воспроизводимо создаваемые файлы: **0**.
+- Созданных: **130**; переписанных: **147**; перенаправлений: **14**.
+- Переносимых ссылок на отслеживаемые файлы: **1260**; на воспроизводимо создаваемые файлы: **0**.
 - Только локальных целей: **0**; сломанных ссылок: **0**; отсутствующих якорей: **0**.
 
 ## Документы
@@ -32,6 +32,7 @@
 | `collectors/zeek_collector/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `f2d023f84636` | `c2575675a65a` |
 | `contracts/vnext/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `185a305c484b` |
 | `datasets/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `75b0e7648a0c` | `2c8762fea01c` |
+| `distribution/public/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `7a2522e323cf` |
 | `docs/architecture.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `99b7814f3165` | `faf101e37ac4` |
 | `docs/architecture/component-map.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `a4eff5235218` | `18c885be6302` |
 | `docs/architecture/controlled_local_rehearsal_v0_3_17.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `6ada20e86b28` | `d3f71daeb358` |
@@ -58,7 +59,7 @@
 | `docs/architecture/storage-and-artifacts.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `ad149485cfc2` | `65c0fdd2afa7` |
 | `docs/architecture/trust-boundaries.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `1f133afa2697` | `5a0ad4d04e37` |
 | `docs/audit/documentation_inventory.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `c23a3c126926` | `5dd51395480d` |
-| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `dcac8cdc648b` |
+| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `12f7ec41eac2` |
 | `docs/audit/documentation_navigation_acceptance_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `1839146eb403` | `0a2128eb392b` |
 | `docs/audit/documentation_path_migration_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `cb437745bba4` | `800dda44df9e` |
 | `docs/audit/documentation_refactor_plan_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `8ca9d2c1f48b` | `acca03b47388` |
@@ -208,7 +209,7 @@
 | `docs/licensing/container-policy.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `b0140d127104` |
 | `docs/licensing/contribution-provenance.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `24de7a453517` |
 | `docs/licensing/copyright-provenance.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `52f2887c183b` |
-| `docs/licensing/distribution-profiles.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `dfbca853f253` |
+| `docs/licensing/distribution-profiles.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `37daafdec4f9` |
 | `docs/licensing/file-provenance-audit.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `95c3b5224a3f` |
 | `docs/licensing/frozen-evidence.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `62b3c2eab7e4` |
 | `docs/licensing/frozen-spdx-mapping.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `6963d16c083e` |
