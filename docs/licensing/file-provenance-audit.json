@@ -15010,7 +15010,7 @@
     },
     {
       "path": "lab_console/v0473_validations.py",
-      "sha256": "e505e0bf2a9243c4c374ab13a59eb70bac2b757bc83e4d32c17c7efdb9f2df91",
+      "sha256": "bad9cc0f30f0b4a81b8736371dfe0a1c49ccd899b4afbe82fdd5774a9e0ad630",
       "first_commit": "7d01badb0a4b42c857f49acf0629acf5db0676ca",
       "first_date": "2026-07-30T17:08:32+07:00",
       "first_author": "mikuliv",
@@ -30333,7 +30333,7 @@
     },
     {
       "path": "ml/tests/test_console_integrity.py",
-      "sha256": "cd4f6eb08112ff6d9370534a358872fb5d16f917936c0be25a11283edd6f0d96",
+      "sha256": "61fd27d2cca682ce4a91fc3ad46081674aacc4db9268e74cd706e313d1e0dfc0",
       "first_commit": "b27c7c732fe6666d22b72b0d3f51bb5ca219583e",
       "first_date": "2026-12-21T14:26:54+07:00",
       "first_author": "mikuliv",
@@ -37604,7 +37604,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "e9b74e1dbf2c519013e51a4321f4c13db675055ccd51822b1b8657532a63a094",
+      "sha256": "ccae3f6b648e07e8a98a68bf15632df2eaad58d017e5210047fa50295bfaa896",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
