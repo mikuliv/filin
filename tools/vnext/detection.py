@@ -6,6 +6,7 @@ from collections import defaultdict
 from typing import Any, Protocol
 
 from .contracts import CONTRACT_ROOT, ContractError, canonical_digest, load_json, validate_json_schema_instance, validate_taxonomy
+from .evidence import assert_no_self_support
 from .features import validate_feature_bundle
 from .telemetry import GROUND_TRUTH_KEYS, verify_digest, with_digest
 
@@ -19,8 +20,8 @@ def _available(bundle: dict[str, Any]) -> dict[str, dict[str, float]]:
     return {group["group_id"]: group["values"] for group in bundle["groups"] if group["status"] == "AVAILABLE"}
 
 
-def _evidence(feature: str, value: float | str | bool | None, reference: str, direction: str, hypothesis: str | None, template: str) -> dict[str, Any]:
-    base = {"evidence_type": "feature", "source_feature": feature, "observed_value": value, "reference": reference, "direction": direction, "linked_hypothesis": hypothesis, "template_key": template}
+def _evidence(feature: str, value: float | str | bool | None, reference: str, direction: str, hypothesis: str | None, template: str, *, kind: str = "feature") -> dict[str, Any]:
+    base = {"evidence_type": kind, "source_feature": feature, "observed_value": value, "reference": reference, "direction": direction, "linked_hypothesis": hypothesis, "template_key": template}
     digest = canonical_digest(base); return {"evidence_id": "evidence_" + digest, **base}
 
 
@@ -78,7 +79,10 @@ class PrototypeDistanceDetector:
             if compatible: distances[node] = min(math.sqrt(sum((vector[key]-prototype[key])**2 for key in prototype)/len(prototype)) for vector in compatible)
         scores = {node: max(0.0, 1-distance) for node,distance in distances.items()}
         nearest = min(distances.values()) if distances else 1.0
-        evidence = [_evidence("prototype_distance", nearest, "<=0.35", "supports" if nearest <= .35 else "contradicts", min(distances, key=distances.get) if distances else None, "prototype_nearest_distance")]
+        closest = sorted(node for node, distance in distances.items() if distance == nearest)
+        evidence = [_evidence("prototype_distance", nearest, "<=0.35",
+                              "supports" if nearest <= .35 else "contradicts", node,
+                              "prototype_nearest_distance") for node in closest]
         return {"detector_id": self.detector_id, "scores": scores, "evidence": evidence, "distance": nearest, "artifact_digest": canonical_digest({"detector": self.detector_id, "prototypes": self.PROTOTYPES})}
 
 
@@ -95,6 +99,12 @@ def _assert_prediction_input(value: Any) -> None:
         elif isinstance(item, list):
             for nested in item: walk(nested)
     walk(value)
+
+
+def _unique_leader(scores):
+    best = max(scores.values(), default=None)
+    leaders = [node for node, score in scores.items() if score == best]
+    return leaders[0] if len(leaders) == 1 else None
 
 
 def detect(feature_bundle: dict[str, Any], configuration: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -116,8 +126,13 @@ def detect(feature_bundle: dict[str, Any], configuration: dict[str, Any] | None 
     top = ranked[0][1] if ranked else 0.0; second = ranked[1][1] if len(ranked)>1 else 0.0; margin = top-second
     prototype_output = next((output for output in outputs if output["detector_id"] == PrototypeDistanceDetector.detector_id), None)
     nearest_distance = prototype_output["distance"] if prototype_output else None
-    top_by_detector = [max(output["scores"], key=output["scores"].get) for output in outputs if output["scores"]]
-    disagreement = len(set(top_by_detector)) > 1
+    leaders = []
+    for output in outputs:
+        scores = output["scores"]
+        if scores:
+            best = max(scores.values())
+            leaders.append({node for node, score in scores.items() if score == best})
+    disagreement = bool(leaders) and not set.intersection(*leaders)
     reasons=[]
     if not available.intersection({"authentication_v1","http_behavior_v1"}): reasons.append("insufficient_telemetry")
     if margin < .12: reasons.append("low_hypothesis_margin")
@@ -134,27 +149,41 @@ def detect(feature_bundle: dict[str, Any], configuration: dict[str, Any] | None 
     else:
         suspicious = "insufficient_evidence"
     hypotheses=[]
+    explanations = []
     for rank,(node,score) in enumerate(ranked[:5],1):
         refs=[item["evidence_id"] for item in evidence_by_id.values() if item["linked_hypothesis"] == node]
         contradictory=[item["evidence_id"] for item in evidence_by_id.values() if item["linked_hypothesis"] == node and item["direction"] == "contradicts"]
-        groups=sorted({item["source_feature"].split(".")[0] for item in evidence_by_id.values() if item["evidence_id"] in refs})
+        supporting = [ref for ref in refs if evidence_by_id[ref]["direction"] == "supports"]
+        groups = sorted({evidence_by_id[ref]["source_feature"].split(".")[0] for ref in supporting})
+        explanations.append({"taxonomy_node_id": node, "supporting_refs": supporting,
+                             "contradicting_refs": contradictory})
         sources=[output["detector_id"] for output in outputs if node in output["scores"]]
         hypotheses.append({"taxonomy_node_id":node,"support_score":score,"rank":rank,"evidence_refs":refs,"supporting_feature_groups":groups,"contradictory_evidence_refs":contradictory,"detector_sources":sources})
     for raw in feature_bundle["raw_evidence_refs"]:
-        item = _evidence("observation.raw_evidence", raw["evidence_id"], raw["sha256"], "context_only", None, "raw_evidence_reference")
-        item["evidence_type"] = "raw"; evidence_by_id[item["evidence_id"]] = item
+        item = _evidence("observation.raw_evidence", raw["evidence_id"], raw["sha256"], "context_only", None, "raw_evidence_reference", kind="raw")
+        evidence_by_id[item["evidence_id"]] = item
     for output in outputs:
-        decision = max(output["scores"], key=output["scores"].get) if output["scores"] else None
-        item = _evidence(output["detector_id"], max(output["scores"].values(), default=0.0), decision or "insufficient_evidence", "context_only", decision, "detector_rationale")
-        item["evidence_type"] = "detector_rationale"; evidence_by_id[item["evidence_id"]] = item
+        decision = _unique_leader(output["scores"])
+        item = _evidence(output["detector_id"], max(output["scores"].values(), default=0.0), decision or "insufficient_evidence", "context_only", decision, "detector_rationale", kind="detector_rationale")
+        evidence_by_id[item["evidence_id"]] = item
     # D1: свидетельство, построенное из агрегированной оценки гипотезы, не порождается
     # и не попадает в evidence_refs этой же гипотезы (правило R2 семантической политики).
     family = hypotheses[0]["taxonomy_node_id"].rsplit(".",1)[0] if hypotheses else None
     base={"schema_version":"detection_result_v2","feature_bundle_ref":{"feature_bundle_id":feature_bundle["feature_bundle_id"],"canonical_digest":feature_bundle["canonical_digest"]},"stages":{"suspiciousness":suspicious,"behavioral_family":family,"specific_behavior":hypotheses[0]["taxonomy_node_id"] if known else None},"known_behavior":known,"hypotheses":hypotheses,
-          "detector_outputs":[{"detector_id":o["detector_id"],"score":max(o["scores"].values(),default=0.0),"decision":max(o["scores"],key=o["scores"].get) if o["scores"] else "insufficient_evidence","distance":o["distance"],"artifact_digest":o["artifact_digest"]} for o in outputs],
+          "detector_outputs":[{"detector_id":o["detector_id"],"score":max(o["scores"].values(),default=0.0),"decision":_unique_leader(o["scores"]) or "insufficient_evidence","distance":o["distance"],"artifact_digest":o["artifact_digest"]} for o in outputs],
           "abstention":{"abstained":abstained,"reasons":reasons,"signals":{"hypothesis_margin":margin,"nearest_distance":nearest_distance if nearest_distance is not None else 1.0,"detector_disagreement":disagreement,"available_group_count":len(available)}},"evidence_refs":sorted(evidence_by_id),"ground_truth_used":False,"limitations":["Эвристические оценки не являются вероятностями и не прошли экспериментальную калибровку."]}
     result=with_digest(base,id_field="result_id",id_prefix="detection"); validate_detection_result(result)
-    explanation_base={"schema_version":"explanation_bundle_v2","detection_result_ref":result["result_id"],"layers":{"raw_evidence_refs":[item["evidence_id"] for item in evidence_by_id.values() if item["evidence_type"]=="raw"],"feature_evidence_refs":[item["evidence_id"] for item in evidence_by_id.values() if item["evidence_type"]=="feature"],"detector_rationale_refs":[item["evidence_id"] for item in evidence_by_id.values() if item["evidence_type"]=="detector_rationale"],"hypothesis_refs":[item["evidence_id"] for item in evidence_by_id.values() if item["evidence_type"]=="hypothesis"]},"evidence_items":list(evidence_by_id.values()),"hypothesis_explanations":[{"taxonomy_node_id":h["taxonomy_node_id"],"supporting_refs":h["evidence_refs"],"contradicting_refs":h["contradictory_evidence_refs"]} for h in hypotheses],"ground_truth_used":False,"limitations":["Человекочитаемый повествовательный слой намеренно не создаётся."]}
+    explanation_base = {
+        "schema_version": "explanation_bundle_v2", "detection_result_ref": result["result_id"],
+        "layers": {
+            "raw_evidence_refs": [i["evidence_id"] for i in evidence_by_id.values() if i["evidence_type"] == "raw"],
+            "feature_evidence_refs": [i["evidence_id"] for i in evidence_by_id.values() if i["evidence_type"] == "feature"],
+            "detector_rationale_refs": [i["evidence_id"] for i in evidence_by_id.values() if i["evidence_type"] == "detector_rationale"],
+            "hypothesis_refs": [],
+        },
+        "evidence_items": list(evidence_by_id.values()), "hypothesis_explanations": explanations,
+        "ground_truth_used": False, "limitations": ["Человекочитаемый повествовательный слой намеренно не создаётся."],
+    }
     explanation=with_digest(explanation_base,id_field="explanation_id",id_prefix="explanation"); validate_explanation(explanation,result)
     return result,explanation
 
@@ -166,18 +195,54 @@ def validate_detection_result(value: dict[str, Any]) -> dict[str, Any]:
     if ranks != list(range(1,len(ranks)+1)): raise ContractError("hypothesis ranks are not canonical")
     scores=[item["support_score"] for item in value["hypotheses"]]
     if scores != sorted(scores,reverse=True): raise ContractError("hypotheses are not score-ranked")
+    if len({h["taxonomy_node_id"] for h in value["hypotheses"]}) != len(ranks):
+        raise ContractError("duplicate detection hypothesis")
+    for row in value["hypotheses"]:
+        refs, against = row["evidence_refs"], row["contradictory_evidence_refs"]
+        if not set(against) <= set(refs) <= set(value["evidence_refs"]):
+            raise ContractError("inconsistent detection evidence references")
     return value
 
 
 def validate_explanation(value: dict[str, Any], result: dict[str, Any] | None = None) -> dict[str, Any]:
     validate_json_schema_instance("explanation_bundle_v2.schema.json",value); verify_digest(value)
-    ids={item["evidence_id"] for item in value["evidence_items"]}
-    if result and (value["detection_result_ref"] != result["result_id"] or set(result["evidence_refs"])-ids): raise ContractError("explanation evidence linkage mismatch")
-    # R2: ни одна гипотеза не подтверждается свидетельством из собственной оценки.
-    from .evidence import assert_no_self_support
-    items=value["evidence_items"]
+    items = value["evidence_items"]
+    ids = {item["evidence_id"] for item in items}
+    if len(ids) != len(items):
+        raise ContractError("duplicate explanation evidence")
+    for item in items:
+        if (item["evidence_id"] != "evidence_" + canonical_digest(item, excluded_fields=("evidence_id",))
+                or item["evidence_type"] == "hypothesis"
+                or item["evidence_type"] != "feature" and item["direction"] != "context_only"):
+            raise ContractError("invalid explanation source or digest")
+    for kind, field in (("raw", "raw_evidence_refs"), ("feature", "feature_evidence_refs"),
+                        ("detector_rationale", "detector_rationale_refs"), ("hypothesis", "hypothesis_refs")):
+        if sorted(value["layers"][field]) != sorted(i["evidence_id"] for i in items if i["evidence_type"] == kind):
+            raise ContractError("explanation layer mismatch")
+    nodes = [h["taxonomy_node_id"] for h in value["hypothesis_explanations"]]
+    if len(nodes) != len(set(nodes)):
+        raise ContractError("duplicate explanation hypothesis")
+    if result is not None:
+        validate_detection_result(result)
+        hypotheses = {h["taxonomy_node_id"]: h for h in result["hypotheses"]}
+        if (value["detection_result_ref"] != result["result_id"] or ids != set(result["evidence_refs"])
+                or set(nodes) != set(hypotheses)):
+            raise ContractError("explanation evidence linkage mismatch")
     for row in value["hypothesis_explanations"]:
-        assert_no_self_support(row["supporting_refs"], items, row["taxonomy_node_id"])
+        node = row["taxonomy_node_id"]
+        linked = {i["evidence_id"]: i for i in items
+                  if i["evidence_type"] == "feature" and i["linked_hypothesis"] == node}
+        for field, direction in (("supporting_refs", "supports"), ("contradicting_refs", "contradicts")):
+            if sorted(row[field]) != sorted(key for key, i in linked.items() if i["direction"] == direction):
+                raise ContractError("explanation evidence direction mismatch")
+        assert_no_self_support(row["supporting_refs"], items, node)
+        if result is not None:
+            hypothesis = hypotheses[node]
+            groups = sorted({linked[ref]["source_feature"].split(".")[0] for ref in row["supporting_refs"]})
+            if (set(hypothesis["evidence_refs"]) != set(linked)
+                    or set(hypothesis["contradictory_evidence_refs"]) != set(row["contradicting_refs"])
+                    or hypothesis["supporting_feature_groups"] != groups):
+                raise ContractError("explanation and detection hypothesis mismatch")
     return value
 
 
@@ -195,16 +260,21 @@ def validate_detector_registry(value: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_observability_matrix() -> dict[str, Any]:
-    heuristic="vnext_heuristic_baseline_v1"; distance="vnext_prototype_distance_baseline_v1"
-    def row(node, telemetry, groups, limitation): return {"taxonomy_node_id":node,"telemetry":telemetry,"feature_groups":groups,"detectors":[heuristic,distance],"limitations":[limitation]}
+    detectors = build_detector_registry()["detectors"]
+
+    def row(node, telemetry, groups, limitation):
+        supported = [d["detector_id"] for d in detectors if node in d["supported_taxonomy_nodes"]]
+        return {"taxonomy_node_id": node, "telemetry": telemetry, "feature_groups": groups,
+                "detectors": supported, "limitations": [limitation]}
+
     rows=[
       row("malicious.reconnaissance.port_scanning",{"network.flow":"required"},{"legacy_network_v2":"partial","temporal_v1":"useful","http_behavior_v1":"unsupported"},"Текущий baseline не имеет отдельной flow fan-out группы."),
       row("malicious.reconnaissance.web_path_enumeration",{"network.flow":"required","http.request":"useful"},{"legacy_network_v2":"partial","temporal_v1":"useful","http_behavior_v1":"required"},"Метаданные не подтверждают exploit semantics."),
       row("malicious.credential_abuse.brute_force",{"auth.attempt":"required"},{"authentication_v1":"required","temporal_v1":"useful","legacy_network_v2":"partial"},"Истинное намерение не наблюдается."),
       row("malicious.credential_abuse.password_spraying",{"auth.attempt":"required"},{"authentication_v1":"required","temporal_v1":"useful","legacy_network_v2":"unsupported"},"Нужна достоверная идентичность источников."),
-      row("malicious.command_and_control.beaconing",{"network.flow":"required","http.request":"useful"},{"temporal_v1":"required","http_behavior_v1":"useful","legacy_network_v2":"partial"},"Периодичность также характерна для мониторинга."),
+      row("malicious.command_and_control.beaconing",{"network.flow":"required","http.request":"required"},{"temporal_v1":"required","http_behavior_v1":"required","legacy_network_v2":"partial"},"Периодичность также характерна для мониторинга."),
       row("malicious.command_and_control.dns_c2",{"dns.query":"required","network.flow":"useful"},{"dns_v1":"required","temporal_v1":"required","legacy_network_v2":"partial"},"Генератор DNS остаётся planned."),
-      row("benign.operations.monitoring",{"network.flow":"required","http.request":"useful"},{"temporal_v1":"required","http_behavior_v1":"useful","legacy_network_v2":"partial"},"Может быть неотличим от обратного вызова без контекста."),
+      row("benign.operations.monitoring",{"network.flow":"required","http.request":"required"},{"temporal_v1":"required","http_behavior_v1":"required","legacy_network_v2":"partial"},"Может быть неотличим от обратного вызова без контекста."),
       row("benign.authentication",{"auth.attempt":"required"},{"authentication_v1":"required","temporal_v1":"useful","legacy_network_v2":"unsupported"},"Причина ошибки требует внешнего разрешённого контекста.")]
     return with_digest({"schema_version":"behavior_observability_matrix_v1","matrix_id":"filin_vnext_observability_wave1","status":"implemented","rows":rows})
 
@@ -212,6 +282,10 @@ def build_observability_matrix() -> dict[str, Any]:
 def validate_observability_matrix(value: dict[str, Any]) -> dict[str, Any]:
     validate_json_schema_instance("behavior_observability_matrix_v1.schema.json",value); verify_digest(value)
     taxonomy={row["node_id"] for row in load_json(CONTRACT_ROOT/"behavior_taxonomy_v1.json")["nodes"]}
-    detectors={row["detector_id"] for row in validate_detector_registry(load_json(CONTRACT_ROOT/"detector_capabilities_v1.json"))["detectors"]}
-    if any(row["taxonomy_node_id"] not in taxonomy or set(row["detectors"])-detectors for row in value["rows"]): raise ContractError("observability matrix reference mismatch")
+    registry = validate_detector_registry(load_json(CONTRACT_ROOT / "detector_capabilities_v1.json"))
+    supported = {d["detector_id"]: d["supported_taxonomy_nodes"] for d in registry["detectors"]}
+    for row in value["rows"]:
+        node = row["taxonomy_node_id"]
+        if node not in taxonomy or any(node not in supported.get(d, ()) for d in row["detectors"]):
+            raise ContractError("observability matrix reference mismatch")
     return value

@@ -572,7 +572,9 @@ class Phase1DockerRunner:
         except Exception as error:
             raise TechnicalFailure("processing_integrity_failure", "capture manifest validation failed") from error
         try:
-            envelope, _ = SessionFeatureAdapter().extract_window(model_zeek, handles.identity.session_token, 0)
+            envelope, _ = SessionFeatureAdapter().extract_window(
+                model_zeek, handles.identity.session_token, 0, window_duration_seconds=end - start
+            )
             feature_row = {
                 "schema_version": "network_validation_phase1_feature_row_v1",
                 "evaluation_token": evaluation_token_value,

@@ -1,0 +1,306 @@
+[
+  {
+    "id": "S01",
+    "allowed": "Штатный мониторинг",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S02",
+    "allowed": "Ошибка конфигурации аутентификации",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S03",
+    "allowed": "Необычная последовательность",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник",
+      "Неполная телеметрия"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S04",
+    "allowed": "Конкурирующие объяснения",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S05",
+    "allowed": "Источник недоступен",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник",
+      "Неполная телеметрия"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S06",
+    "allowed": "Неизвестный узел",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S07",
+    "allowed": "Повторное использование IP",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S08",
+    "allowed": "Общий адрес NAT",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S09",
+    "allowed": "Новый экземпляр сервиса",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S10",
+    "allowed": "Разные часы",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник",
+      "Нет общей временной шкалы"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S11",
+    "allowed": "Порядок без причинности",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S12",
+    "allowed": "Возможная связь сервисов",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S13",
+    "allowed": "Конфликт детекторов",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S14",
+    "allowed": "Высокая оценка без подтверждения",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник",
+      "Неполная телеметрия"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S15",
+    "allowed": "Отказ с сигналом аномалии",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S16",
+    "allowed": "Отзыв факта",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S17",
+    "allowed": "Разделение сущностей",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S18",
+    "allowed": "Поздняя запись",
+    "expected_review": "NEW",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S19",
+    "allowed": "Ручное отклонение",
+    "expected_review": "DISMISSED",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "S20",
+    "allowed": "Повторное открытие",
+    "expected_review": "REOPENED",
+    "prohibited": [
+      "automatic confirmation",
+      "causation",
+      "automatic ATT&CK"
+    ],
+    "limitations": [
+      "Порядок строк не доказывает причинность",
+      "Контрольная сумма не удостоверяет источник"
+    ],
+    "result": "PASS"
+  }
+]

@@ -1,4 +1,6 @@
-import unittest
-from collectors.shadow.tests.checks import check
-class ShadowCheck(unittest.TestCase):
- def test_event_size(self): check('event_size')
+from collectors.shadow.tests.checks import HistoricalReport
+
+
+class ShadowCheck(HistoricalReport):
+    def test_event_size(self):
+        self.assertTrue(self.check_schema()["event_size_policy_passed"])

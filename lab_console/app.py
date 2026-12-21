@@ -9,13 +9,14 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from .adapters import load_source, project_status
-from .cards import build_console_view, build_incident_card_v2
+from .adapters import load_source
+from .current_sources import project_status, build_console_view
 from .cases import CaseRegistry
 from .config import Settings, load_settings
 from .database import Database
 from .files import read_safe
-from .jobs import TaskCatalog, TaskRunner
+from .jobs import TaskCatalog
+from .jobs.supervised import ConsoleRunner
 from .models import (CandidateProposalCreate, CandidateProposalReviewComplete,
                      CandidateProposalReviewNote, CandidateProposalReviewProgress,
                      ComparisonReviewNote, ComparisonReviewPatch, LaboratoryRunCreate,
@@ -49,7 +50,7 @@ def create_app(settings: Settings | None = None, database_path: Path | None = No
     task_catalog_path = Path(__file__).parent / "jobs" / "allowed_tasks_v2.yaml"
     catalog = TaskCatalog(task_catalog_path if task_catalog_path.is_file() else Path(__file__).parent / "jobs" / "allowed_tasks_v1.yaml")
     ui_catalog = TaskCatalog(Path(__file__).parent / "jobs" / "allowed_tasks_v1.yaml")
-    runner = TaskRunner(catalog, db, runtime, settings.max_parallel_tasks)
+    runner = ConsoleRunner(catalog, db, runtime, settings.max_parallel_tasks)
     reviews = ReviewService(db); cases = CaseRegistry(); lab_runs = LaboratoryRunService(db, runtime, cases); proposals = CandidateProposalService(db, runtime); blind_validations = BlindValidationService(db, runtime); v0473 = V0473ValidationService(runtime, db); sessions = SessionStore(settings.token, settings.session_ttl_seconds)
     app = FastAPI(title="Филин — лабораторная консоль", version="0.4.7", docs_url=None, redoc_url=None)
     templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -225,7 +226,8 @@ def create_app(settings: Settings | None = None, database_path: Path | None = No
 
     @app.get("/api/console/v1/v0473-validations/{validation_token}")
     async def v0473_validation_summary(validation_token: str):
-        if validation_token != validation_view()["validation_token"]: raise HTTPException(404)
+        if validation_token != validation_view()["validation_token"]:
+            return v0473.read(validation_token)
         return validation_view("summary")
 
     _v0473_reads = {"protocol": "protocol", "roles": "roles", "control-pack": "control-pack", "novelty": "novelty",
@@ -245,21 +247,24 @@ def create_app(settings: Settings | None = None, database_path: Path | None = No
         if operation not in _v0473_operations: raise HTTPException(404)
         return v0473.operate(validation_token, operation, body)
 
-    @app.patch("/api/console/v1/v0473-reviews/{review_id}/progress")
-    async def v0473_review_progress(review_id: str, body: ValidationOperationRequest):
-        db.audit("v0473_review_progress", review_id, body.role)
-        return {"review_id": review_id, "saved": True, "revision": body.expected_revision + 1}
+    @app.get("/api/console/v1/v0473-reviews/{review_id}")
+    async def v0473_review(review_id: str):
+        return v0473.read(review_id)
 
+    @app.patch("/api/console/v1/v0473-reviews/{review_id}/progress")
     @app.post("/api/console/v1/v0473-reviews/{review_id}/{operation}")
-    async def v0473_review_operation(review_id: str, operation: str, body: ValidationOperationRequest):
-        if operation not in {"notes", "decision", "complete"}: raise HTTPException(404)
-        db.audit("v0473_review_" + operation, review_id, body.role)
-        return {"review_id": review_id, "operation": operation, "saved": True, "revision": body.expected_revision + 1}
+    async def v0473_review_operation(review_id: str, body: ValidationOperationRequest, operation: str = "progress"):
+        if operation in {"decision", "complete"}:
+            raise HTTPException(501, "demonstration_only")
+        if operation not in {"notes", "progress"}:
+            raise HTTPException(404)
+        return v0473.operate(review_id, operation, body)
 
     @app.get("/ui/incidents/{card_token}", response_class=HTMLResponse)
     async def incident_detail(request: Request, card_token: str):
         if card_token != "representative":
             raise HTTPException(404)
+        _card_part(cases, card_token, "card")
         context = {**present_page("incidents", reviews, runner, ui_catalog), **present_incident("overview")}
         context.update({"request": request, "csrf": request.state.session.csrf, "title": "Обзор карточки", "breadcrumbs": ["Филин", "Карточки инцидентов", "Обзор"]})
         return templates.TemplateResponse(request, "pages/incident_detail.html", context)
@@ -528,7 +533,7 @@ def create_app(settings: Settings | None = None, database_path: Path | None = No
     @app.post("/api/console/v1/candidate-proposals/{proposal_token}/dry-run")
     async def candidate_proposal_dry_run(proposal_token: str): return proposals.dry_run(proposal_token)
     @app.post("/api/console/v1/candidate-proposals/{proposal_token}/train")
-    async def candidate_proposal_train(proposal_token: str, body: ProposalTrainingStart):
+    def candidate_proposal_train(proposal_token: str, body: ProposalTrainingStart):
         if not body.confirmed: raise ValueError("confirmation_required")
         return proposals.train(proposal_token)
     @app.post("/api/console/v1/candidate-proposals/{proposal_token}/cancel-training")
@@ -654,11 +659,11 @@ def create_app(settings: Settings | None = None, database_path: Path | None = No
     @app.get("/api/console/v1/incident-cards")
     async def cards(): return cases.list()
     @app.get("/api/console/v1/incident-cards/{card_token}")
-    async def card(card_token: str): return _card_part(card_token, "card")
+    async def card(card_token: str): return _card_part(cases, card_token, "card")
     @app.get("/api/console/v1/incident-cards/{card_token}/{part}")
     async def card_part(card_token: str, part: str):
         if part not in {"timeline", "graph", "hypotheses", "questions"}: raise HTTPException(404)
-        return _card_part(card_token, part)
+        return _card_part(cases, card_token, part)
     @app.get("/api/console/v1/reviews")
     async def review_list(): return reviews.list()
     @app.post("/api/console/v1/reviews")
@@ -780,6 +785,11 @@ def _bundle(token):
     return load_source(mapping[token])
 
 
-def _card_part(token, part):
-    if token != "representative": raise HTTPException(404)
-    return build_console_view()[part]
+def _card_part(cases, token, part):
+    if token == "representative":
+        try:
+            view = build_console_view()
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return view[part]
+    return cases.get(token)["console_view"][part]

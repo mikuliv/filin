@@ -8,6 +8,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .config import ROOT
+from tools.lab_console.historical_campaigns import classify, summarize
+from tools.lab_console.v0473_stage import source_criterion_results
 
 REPORT = ROOT / "ml" / "reports" / "v0_4_7_3"
 VALIDATION_TOKEN = "validation-v0473-b2a10ef3040e926a"
@@ -55,13 +57,42 @@ def _load(name: str, default: Any = None) -> Any:
     return {} if default is None else default
 
 
-def _metric_slice(key: str) -> Any:
-    participants = _load("evaluation_bundle.json").get("participants", {})
-    field = {"class-metrics": "class_metrics", "confusion-matrices": "confusion_matrix",
-             "episodes": "episode_metrics", "detection-delay": "detection_delay", "abstentions": "abstention"}.get(key)
-    if field:
-        return {name: row.get("metrics", {}).get(field, [] if field in {"class_metrics", "confusion_matrix"} else {}) for name, row in participants.items()}
-    return {name: row.get("metrics", {}) for name, row in participants.items()}
+def _metric_slice(key: str) -> dict:
+    bundle = _load("evaluation_bundle.json")
+    fields = {
+        "class-metrics": ("per_class",),
+        "confusion-matrices": ("confusion_matrix",),
+        "episodes": ("episode_recall", "episode_precision"),
+        "detection-delay": ("first_detection_latency_seconds_mean",),
+        "abstentions": ("abstention_count", "abstention_rate"),
+    }.get(key)
+    try:
+        if bundle.get("metric_contract") != "blind_metric_contract_v0473_v1":
+            raise ValueError
+        result = {}
+        for name in ("active_candidate", "proposal"):
+            metrics = bundle["participants"][name]["metrics"]
+            result[name] = {field: metrics[field] for field in fields} if fields else metrics
+        return result
+    except (KeyError, TypeError, ValueError):
+        return {"error": "Отсутствуют показатели или изменилась схема архивного отчёта."}
+
+
+def _recheck() -> dict:
+    metrics = _metric_slice("aggregate-metrics")
+    if "error" in metrics:
+        return metrics
+    assessments = _load("previous_failure_resolution_assessment.json").get("assessments")
+    unresolved = None
+    if assessments and all(type(r.get("unresolved_issue")) is bool for r in assessments):
+        unresolved = sum(r["unresolved_issue"] for r in assessments)
+    criteria = source_criterion_results(
+        {"unresolved_critical_difference_count": unresolved, "unresolved_previous_failure_count": unresolved},
+        metrics["active_candidate"], metrics["proposal"])
+    return {"results": criteria, "counts": {key: sum(r["status"] == key for r in criteria)
+            for key in ("passed", "failed", "NOT_ASSESSABLE")}, **summarize(classify(REPORT)),
+            "manual_review": "NOT_ASSESSABLE", "isolation": "NOT_ASSESSABLE",
+            "independent_blind_validation": False, "admission": "NOT_REPRODUCIBLE"}
 
 
 def validation_view(view: str = "summary") -> dict[str, Any]:
@@ -87,12 +118,17 @@ def validation_view(view: str = "summary") -> dict[str, Any]:
         "mandatory-criteria": _load("blind_acceptance_gate.json"), "manual-review": _load("manual_review.json"),
         "decision": _load("final_decision.json"), "limitations": _load("known_limitations.md"), "export": _load("v0_4_7_3_bundle_manifest.json"),
     }
-    return {"stage": "v0.4.7.3", "validation_token": VALIDATION_TOKEN, "view": view, "view_label": VIEW_LABELS[view],
-            "views": [{"key": key, "label": VIEW_LABELS[key]} for key in V0473_VIEWS], "data": mapping[view],
+    check = _recheck()
+    archived = {"summary", "mandatory-criteria", "manual-review", "novelty", "isolation", "blindness",
+                "comparison", "decision", "recovery", "roles", "evaluation"}
+    data = check if view in archived else mapping[view]
+    return {"stage": "v0.4.7.3", "archive": mapping[view] if view in archived else None,
+            "evidence_origin": "historical", "historical_permissions_valid": False, "recheck": check, "validation_token": VALIDATION_TOKEN, "view": view, "view_label": VIEW_LABELS[view],
+            "views": [{"key": key, "label": VIEW_LABELS[key]} for key in V0473_VIEWS], "data": data,
             "status": "Проверка не пройдена", "technical_status": "failed_validation", "read_only_evidence": True,
             "candidate_registration_allowed": False, "activation_allowed": False, "automatic_promotion_allowed": False,
             "threshold_change_allowed": False, "retraining_allowed": False, "post_unlock_inference_allowed": False,
-            "v0_4_8_allowed": False, "next_allowed_stage": "v0.4.7.4"}
+            "v0_4_8_allowed": False, "next_allowed_stage": None}
 
 
 class V0473ValidationService:
@@ -100,29 +136,56 @@ class V0473ValidationService:
                    "run-proposal", "recover-run", "freeze-predictions", "authorize-label-unlock", "unlock-labels", "evaluate", "compare", "reviews", "export")
 
     def __init__(self, runtime: Path, database: Any):
-        self.path, self.database = runtime / "v0473-api-state.json", database
+        self.database = database
 
-    def list(self) -> list[dict[str, Any]]: return [validation_view("summary")]
+    def list(self) -> list[dict[str, Any]]:
+        with self.database.connect() as con:
+            tokens = con.execute("SELECT token FROM validation_drafts ORDER BY rowid").fetchall()
+        return [validation_view("summary"), *(self.read(row[0]) for row in tokens)]
+
+    def read(self, token: str) -> dict[str, Any]:
+        with self.database.connect() as con:
+            row = con.execute("SELECT payload FROM validation_drafts WHERE token=?", (token,)).fetchone()
+        if not row:
+            raise KeyError("validation_not_found")
+        value = json.loads(row[0])
+        del value["capability_token"]
+        return value
 
     def create(self, request: CreateValidationRequest) -> dict[str, Any]:
         token = "validation-v0473-" + secrets.token_hex(12)
-        value = {"validation_token": token, "status": "created", "revision": 0, "next_operation": self.TRANSITIONS[0],
-                 "capability_token": "cap-v0473-" + secrets.token_hex(16), "protocol_revision": request.protocol_revision, "labels_unlocked": False}
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        value = {"validation_token": token, "review_id": token, "status": "created", "revision": 0,
+                 "next_operation": self.TRANSITIONS[0], "notes": [], "demonstration_only": True,
+                 "capability_token": "cap-v0473-" + secrets.token_hex(16),
+                 "protocol_revision": request.protocol_revision, "labels_unlocked": False}
+        with self.database.connect() as con:
+            con.execute("INSERT INTO validation_drafts VALUES(?,?)", (token, json.dumps(value)))
         self.database.audit("v0473_validation_created", token, request.role)
         return value
 
     def operate(self, token: str, operation: str, request: ValidationOperationRequest) -> dict[str, Any]:
-        if not self.path.is_file(): raise KeyError("validation_not_found")
-        value = json.loads(self.path.read_text(encoding="utf-8"))
-        if token != value["validation_token"] or request.capability_token != value["capability_token"]: raise KeyError("validation_not_found")
-        if request.expected_revision != value["revision"]: raise ValueError("revision_conflict")
-        if operation != value["next_operation"]: raise ValueError("invalid_state_transition")
-        index = self.TRANSITIONS.index(operation)
-        value.update({"status": operation + "_completed", "revision": value["revision"] + 1,
-                      "next_operation": self.TRANSITIONS[index + 1] if index + 1 < len(self.TRANSITIONS) else None})
-        if operation == "unlock-labels": value["labels_unlocked"] = True
-        self.path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        with self.database.connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            row = con.execute("SELECT payload FROM validation_drafts WHERE token=?", (token,)).fetchone()
+            if not row:
+                raise KeyError("validation_not_found")
+            value = json.loads(row[0])
+            if not secrets.compare_digest(request.capability_token, value["capability_token"]):
+                raise KeyError("validation_not_found")
+            if request.expected_revision != value["revision"]:
+                raise ValueError("revision_conflict")
+            if operation in {"notes", "progress"}:
+                if request.role != "validation_reviewer" or not (request.note or "").strip():
+                    raise ValueError("reviewer_and_note_required")
+                value["notes"].append(request.note)
+            else:
+                if operation != value["next_operation"]:
+                    raise ValueError("invalid_state_transition")
+                index = self.TRANSITIONS.index(operation)
+                value["status"] = "demo_" + operation
+                value["next_operation"] = self.TRANSITIONS[index+1] if index+1 < len(self.TRANSITIONS) else None
+            value["revision"] += 1
+            con.execute("UPDATE validation_drafts SET payload=? WHERE token=?", (json.dumps(value), token))
         self.database.audit("v0473_" + operation.replace("-", "_"), token, request.role)
-        return value
+        del value["capability_token"]
+        return {**value, "saved": True}

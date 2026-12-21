@@ -1,30 +1,30 @@
 from uuid import uuid4
 
+import yaml
+
 from app.core.schemas import RuleValidationResult
 
 
 def validate_rule(rule: str) -> RuleValidationResult:
-    normalized = rule.lower()
-    if "condition:" not in normalized or "detection:" not in normalized:
-        status = "rejected"
-        matched_events = 0
-        recommendation = "Добавить разделы Sigma detection и condition перед проверкой на стенде."
-        notes = ["Структура правила неполная."]
-    elif "experimental" in normalized:
+    try:
+        document = yaml.safe_load(rule)
+    except yaml.YAMLError:
+        document = None
+    detection = document.get("detection") if isinstance(document, dict) else None
+    condition = detection.get("condition") if isinstance(detection, dict) else None
+    if isinstance(condition, str) and condition.strip() and isinstance(detection.get(condition), dict) and detection[condition]:
         status = "needs_review"
-        matched_events = 3
-        recommendation = "Проверить кандидат на лабораторных событиях Zeek или Suricata и разобрать ложные срабатывания."
-        notes = ["Экспериментальные правила требуют проверки аналитиком и воспроизведения на стенде."]
+        recommendation = "Проверить правило на лабораторных событиях."
+        notes = ["Проверена только структура простого условия. Сопоставление с событиями не выполнялось."]
     else:
-        status = "approved"
-        matched_events = 5
-        recommendation = "Правило можно использовать в демонстрационных сценариях после описания покрытия проверками."
-        notes = ["Прототип валидатора не выявил очевидного источника ложных срабатываний."]
+        status = "rejected"
+        recommendation = "Проверить YAML и ссылку condition на непустую выборку."
+        notes = ["Поддерживается одно именованное условие."]
 
     return RuleValidationResult(
         rule_id=f"validation-{uuid4().hex[:8]}",
         status=status,
-        matched_events=matched_events,
+        matched_events=None,
         false_positive_notes=notes,
         recommendation=recommendation,
     )

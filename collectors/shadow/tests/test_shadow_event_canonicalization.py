@@ -1,4 +1,7 @@
-import unittest
-from collectors.shadow.tests.checks import check
-class ShadowCheck(unittest.TestCase):
- def test_event_canonicalization(self): check('event_canonicalization')
+from collectors.shadow.tests.checks import HistoricalReport, load
+
+
+class ShadowCheck(HistoricalReport):
+    def test_event_canonicalization(self):
+        self.check_schema()
+        self.assertTrue(load("replay_equivalence.json")["all_replay_profiles_semantically_equivalent"])

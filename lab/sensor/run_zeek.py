@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 
@@ -15,10 +16,12 @@ def main() -> None:
     parser.add_argument("--capture-volume", default="filin_sensor_capture")
     parser.add_argument("--zeek-volume", default="filin_sensor_zeek")
     parser.add_argument("--run-id")
-    parser.add_argument("--attempt-id", default="attempt_001")
+    parser.add_argument("--attempt-id", default="attempt_" + uuid.uuid4().hex)
     args = parser.parse_args()
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
+    if any(output.iterdir()):
+        parser.error("Для каждой попытки требуется пустой каталог журналов Zeek.")
     if args.storage_backend == "docker_volume":
         sys.path.insert(0, str(Path(__file__).parent))
         from artifact_storage import SensorArtifactStorage
@@ -30,8 +33,8 @@ def main() -> None:
             subprocess.run(
                 [
                     "docker", "run", "--rm", "-v", f"{args.zeek_volume}:/zeek:ro",
-                    "-v", f"{output.resolve()}:/export", "busybox", "sh", "-c",
-                    f"cp -a /zeek/{args.run_id or 'run'}/{args.attempt_id}/. /export/",
+                    "-v", f"{output.resolve()}:/export", "busybox", "cp", "-a",
+                    f"/zeek/{args.run_id or 'run'}/{args.attempt_id}/.", "/export/",
                 ],
                 check=True,
                 capture_output=True,
@@ -41,13 +44,14 @@ def main() -> None:
         result = subprocess.run(
             [
                 "docker", "run", "--rm", "-v", f"{Path(args.pcap).resolve()}:/input/capture.pcap:ro",
-                "-v", f"{output.resolve()}:/output", "zeek/zeek:latest", "sh", "-c",
+                "-v", f"{output.resolve()}:/output", "zeek/zeek:7.0.5", "sh", "-c",
                 "cd /output && zeek -C -r /input/capture.pcap LogAscii::use_json=T",
             ],
             capture_output=True,
             text=True,
         )
-    if args.strict and (result.returncode or not (output / "conn.log").exists()):
+    conn = output / "conn.log"
+    if result.returncode or (args.strict and (not conn.is_file() or conn.stat().st_size == 0)):
         raise SystemExit(1)
 
 

@@ -10,21 +10,22 @@ import subprocess
 import time
 import uuid
 from collections import Counter
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from lab.network_validation.feature_adapter import SessionFeatureAdapter
 from lab.sensor.zeek_log_parser import parse_zeek_log
-from tools.vnext.contracts import canonical_digest
+from lab.vnext.generator_runner import target_capabilities
+from tools.vnext.contracts import ContractError, canonical_digest
 from tools.vnext.detection import detect
-from tools.vnext.evidence import parse_time, to_iso
+from tools.vnext.evidence import CaptureOrder, snapshot, parse_time, to_iso
 from tools.vnext.features import build_feature_bundle
 from tools.vnext.scenarios.registry import validate_wave1_registry
 from tools.vnext.context import build_context_fact, build_context_profile, build_stable_entity
 from tools.vnext.graph import attach_reasoning_nodes, build_interaction_graph
 from tools.vnext.correlation import build_attack_chain, build_incident_candidate, correlate, map_attack_evidence
-from tools.vnext.scenarios.runtime import WAVE1_CLOCK_GUARANTEE
 from tools.vnext.telemetry import validate_normalized_event, validate_observation_bundle, with_digest
 
 
@@ -150,13 +151,13 @@ def _entity_id(kind: str, value: Any) -> str:
     return "ent_" + canonical_digest({"kind": kind, "value": value})
 
 
-def _service_entity_id(target: dict[str, Any], port: int) -> str:
+def _service_entity_id(target: dict[str, Any], port: int, transport: str = "tcp") -> str:
     instance_id = target.get("instance_id")
     if not instance_id:
         raise ContractError("target instance identity is required for canonical service binding")
     entity = build_stable_entity(
         "service",
-        {"kind": "service", "name": target["target_id"], "protocol": "tcp", "port": int(port)},
+        {"kind": "service", "name": target["target_id"], "protocol": transport, "port": int(port)},
         namespace=target["network_scope"],
         provenance_scope=f"target-instance:{instance_id}",
     )
@@ -210,9 +211,17 @@ def normalize(case_dir: Path, generator_ip: str, target_ip: str, auth_case: bool
     for raw_record_offset, row in conn_rows:
         orig_bytes, resp_bytes = int(row.get("orig_bytes") or 0), int(row.get("resp_bytes") or 0)
         orig_pkts, resp_pkts = int(row.get("orig_pkts") or 0), int(row.get("resp_pkts") or 0)
-        payload = {"namespace": "network.flow", "source": {"ip": generator_ip, "port": int(row["id.orig_p"])}, "destination": {"ip": target_ip, "port": int(row["id.resp_p"])}, "transport": row.get("proto", "tcp"), "application_protocol": row.get("service") or "unknown", "direction": "internal", "bytes": orig_bytes + resp_bytes, "packets": orig_pkts + resp_pkts, "connection_state": row.get("conn_state", "unknown")}
-        service = _service_entity_id(target, int(row["id.resp_p"]))
-        events.append(_event("network.flow", row, conn_raw, len(events), raw_record_offset, payload, generator_ip, target_ip, "connect", "success" if row.get("conn_state") not in {"S0", "REJ"} else "failure", row.get("conn_state", "unknown"), target_service_id=service))
+        payload = {"namespace": "network.flow", "source": {"ip": generator_ip, "port": int(row["id.orig_p"])}, "destination": {"ip": target_ip, "port": int(row["id.resp_p"])}, "transport": row.get("proto") or "unknown", "application_protocol": row.get("service") or "unknown", "direction": "internal", "bytes": orig_bytes + resp_bytes, "packets": orig_pkts + resp_pkts, "connection_state": row.get("conn_state") or "unknown"}
+        transport = payload["transport"]
+        service = _service_entity_id(target, int(row["id.resp_p"]), transport) if transport != "unknown" else None
+        state = payload["connection_state"]
+        outcome = "unknown"
+        if state in {"S0", "REJ"}:
+            outcome = "failure"
+        elif state in {"SF", "S1", "S2", "S3"}:
+            outcome = "success"
+        events.append(_event("network.flow", row, conn_raw, len(events), raw_record_offset, payload,
+                             generator_ip, target_ip, "connect", outcome, state, target_service_id=service))
     raw_refs = [pcap, conn_raw]
     http_path = zeek_dir / "http.log"
     if http_path.is_file() and http_path.stat().st_size:
@@ -256,6 +265,39 @@ def _write(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
 
 
+def _sensor_epoch():
+    return command(["docker", "inspect", "-f", "{{.Id}}/{{.State.StartedAt}}/{{.RestartCount}}",
+                    CONTAINERS["sensor"]], capture=True).strip()
+
+
+def _capture(generator_args, destination):
+    """Границы охватывают весь срок жизни tcpdump, включая сброс буферов."""
+    sensor = CONTAINERS["sensor"]
+    epoch = _sensor_epoch()
+    locator = destination.relative_to(ARTIFACT_ROOT).as_posix()
+    start = time.monotonic_ns()
+    proc = subprocess.Popen(["docker", "exec", sensor, "tcpdump", "-i", "eth0", "-j", "host",
+                             "--immediate-mode", "-U", "-s", "0", "-w", "/artifacts/" + locator, "tcp"],
+                            stderr=subprocess.PIPE, text=True, encoding="utf8")
+    try:
+        # Не начинаем трафик до подтверждения открытия интерфейса.
+        ready = proc.stderr.readline()
+        if "listening on eth0" not in ready:
+            raise RuntimeError("capture not ready: " + ready)
+        command(generator_args)
+        time.sleep(0.45)
+    finally:
+        if proc.poll() is None:
+            command(["docker", "exec", sensor, "pkill", "-2", "tcpdump"], check=False)
+        _, stats = proc.communicate(timeout=10)
+    end = time.monotonic_ns()
+    if proc.returncode or not destination.is_file() or destination.stat().st_size <= 24:
+        raise RuntimeError("incomplete tcpdump: " + stats)
+    return {"sensor": epoch, "start_ns": start, "stop_ns": end, "interface": "eth0",
+            "closed": epoch == _sensor_epoch() and "0 packets dropped by kernel" in stats.splitlines(),
+            "pcap_sha256": sha256(destination), "pcap": locator}
+
+
 def run_case(campaign: str, slug: str, scenario: str, generator: str, seed: int) -> dict[str, Any]:
     case_dir = ARTIFACT_ROOT / "runs" / campaign / slug
     case_locator = case_dir.relative_to(ARTIFACT_ROOT).as_posix()
@@ -266,22 +308,12 @@ def run_case(campaign: str, slug: str, scenario: str, generator: str, seed: int)
     target_name = CONTAINERS["target-auth" if auth_case else "target-http"]
     target_instance_id = command(["docker", "inspect", "--format", "{{.Id}}", target_name], capture=True).strip()
     generator_ip, target_ip = _container_ip(CONTAINERS["generator"]), _container_ip(target_name)
-    current_pcap = ARTIFACT_ROOT / "current.pcap"
     current_result = ARTIFACT_ROOT / "generator-result.json"
     auth_current = ARTIFACT_ROOT / "target" / "auth.jsonl"
-    for path in (current_pcap, current_result, auth_current):
+    for path in (current_result, auth_current):
         path.unlink(missing_ok=True)
-    command(["docker", "exec", "-d", CONTAINERS["sensor"], "tcpdump", "-i", "eth0", "-U", "-s", "0", "-w", "/artifacts/current.pcap", "tcp"])
-    time.sleep(0.35)
-    command(["docker", "exec", CONTAINERS["generator"], "python", "-m", "lab.vnext.generator_runner", "--scenario", scenario, "--generator", generator, "--seed", str(seed), "--target-instance-id", target_instance_id])
-    time.sleep(0.45)
-    command(["docker", "exec", CONTAINERS["sensor"], "pkill", "-2", "tcpdump"], check=False)
-    deadline = time.monotonic() + 5
-    while time.monotonic() < deadline and (not current_pcap.exists() or current_pcap.stat().st_size <= 24):
-        time.sleep(0.1)
-    if not current_pcap.exists() or current_pcap.stat().st_size <= 24:
-        raise AssertionError("tcpdump did not create a non-empty PCAP")
-    shutil.move(current_pcap, case_dir / "capture" / "traffic.pcap")
+    capture = _capture(["docker", "exec", CONTAINERS["generator"], "python", "-m", "lab.vnext.generator_runner", "--scenario", scenario, "--generator", generator, "--seed", str(seed), "--target-instance-id", target_instance_id],
+                       case_dir / "capture" / "traffic.pcap")
     shutil.copy2(current_result, case_dir / "generator-result.json")
     if auth_case:
         if not auth_current.is_file() or not auth_current.stat().st_size:
@@ -292,9 +324,16 @@ def run_case(campaign: str, slug: str, scenario: str, generator: str, seed: int)
     conn_path = case_dir / "zeek" / "conn.log"
     if not conn_path.is_file() or not conn_path.stat().st_size:
         raise AssertionError("real Zeek did not create conn.log")
+    if sha256(case_dir / "capture" / "traffic.pcap") != capture["pcap_sha256"]:
+        raise ValueError("PCAP changed during Zeek processing")
     events, observation, raw = normalize(case_dir, generator_ip, target_ip, auth_case)
     adapter = SessionFeatureAdapter()
-    envelope, legacy_provenance = adapter.extract_window(case_dir / "zeek", f"{campaign}-{slug}", 0)
+    if not capture["closed"] or capture["stop_ns"] <= capture["start_ns"]:
+        raise ContractError("unverified capture duration")
+    envelope, legacy_provenance = adapter.extract_window(
+        case_dir / "zeek", f"{campaign}-{slug}", 0,
+        window_duration_seconds=(capture["stop_ns"] - capture["start_ns"]) / 1e9,
+    )
     features = build_feature_bundle(observation, events, legacy_values=list(envelope["features"].values()))
     detection, explanation = detect(features)
     execution = json.loads((case_dir / "generator-result.json").read_text(encoding="utf-8"))
@@ -339,6 +378,7 @@ def run_case(campaign: str, slug: str, scenario: str, generator: str, seed: int)
         "event_counts": {kind: sum(row["event_type"] == kind for row in events) for kind in sorted({row["event_type"] for row in events})},
         "feature_group_status": {row["group_id"]: row["status"] for row in features["groups"]}, "detection": detection["stages"], "engineering_trace": metrics,
         "sealed_ground_truth": {"locator": f"{case_locator}/sealed-ground-truth.json", "sha256": sha256(case_dir / "sealed-ground-truth.json")},
+        "capture": capture,
         "cleanup_status": "artifacts_saved_environment_running",
     }
     _write(case_dir / "manifest.json", manifest)
@@ -366,42 +406,128 @@ def run_matrix(campaign: str | None = None) -> Path:
     return campaign_dir
 
 
-def _sequence_context(graph: dict[str, Any], observations: list[dict[str, Any]], kind: str | None) -> dict[str, Any] | None:
-    if kind is None: return None
-    subject = next(node["node_id"] for node in graph["nodes"] if node.get("entity_type") == "ip")
-    timestamp = observations[-1]["window"]["end"]
-    fact_types = ["expected_communication_relationship"]
-    if kind == "approved_scanner": fact_types += ["approved_scanner_role", "maintenance_window"]
-    else: fact_types += ["monitoring_system_role"]
-    facts = [build_context_fact(subject, fact_type, True, source="docker_lab_declared_context", provenance={"record_ref":f"context/{index}"}, trust="DECLARED_HIGH_TRUST", first_seen=timestamp, last_seen=timestamp) for index, fact_type in enumerate(fact_types)]
+def _sequence_context(kind: str | None) -> dict[str, Any] | None:
+    """Декларация до первого захвата, независимо от фактически посещённых адресов."""
+    if kind is None:
+        return None
+    if kind not in {"approved_scanner", "monitoring"}:
+        raise ContractError("unknown laboratory role")
+    generator_ip = _container_ip(CONTAINERS["generator"])
+    if not generator_ip:
+        raise ContractError("missing generator identity")
+    subject = _entity_id("ip", generator_ip)
+    instance = command(["docker", "inspect", "--format", "{{.Id}}", CONTAINERS["target-http"]], capture=True).strip()
+    target = target_capabilities(False, instance)
+    ports = target.tcp_ports if kind == "approved_scanner" else (target.http_port,)
+    services = sorted(_service_entity_id(vars(target), port) for port in ports)
+    timestamp = utc_now()
+    roles = ["approved_scanner_role", "maintenance_window"] if kind == "approved_scanner" else ["monitoring_system_role"]
+    facts = [build_context_fact(subject, fact_type, True, source="docker_lab_declared_context",
+                                provenance={"record_ref": f"context/{kind}/{fact_type}", "service_ids": services},
+                                trust="DECLARED_HIGH_TRUST", first_seen=timestamp, last_seen=timestamp)
+             for fact_type in ["expected_communication_relationship", *roles]]
     return build_context_profile(facts, timestamp)
 
 
-def _correlate_docker_sequence(campaign_dir: Path, sealed_name: str, context_kind: str | None) -> dict[str, Any]:
+@dataclass(frozen=True)
+class _CaptureSession:
+    """Создаётся оркестратором для одного прохода. Из JSON не восстанавливается."""
+    campaign: str
+    receipts: tuple
+
+
+def _capture_order(live, observations, events):
+    """Принимаются только живые квитанции run_case, не прочитанные манифесты."""
+    if not isinstance(live, _CaptureSession):
+        return None
+    session, receipts = live.campaign, live.receipts
+    if not session or len(receipts) != 2 or len(events) != 2 or len(observations) != 2:
+        return None
+    windows = []
+    for receipt, obs, rows in zip(receipts, observations, events):
+        c = receipt["capture"]
+        if (not c["closed"] or not rows or c["start_ns"] >= c["stop_ns"]
+                or not receipt["run_id"].startswith(session + "/") or c["interface"] != "eth0"
+                or obs["window"]["ordering_domain"] != NETWORK or receipt["docker_network"] != NETWORK):
+            return None
+        if len(set(e["event_id"] for e in rows)) != len(rows):
+            return None
+        if any(e["event_type"] not in {"network.flow", "http.request"} for e in rows):
+            return None
+        validate_observation_bundle(obs, events=rows)
+        base = "runs/" + receipt["run_id"]
+        if (receipt["observation_bundle_digest"] != obs["canonical_digest"]
+                or c["pcap"] != base + "/capture/traffic.pcap"
+                or sha256(ARTIFACT_ROOT / c["pcap"]) != c["pcap_sha256"]
+                or receipt["pcap_sha256"] != c["pcap_sha256"]):
+            raise ValueError("capture artifact mismatch")
+        hashes = {c["pcap_sha256"], *receipt["zeek_log_digests"].values()}
+        if {r["sha256"] for r in obs["raw_evidence_refs"]} != hashes:
+            raise ValueError("unbound raw evidence")
+        sources = {}
+        records = []
+        for e in rows:
+            validate_normalized_event(e)
+            prov = e["provenance"]
+            ref = prov["raw_evidence"]
+            name = {"network.flow": "conn.log", "http.request": "http.log"}[e["event_type"]]
+            path = ARTIFACT_ROOT / base / "zeek" / name
+            if name not in sources:
+                if sha256(path) != receipt["zeek_log_digests"][name]:
+                    raise ValueError("Zeek file mismatch")
+                sources[name] = parse_zeek_log(path)
+            offset = ref["record_offset"]
+            if type(offset) is not int or not 0 <= offset < len(sources[name]):
+                raise ValueError("record offset mismatch")
+            row = sources[name][offset]
+            digest = canonical_digest(row)
+            if (ref != {**_raw_ref(path, base + "/zeek/" + name), "record_offset": offset}
+                    or prov["transformation_chain"][0]["input_digest"] != ref["sha256"]
+                    or prov["source_record_id"] != f"{ref['evidence_id']}:{offset}"
+                    or prov["transformation_chain"][0]["output_digest"] != digest
+                    or _iso(row["ts"]) != e["temporal"]["event_timestamp"]):
+                raise ValueError("capture record mismatch")
+            records.append({"event": e["event_id"], "record": prov["source_record_id"],
+                            "digest": digest, "log": name})
+        windows.append({**c, "session": session, "run": receipt["run_id"],
+                        "observation": obs["bundle_id"], "digest": obs["canonical_digest"],
+                        "records": sorted(records, key=lambda r: r["event"])})
+    a, b = windows
+    if (not a["sensor"] or a["sensor"] != b["sensor"] or a["stop_ns"] >= b["start_ns"]
+            or a["run"] == b["run"] or a["pcap_sha256"] == b["pcap_sha256"]):
+        return None
+    return CaptureOrder(snapshot(observations), a["observation"], b["observation"], json.dumps(windows, sort_keys=True))
+
+
+def _correlate_docker_sequence(campaign_dir: Path, sealed_name: str, context: dict[str, Any] | None, live: _CaptureSession) -> dict[str, Any]:
     case_dirs = [campaign_dir / "window-001", campaign_dir / "window-002"]
     events = [json.loads((path / "normalized-events.json").read_text(encoding="utf-8")) for path in case_dirs]
     observations = [json.loads((path / "observation-bundle.json").read_text(encoding="utf-8")) for path in case_dirs]
     old_features = [json.loads((path / "feature-bundle.json").read_text(encoding="utf-8")) for path in case_dirs]
-    detections = [json.loads((path / "detection-result.json").read_text(encoding="utf-8")) for path in case_dirs]
-    manifests = [json.loads((path / "manifest.json").read_text(encoding="utf-8")) for path in case_dirs]
+    manifests = live.receipts
     docker_refs = [{"run_id":row["run_id"],"pcap_sha256":row["pcap_sha256"],"zeek_log_digests":row["zeek_log_digests"],"observation_digest":row["observation_bundle_digest"],"feature_bundle_digest":row["feature_bundle_digest"],"detection_result_digest":row["detection_result_digest"],"image_ids":row["container_image_ids"]} for row in manifests]
-    graph = build_interaction_graph(observations, events, detections, docker_evidence_refs=docker_refs, clock_guarantees={WAVE1_CLOCK_GUARANTEE["domain"]: WAVE1_CLOCK_GUARANTEE})
-    context = _sequence_context(graph, observations, context_kind)
+    order = _capture_order(live, observations, events)
     contextual_features=[]; contextual_detections=[]; history=[]
     for case_dir, observation, window_events, old in zip(case_dirs, observations, events, old_features):
         legacy = next(group for group in old["groups"] if group["group_id"] == "legacy_network_v2")
         legacy_values = [legacy["values"][name] for name in legacy["ordered_feature_names"]] if legacy["status"] == "AVAILABLE" else None
-        bundle = build_feature_bundle(observation, window_events, legacy_values=legacy_values, historical_events=history, interaction_graph=graph)
+        # У локальной группы есть ссылки только на это окно. Общий граф
+        # последовательности остаётся входом корреляции.
+        local_graph = build_interaction_graph([observation], [window_events])
+        bundle = build_feature_bundle(observation, window_events, legacy_values=legacy_values,
+                                      historical_events=history if order else [], interaction_graph=local_graph)
         local, explanation = detect(bundle)
         _write(case_dir / "context-feature-bundle.json", bundle); _write(case_dir / "context-local-detection.json", local); _write(case_dir / "context-local-explanation.json", explanation)
         contextual_features.append(bundle); contextual_detections.append(local); history += window_events
+    graph = build_interaction_graph(observations, events, contextual_detections,
+                                    docker_evidence_refs=docker_refs, capture_order=order)
     result = correlate(
         observations,
         contextual_features,
         contextual_detections,
         graph,
         context,
-        clock_guarantees={WAVE1_CLOCK_GUARANTEE["domain"]: WAVE1_CLOCK_GUARANTEE},
+        capture_order=order,
     )
     attack = map_attack_evidence(result); chain = build_attack_chain(result); incident = build_incident_candidate(result, attack, chain)
     reasoning_graph = attach_reasoning_nodes(graph, result, incident)
@@ -414,6 +540,7 @@ def _correlate_docker_sequence(campaign_dir: Path, sealed_name: str, context_kin
     sealed = {"classification":"sealed_engineering_comparison_only","sequence_name":sealed_name,"window_manifests":[row["run_id"] for row in manifests]}
     _write(campaign_dir / "sealed-sequence-ground-truth.json", sealed)
     summary = {"sequence_run_id":campaign_dir.name,"window_count":2,"pcap_sha256":[row["pcap_sha256"] for row in manifests],"graph_digest":graph["canonical_digest"],"reasoning_graph_digest":reasoning_graph["canonical_digest"],"correlation_digest":result["canonical_digest"],"incident_digest":incident["canonical_digest"],"final_state":result["abstention"]["final_state"],"top_hypothesis":result["hypotheses"][0]["hypothesis_id"] if result["hypotheses"] else None,"attack_candidates":[row["technique_id"] for row in attack["candidates"]],"sealed_comparison_locator":"sealed-sequence-ground-truth.json"}
+    summary["capture_order_proven"] = order is not None
     _write(campaign_dir / "sequence-summary.json", summary)
     return summary
 
@@ -424,11 +551,13 @@ def run_multi_window_sequences() -> Path:
     summaries=[]
     for index, (sealed_name, windows, context_kind) in enumerate(SEQUENCES):
         campaign = "mw-" + uuid.uuid4().hex[:12]
+        receipts = []
+        context = _sequence_context(context_kind)
         for window_index, (scenario, generator) in enumerate(windows, 1):
-            run_case(campaign, f"window-{window_index:03d}", scenario, generator, 4100 + index*10 + window_index)
+            receipts.append(run_case(campaign, f"window-{window_index:03d}", scenario, generator, 4100 + index*10 + window_index))
             time.sleep(0.25)
         source_dir = ARTIFACT_ROOT / "runs" / campaign
-        summaries.append(_correlate_docker_sequence(source_dir, sealed_name, context_kind))
+        summaries.append(_correlate_docker_sequence(source_dir, sealed_name, context, _CaptureSession(campaign, tuple(receipts))))
     result={"classification":"docker_multi_window_engineering","sequence_count":len(summaries),"sequences":summaries}
     _write(root / "multi-window-summary.json", result); print(json.dumps(result,ensure_ascii=False,indent=2)); return root
 
@@ -444,14 +573,39 @@ def inspect_lab() -> dict[str, Any]:
     return value
 
 
+def _project_resources() -> dict[str, list[str]]:
+    scope = ["--filter", f"label=com.docker.compose.project={NETWORK}", "--no-trunc"]
+    # Одноразовые docker run наследуют метку проекта из образа Zeek.
+    rows = command(["docker", "ps", "-a", *scope, "--format", "{{.ID}} {{.Names}}"], capture=True)
+    owned = []
+    for line in rows.splitlines():
+        identifier, name = line.split()
+        if name in CONTAINERS.values():
+            owned.append(identifier)
+    return {
+        "containers": owned,
+        "networks": command(["docker", "network", "ls", *scope, "--quiet"], capture=True).split(),
+    }
+
+
 def down() -> None:
-    compose("down", "--remove-orphans", check=False)
-    manifests = list(ARTIFACT_ROOT.glob("runs/*/*/manifest.json")) + list(ARTIFACT_ROOT.glob("multi-window/*/*/window-*/manifest.json"))
-    for manifest_path in manifests:
-        value = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if value.get("cleanup_status") == "artifacts_saved_environment_running":
-            value["cleanup_status"] = "containers_and_network_removed_artifacts_saved"
-            _write(manifest_path, value)
+    directory = ARTIFACT_ROOT / "cleanup"
+    directory.mkdir(parents=True, exist_ok=True)
+    receipt = {"project": NETWORK, "started_at": utc_now(), "status": "failed"}
+    try:
+        receipt["before"] = _project_resources()
+        if not any(receipt["before"].values()):
+            receipt["status"] = "absent"
+            return
+        compose("down")
+        receipt["after"] = _project_resources()
+        if any(receipt["after"].values()):
+            receipt["status"] = "remaining"
+            raise RuntimeError("laboratory resources remain after compose down")
+        receipt["status"] = "removed"
+    finally:
+        receipt["finished_at"] = utc_now()
+        _write(directory / f"{uuid.uuid4().hex}.json", receipt)
 
 
 def main() -> int:

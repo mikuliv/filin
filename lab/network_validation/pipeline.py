@@ -186,11 +186,13 @@ def run_technical_smoke(confirm_disposable: bool, output_dir: Path) -> dict[str,
                 "inter_request_spacing_ms": 25.0,
             })
             write_canonical(output_dir / "parameters" / f"{scenario_name}.json", parameter_report)
-            feature_row, feature_provenance = adapter.extract_window(zeek_dir, scenario_name, 0)
-            write_canonical(output_dir / "features" / f"{scenario_name}.json", feature_row)
-            write_canonical(output_dir / "feature_provenance" / f"{scenario_name}.json", feature_provenance)
             start = datetime.fromisoformat(markers[0]["wall_clock_timestamp"].replace("Z", "+00:00")).timestamp()
             end = datetime.fromisoformat(markers[-1]["wall_clock_timestamp"].replace("Z", "+00:00")).timestamp()
+            feature_row, feature_provenance = adapter.extract_window(
+                zeek_dir, scenario_name, 0, window_duration_seconds=end - start
+            )
+            write_canonical(output_dir / "features" / f"{scenario_name}.json", feature_row)
+            write_canonical(output_dir / "feature_provenance" / f"{scenario_name}.json", feature_provenance)
             manifest = build_capture_manifest({
                 "capture_id": scenario_name, "campaign_token": scenario["campaign_token"],
                 "scenario_token": scenario_name, "session_token": scenario_name,
@@ -374,8 +376,11 @@ def run_factor_orthogonality_smoke(
                 if not str(row.get("uri", "")).startswith("/sensor-marker/")
                 and str(row.get("uri", "")) not in {"/health", "/keepalive"}
             ]
+            markers = load_json(combination_dir / "client" / "marker_events.json")
+            start = datetime.fromisoformat(markers[0]["wall_clock_timestamp"].replace("Z", "+00:00")).timestamp()
+            end = datetime.fromisoformat(markers[-1]["wall_clock_timestamp"].replace("Z", "+00:00")).timestamp()
             feature_envelope, feature_provenance = SessionFeatureAdapter().extract_window(
-                zeek_dir, f"orthogonality-{index}", 0,
+                zeek_dir, f"orthogonality-{index}", 0, window_duration_seconds=end - start,
             )
             features = feature_envelope["features"]
             features_valid = len(features) == 51 and all(
@@ -383,7 +388,6 @@ def run_factor_orthogonality_smoke(
                 for value in features.values()
             )
             execution = load_json(combination_dir / "client" / "execution_event.json")
-            markers = load_json(combination_dir / "client" / "marker_events.json")
             client_observations = load_json(combination_dir / "client" / "client_observations.json")
             parameter_report = verify_parameters(
                 scenario, observations_from_zeek(zeek_dir),
@@ -392,8 +396,6 @@ def run_factor_orthogonality_smoke(
             write_canonical(combination_dir / "parameters.json", parameter_report)
             write_canonical(combination_dir / "features.json", feature_envelope)
             write_canonical(combination_dir / "feature_provenance.json", feature_provenance)
-            start = datetime.fromisoformat(markers[0]["wall_clock_timestamp"].replace("Z", "+00:00")).timestamp()
-            end = datetime.fromisoformat(markers[-1]["wall_clock_timestamp"].replace("Z", "+00:00")).timestamp()
             manifest = build_capture_manifest({
                 "capture_id": f"orthogonality-{index}", "campaign_token": scenario["campaign_token"],
                 "scenario_token": scenario["scenario_token"], "session_token": f"orthogonality_{index}",

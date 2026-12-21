@@ -49,7 +49,8 @@ def failure_analysis(view: str = "summary") -> dict[str, Any]:
         "limitations": {"document": "ml/reports/v0_4_7_1/known_limitations.md"},
         "export": _load("v0_4_7_1_bundle_manifest.json", {}),
     }
-    return {"stage": "v0.4.7.1", "view": view, "views": V0471_VIEWS, "data": mapping[view],
+    return {"stage": "v0.4.7.1", "view": view, "views": V0471_VIEWS, "data": {"historical_record": mapping[view], "historical_permissions_valid": False,
+            "scenario_evidence": "GENERATED_EXPECTATION", "verified_by_scenario_table": False},
             "read_only": True, "failed_validation_preserved": True, "candidate_mutation_allowed": False,
             "registration_allowed": False, "v0_4_8_allowed": False}
 
@@ -86,7 +87,8 @@ def corrective_proposal(view: str = "lineage") -> dict[str, Any]:
         "export": load("v0_4_7_2_bundle_manifest.json", {}),
     }
     return {
-        "stage": "v0.4.7.2", "view": view, "views": V0472_VIEWS, "data": mapping[view],
+        "stage": "v0.4.7.2", "view": view, "views": V0472_VIEWS, "data": {"historical_record": mapping[view], "historical_permissions_valid": False,
+            "scenario_evidence": "GENERATED_EXPECTATION", "verified_by_scenario_table": False},
         "read_only": True, "proposal_mutation_allowed": False, "candidate_registration_allowed": False,
         "active_candidate_mutation_allowed": False, "automatic_promotion_allowed": False,
         "old_blind_pack_reuse_allowed": False, "v0_4_8_allowed": False,

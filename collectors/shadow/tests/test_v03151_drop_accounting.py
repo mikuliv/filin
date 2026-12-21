@@ -6,13 +6,8 @@ from collectors.shadow.tests.behavioral_helpers import events
 
 
 def test_low_priority_eviction_returns_identity_and_reconciles(tmp_path):
-    routine, alert = events(2)
-    alert = dict(alert)
-    alert["event_type"] = "alert_emitted"
-    # schema-specific alert fields are required by semantics but not JSON required;
-    # hash must be recomputed after the controlled fixture mutation.
-    from collectors.shadow.canonical import canonical_bytes, sha256
-    alert["event_hash"] = sha256(canonical_bytes(alert))
+    routine, alert = events(1, alert=True)
+    assert (routine["event_type"], alert["event_type"]) == ("decision_observation", "alert_emitted")
     exporter = IntegratedPassiveExporter(LocalIdempotentSink(), tmp_path, capacity=1)
     assert exporter.submit(routine).accepted
     decision = exporter.submit(alert)

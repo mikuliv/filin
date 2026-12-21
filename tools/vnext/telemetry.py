@@ -4,11 +4,11 @@ from __future__ import annotations
 import hashlib
 import re
 from copy import deepcopy
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
 from .contracts import CONTRACT_ROOT, ROOT, ContractError, canonical_digest, load_json, validate_json_schema_instance, validate_taxonomy
+from .evidence import observation_extent, parse_time
 
 
 DIGEST_FIELD = "canonical_digest"
@@ -75,20 +75,6 @@ def _require_closed(value: dict[str, Any], required: set[str], allowed: set[str]
         raise ContractError(f"{identity}: unexpected fields: {sorted(extra)}")
 
 
-def _parse_time(value: str) -> datetime:
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except (AttributeError, ValueError) as exc:
-        raise ContractError("invalid timestamp") from exc
-
-
-def _canonical_time(value: str) -> str:
-    moment = _parse_time(value)
-    if moment.tzinfo is None:
-        raise ContractError("timestamps must include timezone")
-    return moment.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-
-
 def _walk_keys(value: Any, path: str = "") -> Iterable[tuple[str, str]]:
     if isinstance(value, dict):
         for key, item in value.items():
@@ -142,12 +128,19 @@ def validate_normalized_event(value: dict[str, Any]) -> dict[str, Any]:
     if value["stage"] == "enriched" and (not value["enrichments"] or "enriched" not in stages):
         raise ContractError("enriched event requires enrichment provenance")
     temporal = value["temporal"]
-    event_time = _parse_time(temporal["event_timestamp"])
-    ingest_time = _parse_time(temporal["ingest_timestamp"])
-    if "start" in temporal and "end" in temporal and _parse_time(temporal["start"]) > _parse_time(temporal["end"]):
+    event_time = parse_time(temporal["event_timestamp"])
+    parse_time(temporal["ingest_timestamp"])
+    start = parse_time(temporal["start"]) if "start" in temporal else event_time
+    end = parse_time(temporal["end"]) if "end" in temporal else event_time
+    if start > end:
         raise ContractError("event interval is reversed")
-    if ingest_time.tzinfo is None or event_time.tzinfo is None:
-        raise ContractError("timestamps must include timezone")
+    if len({r["role"] for r in value["entity_refs"]}) != len(value["entity_refs"]):
+        raise ContractError("ambiguous entity roles in event")
+    if value["event_type"] == "auth.attempt":
+        for ref in value["entity_refs"]:
+            if ref["role"] == "target" and (ref["entity_type"] != "service"
+                    or ref["entity_id"] != payload.get("target_service_entity_id")):
+                raise ContractError("authentication target service mismatch")
     assert_no_ground_truth_leakage(value)
     verify_digest(value)
     return value
@@ -159,28 +152,41 @@ def validate_observation_bundle(value: dict[str, Any], *, events: Iterable[dict[
     _require_closed(value, required, required, "observation_bundle_v1")
     if value["schema_version"] != "observation_bundle_v1" or value["ground_truth_included"] is not False:
         raise ContractError("observation identity or ground-truth boundary mismatch")
-    if _parse_time(value["window"]["start"]) > _parse_time(value["window"]["end"]):
-        raise ContractError("observation window is reversed")
+    start, end = observation_extent(value)
     refs = value["event_refs"]
     ids = [row["event_id"] for row in refs]
     if not ids or len(ids) != len(set(ids)) or value["aggregation"]["event_count"] != len(ids):
         raise ContractError("observation event references mismatch")
-    supplied = {event["event_id"]: event for event in events}
-    if supplied:
-        event_times = [_parse_time(event["temporal"]["event_timestamp"]) for event in supplied.values()]
-        ingest_times = [_parse_time(event["temporal"]["ingest_timestamp"]) for event in supplied.values()]
-        if _parse_time(value["window"]["start"]) > min(event_times) or _parse_time(value["window"]["end"]) < max(event_times):
-            raise ContractError("observation event-time window mismatch")
-        expected_summary = {"event_time": _canonical_time(max(event_times).isoformat()), "ingest_time": _canonical_time(max(ingest_times).isoformat())}
-        if value["temporal_summary"] != expected_summary:
-            raise ContractError("observation temporal summary mismatch")
-        for ref in refs:
-            event = supplied.get(ref["event_id"])
-            if event is None or ref[DIGEST_FIELD] != event[DIGEST_FIELD]:
-                raise ContractError("unresolved or mismatched observation event reference")
     evidence = value["raw_evidence_refs"]
-    if len({row["evidence_id"] for row in evidence}) != len(evidence):
+    raw_digests = {row["evidence_id"]: row["sha256"] for row in evidence}
+    if len(raw_digests) != len(evidence):
         raise ContractError("duplicate raw evidence reference")
+    supplied = {}
+    for event in events:
+        validate_normalized_event(event)
+        if event["event_id"] in supplied:
+            raise ContractError("duplicate event in observation")
+        supplied[event["event_id"]] = event
+    if supplied:
+        if set(ids) != set(supplied):
+            raise ContractError("observation event references mismatch")
+        for ref in refs:
+            event = supplied[ref["event_id"]]
+            if ref[DIGEST_FIELD] != event[DIGEST_FIELD]:
+                raise ContractError("unresolved or mismatched observation event reference")
+            temporal = event["temporal"]
+            if temporal["ordering"]["domain"] != value["window"]["ordering_domain"]:
+                raise ContractError("event and observation ordering domains differ")
+            if any(not start <= parse_time(temporal[k]) <= end for k in ("event_timestamp", "start", "end") if k in temporal):
+                raise ContractError("event timestamp is outside observation window")
+            raw = event["provenance"]["raw_evidence"]
+            if raw_digests.get(raw["evidence_id"]) != raw["sha256"]:
+                raise ContractError("observation raw evidence mismatch")
+        for name, key in (("event_time", "event_timestamp"), ("ingest_time", "ingest_timestamp")):
+            summary = value["temporal_summary"][name]
+            if summary is not None and parse_time(summary) != max(
+                    parse_time(event["temporal"][key]) for event in supplied.values()):
+                raise ContractError("observation temporal summary mismatch")
     if supplied and not set(value["telemetry_capability_refs"]) <= {event["event_type"] for event in supplied.values()}:
         raise ContractError("observation references unavailable telemetry capability")
     assert_no_ground_truth_leakage(value)

@@ -1,4 +1,6 @@
-import unittest
-from collectors.shadow.tests.checks import check
-class ShadowCheck(unittest.TestCase):
- def test_timeout(self): check('timeout')
+from collectors.shadow.tests.checks import HistoricalReport
+
+
+class ShadowCheck(HistoricalReport):
+    def test_timeout(self):
+        self.check_delivery("sink_timeout")

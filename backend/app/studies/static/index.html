@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Исследования — Филин</title>
+  <link rel="icon" type="image/svg+xml" href="/static/owl.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="#/" aria-label="Филин, все исследования">
+        <img src="/static/owl.svg" width="42" height="42" alt="">
+        Филин
+      </a>
+      <span class="brand-caption">Анализ сетевой активности</span>
+      <span class="local"><svg class="icon" aria-hidden="true"><use href="#computer"/></svg>Локальный режим</span>
+      <button id="help" type="button" class="quiet"><svg class="icon" aria-hidden="true"><use href="#help-mark"/></svg>Справка</button>
+    </div>
+  </header>
+  <main class="wrap" id="content" tabindex="-1" aria-busy="true">
+    <p role="status">Загружаем исследования…</p>
+  </main>
+  <noscript>Для работы с исследованиями включите JavaScript в браузере.</noscript>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog" class="row"><h2 id="guide-title">Как работать с исследованием</h2>
+      <button aria-label="Закрыть справку" class="quiet"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    </form>
+    <h3>Импорт журналов</h3>
+    <p>Выберите журналы Zeek в формате TSV с заголовками или JSON Lines. Объединяйте разные типы журналов, только если они относятся к одному захвату с общими часами.</p>
+    <h3>Проверка данных</h3>
+    <p>В обзоре проверьте период, отклонённые строки и ограничения. Отсутствие ошибок импорта не гарантирует полноту захвата. Время указано в UTC.</p>
+    <h3>Решения и дела</h3>
+    <p>В сигналах откройте окно, чтобы увидеть признаки, связи и события. Отказ означает, что метод не вынес решения. Положительный сигнал сам по себе не подтверждает атаку.</p>
+    <p>В деле сопоставьте свидетельства с исходными записями. Сохраните заметку и выберите статус рассмотрения. Изменения попадут в историю дела.</p>
+    <p class="hint">Эффективность обнаружения атак не доказана. Оценка риска не является вероятностью атаки.</p>
+  </dialog>
+
+  <template id="empty">
+    <section class="blank">
+      <div>
+        <h2>Исследований пока нет</h2>
+        <p>Загрузите журналы Zeek, чтобы проверить качество данных и разобрать сетевую активность.</p>
+        <a class="primary" href="#/new"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>Новое исследование</a>
+      </div>
+      <svg class="diagram" viewBox="0 0 320 176" fill="none" stroke="#548697" stroke-width="2" aria-hidden="true">
+        <path d="M68 32h53q12 0 12 12v88q0 12-12 12H68m0-56h96"/>
+        <g fill="#e1f1ef" stroke="#267872">
+          <path d="M24 13h27l12 12v26H24zM24 69h27l12 12v26H24zM24 125h27l12 12v26H24z"/>
+          <path d="M34 31h18m-18 8h13M34 87h18m-18 8h13M34 143h18m-18 8h13"/>
+          <circle cx="133" cy="88" r="5"/>
+        </g>
+        <path d="M164 39h41l13 14h72v81H164z" fill="#d9e7ee"/>
+        <path d="M166 64h138l-14 74H152z" fill="#eef5f7"/>
+        <path d="M235 108l26 24" stroke="#102e43" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="218" cy="92" r="26" fill="#fff" stroke="#102e43" stroke-width="4"/>
+        <path d="M201 94h8l5-12 8 20 5-11h8" stroke="#08736a" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </section>
+  </template>
+
+  <template id="import">
+    <div class="split">
+      <form class="sheet stack" id="upload">
+        <label>Название исследования
+          <input required maxlength="100" id="name" name="name" autocomplete="off" placeholder="Например, трафик учебной сети">
+        </label>
+        <div>
+          <label for="files">Журналы Zeek</label>
+          <div class="drop">
+            <svg class="icon" aria-hidden="true"><use href="#upload-icon"/></svg>
+            <strong>Выберите файлы</strong> или перетащите их сюда
+            <input id="files" type="file" name="files" multiple required aria-describedby="limits">
+          </div>
+          <p id="limits" class="hint">До 12 файлов по 32 МиБ, всего до 64 МиБ. Без архивов.</p>
+          <div id="selection" aria-live="polite"></div>
+        </div>
+        <div>
+          <label class="inline"><input id="shared" name="shared" type="checkbox" aria-describedby="clock-note">Один захват и общие часы</label>
+          <p id="clock-note" class="hint">Отметьте для сопоставления журналов из одного захвата. Допускается по одному файлу каждого типа. По умолчанию файлы обрабатываются раздельно.</p>
+        </div>
+        <div class="feedback" aria-live="polite"></div>
+        <div class="actions">
+          <button type="submit" class="primary">Проверить файлы</button>
+          <a class="quiet" href="#/">Отмена</a>
+        </div>
+      </form>
+      <aside class="guide">
+        <h2>Поддерживаемые журналы</h2>
+        <dl class="types">
+          <dt>conn.log</dt><dd>Сетевые соединения</dd>
+          <dt>http.log</dt><dd>HTTP-транзакции</dd>
+          <dt>dns.log</dt><dd>DNS-запросы</dd>
+        </dl>
+        <p>Загрузите TSV с заголовками Zeek или JSON Lines с одной записью на строку.</p>
+        <p>После проверки исследование сохранится локально. Перед запуском анализа вы увидите состав данных и ошибки импорта.</p>
+      </aside>
+    </div>
+  </template>
+
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="computer" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="help-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="upload-icon" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="overview" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 10v11"/></symbol>
+    <symbol id="events" viewBox="0 0 24 24"><path d="M4 5h1m0 7H4m0 7h1M9 5h11M9 12h11M9 19h11"/></symbol>
+    <symbol id="signals" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="cases" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM3 11h18"/></symbol>
+  </svg>
+</body>
+</html>

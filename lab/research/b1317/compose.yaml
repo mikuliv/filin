@@ -1,0 +1,35 @@
+name: filin-b1317
+x-default: &base
+  image: filin-vnext-dev/generator:latest
+  pull_policy: never
+  read_only: true
+  user: "65534:65534"
+  cpus: 0.75
+  mem_limit: 512m
+  pids_limit: 50
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp:size=32m]
+services:
+  server:
+    <<: *base
+    volumes: ["./traffic.py:/traffic.py:ro"]
+    command: ["python","-B","/traffic.py"]
+  client:
+    <<: *base
+    volumes: ["./traffic.py:/traffic.py:ro"]
+  sensor:
+    <<: *base
+    image: filin-vnext-dev/sensor:latest
+    user: "0:0"
+    network_mode: service:client
+    cap_add: [NET_RAW]
+    volumes: ["${B1317}:/data"]
+  zeek:
+    <<: *base
+    image: filin-vnext-dev/zeek:latest
+    network_mode: none
+    volumes: ["${B1317}:/data"]
+networks:
+  default:
+    internal: true

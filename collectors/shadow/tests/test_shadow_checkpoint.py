@@ -1,4 +1,8 @@
-import unittest
-from collectors.shadow.tests.checks import check
-class ShadowCheck(unittest.TestCase):
- def test_checkpoint(self): check('checkpoint')
+from collectors.shadow.tests.checks import HistoricalReport, load
+
+
+class ShadowCheck(HistoricalReport):
+    def test_checkpoint(self):
+        crash = load("crash_consistency.json")
+        self.assertTrue(crash["crash_consistency_passed"])
+        self.assertFalse(crash["checkpoint_skipped_uncommitted_event"])

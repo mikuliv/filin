@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import os
+from unittest.mock import patch
+
 import pytest
 
+from collectors.shadow.durable_runtime import DurableCheckpoint
 from collectors.shadow.integrated_exporter import IntegratedPassiveExporter, SimulatedCrash
 from collectors.shadow.integrated_sink import FaultInjectingSink, LocalIdempotentSink
 from collectors.shadow.tests.behavioral_helpers import events
@@ -103,3 +107,40 @@ def test_exporter_restart_recovers_real_spool_and_checkpoint(tmp_path):
     assert second.recover() == 4
     assert second.drain()
     assert len(sink.events) == 4
+
+
+def test_checkpoint_survives_temporary_windows_lock(tmp_path):
+    checkpoint = DurableCheckpoint(tmp_path / "checkpoint.json")
+    event = events(1)[0]
+    busy = PermissionError("locked")
+    busy.winerror = 32
+    replace = os.replace
+
+    def once(source, target):
+        if swap.call_count == 1:
+            raise busy
+        return replace(source, target)
+
+    with patch("collectors.shadow.durable_runtime.os.replace", side_effect=once) as swap:
+        checkpoint.commit(event)
+    assert swap.call_count == 2
+    assert DurableCheckpoint(checkpoint.path).acknowledged == {event["idempotency_key"]}
+
+
+def test_failed_checkpoint_does_not_confirm_or_compact(tmp_path):
+    exporter = IntegratedPassiveExporter(LocalIdempotentSink(), tmp_path)
+    first, second = events(2)
+    exporter.submit(first)
+    exporter.drain()
+    root = exporter.checkpoint.hash_chain_root
+    exporter.submit(second)
+    denied = PermissionError("access denied")
+    denied.winerror = 5
+    with patch("collectors.shadow.durable_runtime.os.replace", side_effect=denied) as swap:
+        with pytest.raises(PermissionError, match="access denied"):
+            exporter.drain()
+    assert exporter.checkpoint.hash_chain_root == root
+    assert exporter.checkpoint.acknowledged == {first["idempotency_key"]}
+    assert DurableCheckpoint(exporter.checkpoint.path).acknowledged == exporter.checkpoint.acknowledged
+    assert exporter.spool.recover() == [second]
+    assert 1 < swap.call_count <= 4

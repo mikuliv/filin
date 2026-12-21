@@ -1,4 +1,6 @@
-import unittest
-from collectors.shadow.tests.checks import check
-class ShadowCheck(unittest.TestCase):
- def test_mock_sink(self): check('mock_sink')
+from collectors.shadow.tests.checks import HistoricalReport
+
+
+class ShadowCheck(HistoricalReport):
+    def test_mock_sink(self):
+        self.check_delivery()

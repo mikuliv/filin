@@ -4,8 +4,8 @@ import shutil
 import sys
 from typing import Any
 
-from ..adapters import git_value, project_status
-from ..cards import build_console_view, build_incident_card_v2
+from ..adapters import git_value
+from ..current_sources import project_status, build_console_view
 from .common import load_json, load_text, now_label, pct, raw, short, source
 from .statuses import status_label
 
@@ -134,9 +134,8 @@ def _hypotheses(analysis: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def incident_data() -> dict[str, Any]:
-    card = load_json("ml/reports/v0_4_0/representative_incident_card.json")
-    temporal = load_json("ml/reports/v0_4_1/representative_temporal_reconstruction.json")
-    analysis = load_json("ml/reports/v0_4_2/representative_hypothesis_analysis.json")
+    view = build_console_view()
+    card, temporal, analysis = view["original_card"], view["timeline"], view["hypotheses"]
     facts = [{"id": f["fact_id"], "short_id": short(f["fact_id"]), "time": f.get("start_time") or "—", "subject": short(f.get("subject"), 16),
               "action": f.get("predicate"), "object": f.get("value"), "source": f.get("fact_type"), "status": f.get("confirmation_status"), "limitations": f.get("limitations", [])} for f in card.get("observed_facts", [])]
     timeline = [{"id": item["timeline_item_id"], "time": item.get("start_time"), "end": item.get("end_time"), "label": f"Наблюдение {i}",
@@ -172,7 +171,7 @@ def incidents() -> dict[str, Any]:
     row = {"id": card.get("card_id"), "short_id": short(card.get("card_id")), "behavior": "Сканирование портов", "interval": "01.04.2026 00:00:01–00:00:02 UTC",
            "facts": len(data["facts"]), "temporal": len(data["temporal"].get("temporal_relations", [])), "structural": len(data["temporal"].get("fact_relations", [])),
            "hypotheses": len(data["hypotheses"]), "gaps": len(data["gaps"]), "review": "Без окончательного определения", "integrity": "Проверено"}
-    return {"view_model": "incident_registry_v0431", "cards": [row], "raw": raw(build_incident_card_v2())}
+    return {"view_model": "incident_registry_v0431", "cards": [row], "raw": raw(build_console_view()["card"])}
 
 
 def incident(page: str) -> dict[str, Any]:

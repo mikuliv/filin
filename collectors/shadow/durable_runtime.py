@@ -21,7 +21,15 @@ def _durable_write(path: Path, payload: bytes) -> None:
         stream.write(payload)
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(temporary, path)
+    # В Windows кратковременное чтение может запрещать замену файла.
+    for delay in (0.01, 0.02, 0.04, None):
+        try:
+            os.replace(temporary, path)
+            break
+        except PermissionError as exc:
+            if delay is None or getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(delay)
     try:
         descriptor = os.open(str(path.parent), os.O_RDONLY)
     except OSError:
@@ -123,10 +131,6 @@ class DurableCheckpoint:
         if self.path.exists():
             self.load()
 
-    def _payload(self) -> dict:
-        core = {"schema": self.schema, "acknowledged": sorted(self.acknowledged), "hash_chain_root": self.hash_chain_root}
-        return {**core, "checksum": sha256(json.dumps(core, sort_keys=True, separators=(",", ":")))}
-
     def load(self) -> None:
         try:
             value = json.loads(self.path.read_text(encoding="utf-8"))
@@ -139,10 +143,14 @@ class DurableCheckpoint:
         self.hash_chain_root = core["hash_chain_root"]
 
     def commit(self, event: dict) -> None:
-        self.acknowledged.add(event["idempotency_key"])
+        acknowledged = self.acknowledged | {event["idempotency_key"]}
         event_hash = event.get("event_hash", sha256(canonical_bytes(event)))
-        self.hash_chain_root = sha256(self.hash_chain_root + event_hash)
-        _durable_write(self.path, (json.dumps(self._payload(), sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8"))
+        root = sha256(self.hash_chain_root + event_hash)
+        core = {"schema": self.schema, "acknowledged": sorted(acknowledged), "hash_chain_root": root}
+        payload = {**core, "checksum": sha256(json.dumps(core, sort_keys=True, separators=(",", ":")))}
+        _durable_write(self.path, (json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8"))
+        self.acknowledged = acknowledged
+        self.hash_chain_root = root
 
 
 @dataclass(frozen=True)

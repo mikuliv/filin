@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "observation_id",
+    "detector_id",
+    "detector_version",
+    "configuration",
+    "model_origin",
+    "feature_set",
+    "applicability",
+    "decision",
+    "score",
+    "semantics",
+    "calibration",
+    "threshold",
+    "coverage",
+    "reasons",
+    "quality",
+    "missing",
+    "contradictions",
+    "limitations",
+    "evidence",
+    "window",
+    "checksums"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "analytical_result_v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "observation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "detector_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "detector_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "configuration": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_origin": {
+      "type": "string",
+      "minLength": 1
+    },
+    "feature_set": {
+      "type": "string",
+      "minLength": 1
+    },
+    "applicability": {
+      "enum": [
+        "APPLICABLE",
+        "NOT_APPLICABLE",
+        "UNKNOWN"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "POSITIVE",
+        "NEGATIVE",
+        "ABSTAIN",
+        "MISSING_DATA",
+        "NOT_APPLICABLE",
+        "ERROR",
+        "UNKNOWN"
+      ]
+    },
+    "score": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "semantics": {
+      "enum": [
+        "RAW",
+        "CALIBRATED_PROBABILITY",
+        "UNCALIBRATED_PROBABILITY",
+        "ANOMALY",
+        "CONFIDENCE",
+        "EVIDENCE_STRENGTH",
+        "UNKNOWN"
+      ]
+    },
+    "calibration": {
+      "enum": [
+        "TARGET",
+        "UNCALIBRATED",
+        "UNKNOWN"
+      ]
+    },
+    "threshold": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "coverage": {
+      "enum": [
+        "FULL",
+        "PARTIAL",
+        "NONE",
+        "UNKNOWN"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "quality": {
+      "type": "string",
+      "minLength": 1
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "checksums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "features",
+        "observation",
+        "output"
+      ],
+      "properties": {
+        "features": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observation": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

@@ -11,6 +11,19 @@ from tools.vnext.scenarios.registry import validate_wave1_registry
 from tools.vnext.scenarios.runtime import ExecutionContext, GENERATORS, SafetyLimits, TargetCapabilities, build_realization
 
 
+def target_capabilities(auth: bool, instance_id: str) -> TargetCapabilities:
+    return TargetCapabilities(
+        target_id="vnext-docker-target-auth" if auth else "vnext-docker-target-http",
+        host="target-auth" if auth else "target-http",
+        http_port=8081 if auth else 8080,
+        tcp_ports=(8081,) if auth else (8080, 8082, 8083, 8084, 8085, 8086),
+        capabilities=frozenset({"http_service", "authentication_service"} if auth else {"http_service", "http_callback", "generic_tcp_services"}),
+        disposable=True,
+        network_scope="docker_internal",
+        instance_id=instance_id,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--scenario", required=True)
@@ -28,16 +41,7 @@ def main() -> int:
     if args.generator not in definition["generator_requirements"]["allowed_generator_ids"]:
         raise SystemExit("generator is not allowlisted for scenario")
     auth = "authentication_service" in definition["environment_requirements"]["target_capabilities"]
-    target = TargetCapabilities(
-        target_id="vnext-docker-target-auth" if auth else "vnext-docker-target-http",
-        host="target-auth" if auth else "target-http",
-        http_port=8081 if auth else 8080,
-        tcp_ports=(8081,) if auth else (8080, 8082, 8083, 8084, 8085, 8086),
-        capabilities=frozenset({"http_service", "authentication_service"} if auth else {"http_service", "http_callback", "generic_tcp_services"}),
-        disposable=True,
-        network_scope="docker_internal",
-        instance_id=args.target_instance_id,
-    )
+    target = target_capabilities(auth, args.target_instance_id)
     realization = build_realization(definition, args.generator, args.seed, target)
     limits = SafetyLimits(max_requests=48, max_duration_seconds=8.0, max_concurrency=1)
     context = ExecutionContext("vnext-docker-lab", limits, time.monotonic() + limits.max_duration_seconds)

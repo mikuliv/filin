@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import math
 from copy import deepcopy
+from graphlib import TopologicalSorter, CycleError
 from collections import Counter, defaultdict
 from itertools import combinations
 from typing import Any
 
 from .contracts import ContractError, canonical_digest, validate_json_schema_instance
-from .evidence import SEMANTIC_POLICY_VERSION, interval_relation, observation_extent, parse_time, resolve_clock_guarantee, temporal_basis, to_iso
-from .telemetry import assert_no_ground_truth_leakage, validate_normalized_event, validate_observation_bundle, verify_digest, with_digest
+from .evidence import CaptureOrder, ClockBound, capture_basis, validate_barrier, SEMANTIC_POLICY_VERSION, interval_relation, observation_extent, parse_time, resolve_clock_guarantee, temporal_basis, to_iso
+from .telemetry import assert_no_ground_truth_leakage, validate_observation_bundle, verify_digest, with_digest
 
 
 NODE_TYPES = {"entity", "observation", "detection_result", "correlation_result", "incident_candidate"}
@@ -58,35 +59,26 @@ def _observation_order(left: dict[str, Any], right: dict[str, Any], epsilon_seco
     return relation, None
 
 
-def _graph_epsilon(observations: list[dict[str, Any]], clock_guarantees: dict[str, dict[str, Any]] | None, clock_epsilon_seconds: float | None) -> tuple[float | None, str | None]:
+def _graph_epsilon(observations: list[dict[str, Any]], clock_guarantees: dict[str, ClockBound] | None, clock_epsilon_seconds: float | None) -> tuple[float | None, str | None]:
     """Точность подтверждённого общего event-time домена окон."""
     return resolve_clock_guarantee(observations, clock_guarantees, clock_epsilon_seconds)
 
 
-def build_interaction_graph(observations: list[dict[str, Any]], event_windows: list[list[dict[str, Any]]], detections: list[dict[str, Any]] | None = None, *, docker_evidence_refs: list[dict[str, Any]] | None = None, clock_guarantees: dict[str, dict[str, Any]] | None = None, clock_epsilon_seconds: float | None = None) -> dict[str, Any]:
+def build_interaction_graph(observations: list[dict[str, Any]], event_windows: list[list[dict[str, Any]]], detections: list[dict[str, Any]] | None = None, *, capture_order: CaptureOrder | None = None, docker_evidence_refs: list[dict[str, Any]] | None = None, clock_guarantees: dict[str, ClockBound] | None = None, clock_epsilon_seconds: float | None = None) -> dict[str, Any]:
     if len(observations) != len(event_windows) or not observations:
         raise ContractError("graph requires aligned observation and event windows")
     if len({row["bundle_id"] for row in observations}) != len(observations):
         raise ContractError("graph requires unique observations")
     assert_no_ground_truth_leakage(observations); assert_no_ground_truth_leakage(event_windows)
     epsilon, domain = _graph_epsilon(observations, clock_guarantees, clock_epsilon_seconds)
+    barrier = capture_basis(capture_order, observations, epsilon)
     nodes: dict[str, dict[str, Any]] = {}; edges: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     unknown_temporal_pairs: list[dict[str, Any]] = []
     aligned = sorted(zip(observations, event_windows), key=lambda row: row[0]["bundle_id"])
     for observation, events in aligned:
-        validate_observation_bundle(observation)
-        window_start, window_end = parse_time(observation["window"]["start"]), parse_time(observation["window"]["end"])
-        for event in events:
-            validate_normalized_event(event)
-            if event["temporal"]["ordering"]["domain"] != observation["window"]["ordering_domain"]:
-                raise ContractError("event and observation ordering domains differ")
-            event_time = parse_time(event["temporal"]["event_timestamp"])
-            if not window_start <= event_time <= window_end:
-                raise ContractError("event timestamp is outside observation window")
-        expected_refs = {(row["event_id"], row["canonical_digest"]) for row in observation["event_refs"]}
-        supplied_refs = {(row["event_id"], row["canonical_digest"]) for row in events}
-        if expected_refs != supplied_refs:
-            raise ContractError("graph observation event provenance mismatch")
+        if not events:
+            raise ContractError("graph requires observation events")
+        validate_observation_bundle(observation, events=events)
         oid = observation["bundle_id"]
         nodes[oid] = {"node_id": oid, "node_type": "observation", "entity_type": None, "canonical_ref": observation["canonical_digest"], "identity_scope": "artifact"}
         for event in events:
@@ -124,13 +116,20 @@ def build_interaction_graph(observations: list[dict[str, Any]], event_windows: l
     # выбранные по стабильному ID, а не соседство во входном массиве.
     for left, right in combinations([row[0] for row in aligned], 2):
         relation, basis = _observation_order(left, right, epsilon, domain)
+        if barrier:
+            relation = "PRECEDES" if capture_order.left == left["bundle_id"] else "PRECEDES_REVERSED"
+            basis = barrier
         if relation == "PRECEDES":
             _add_edge(edges, left["bundle_id"], right["bundle_id"], "PRECEDES", right["window"]["start"], right["bundle_id"], basis=basis)
         elif relation == "PRECEDES_REVERSED":
             _add_edge(edges, right["bundle_id"], left["bundle_id"], "PRECEDES", left["window"]["start"], left["bundle_id"], basis=basis)
         else:
             unknown_temporal_pairs.append({"left": left["bundle_id"], "right": right["bundle_id"], "relation": relation})
+    if detections is not None and (len(detections) != len(observations)
+                                    or len({d["result_id"] for d in detections}) != len(detections)):
+        raise ContractError("graph detection inputs must be unique and aligned")
     for detection, observation in zip(detections or [], observations):
+        verify_digest(detection)
         did = detection["result_id"]
         nodes[did] = {"node_id": did, "node_type": "detection_result", "entity_type": None, "canonical_ref": detection["canonical_digest"], "identity_scope": "artifact"}
         _add_edge(edges, did, observation["bundle_id"], "SUPPORTED_BY", observation["window"]["end"], observation["bundle_id"])
@@ -168,7 +167,15 @@ def validate_interaction_graph(graph: dict[str, Any]) -> dict[str, Any]:
             raise ContractError("ephemeral graph entity identity mismatch")
         if node["identity_scope"] == "external_entity_reference" and not node["node_id"].startswith("ent_"):
             raise ContractError("external graph entity reference mismatch")
+    observed = set(graph["source_observations"])
+    entity_types = {node["node_id"]: node.get("entity_type") for node in graph["nodes"] if node["node_type"] == "entity"}
     for edge in graph["edges"]:
+        if set(edge["observation_ids"]) - observed:
+            raise ContractError("edge references foreign observation")
+        if edge["edge_type"] in {"AUTHENTICATED_TO", "ACCESSED_SERVICE"} and entity_types.get(edge["target"]) != "service":
+            raise ContractError("graph service target type mismatch")
+        if edge["edge_type"] == "AUTHENTICATED_TO" and entity_types.get(edge["source"]) != "account":
+            raise ContractError("graph authentication account mismatch")
         if edge["edge_type"] not in EDGE_TYPES or edge["source"] not in node_ids or edge["target"] not in node_ids or parse_time(edge["first_seen"]) > parse_time(edge["last_seen"]) or edge["count"] < 1:
             raise ContractError("invalid typed temporal graph edge")
         if version == "interaction_graph_v2" and edge["edge_type"] == "PRECEDES" and not edge.get("basis"):
@@ -186,6 +193,50 @@ def validate_interaction_graph(graph: dict[str, Any]) -> dict[str, Any]:
             if pair["left"] not in sources or pair["right"] not in sources or pair["left"] == pair["right"] or key in seen_pairs:
                 raise ContractError("invalid unknown temporal pair")
             seen_pairs.add(key)
+        provenance = TopologicalSorter()
+        for edge in graph["edges"]:
+            if edge["edge_type"] in {"OBSERVED_IN", "SUPPORTED_BY", "ASSOCIATED_WITH"}:
+                provenance.add(edge["source"], edge["target"])
+        try:
+            provenance.prepare()
+        except CycleError as exc:
+            raise ContractError("provenance cycle") from exc
+        ordering = TopologicalSorter()
+        for edge in graph["edges"]:
+            if edge["edge_type"] != "PRECEDES":
+                continue
+            a, b = edge["source"], edge["target"]
+            key = tuple(sorted((a, b)))
+            if key in seen_pairs or not {a, b} <= observation_nodes:
+                raise ContractError("contradictory temporal pair")
+            seen_pairs.add(key)
+            ordering.add(b, a)
+            basis = edge["basis"]
+            if basis.get("source_refs") != list(key):
+                raise ContractError("invalid temporal references")
+            if basis.get("basis_kind") == "capture_barrier":
+                if len(sources) != 2 or graph["semantic_policy_version"] not in {"1.3.0", SEMANTIC_POLICY_VERSION}:
+                    raise ContractError("unsupported capture scope")
+                validate_barrier(basis, a, b, {n["node_id"]: n["canonical_ref"] for n in graph["nodes"]})
+            elif basis.get("basis_kind") == "event_time_extent":
+                try:
+                    left = tuple(map(parse_time, basis["left_extent"]))
+                    right = tuple(map(parse_time, basis["right_extent"]))
+                    epsilon = basis["epsilon_seconds"]
+                    if (type(epsilon) not in (int, float) or not basis["ordering_domain"]
+                            or left[0] > left[1] or right[0] > right[1]
+                            or interval_relation(left, right, epsilon) != "PRECEDES"):
+                        raise ContractError("invalid physical time order")
+                except (KeyError, TypeError, IndexError, ValueError) as exc:
+                    raise ContractError("invalid temporal basis") from exc
+            else:
+                raise ContractError("unsupported temporal evidence")
+        if len(seen_pairs) != len(sources) * (len(sources) - 1) // 2:
+            raise ContractError("incomplete graph temporal relations")
+        try:
+            ordering.prepare()
+        except CycleError as exc:
+            raise ContractError("temporal cycle") from exc
     assert_no_ground_truth_leakage(graph)
     return graph
 
@@ -226,6 +277,12 @@ def graph_feature_values(graph: dict[str, Any], previous_graph: dict[str, Any] |
 def attach_reasoning_nodes(graph: dict[str, Any], correlation: dict[str, Any], incident: dict[str, Any]) -> dict[str, Any]:
     """Добавляет к копии графа результаты reasoning, не меняя входной граф."""
     validate_interaction_graph(graph)
+    verify_digest(correlation)
+    verify_digest(incident)
+    if (correlation["graph_ref"] != {"graph_id": graph["graph_id"], "canonical_digest": graph["canonical_digest"]}
+            or incident["correlation_results"] != [correlation["correlation_id"]]
+            or incident["observations"] != graph["source_observations"]):
+        raise ContractError("inconsistent reasoning graph provenance")
     nodes = {row["node_id"]: deepcopy(row) for row in graph["nodes"]}
     nodes[correlation["correlation_id"]] = {"node_id":correlation["correlation_id"],"node_type":"correlation_result","entity_type":None,"canonical_ref":correlation["canonical_digest"],"identity_scope":"artifact"}
     nodes[incident["candidate_id"]] = {"node_id":incident["candidate_id"],"node_type":"incident_candidate","entity_type":None,"canonical_ref":incident["canonical_digest"],"identity_scope":"artifact"}
@@ -239,7 +296,8 @@ def attach_reasoning_nodes(graph: dict[str, Any], correlation: dict[str, Any], i
     for target in contradiction_sources:
         if target in nodes:
             _add_edge(edge_map, correlation["correlation_id"], target, "CONTRADICTS", end, target)
-    _add_edge(edge_map, incident["candidate_id"], correlation["correlation_id"], "SUPPORTED_BY", end, correlation["linked_observations"][-1]["bundle_id"])
+    for observation in correlation["linked_observations"]:
+        _add_edge(edge_map, incident["candidate_id"], correlation["correlation_id"], "SUPPORTED_BY", end, observation["bundle_id"])
     version = graph["schema_version"]
     base={"schema_version":version,"nodes":sorted(nodes.values(),key=lambda row:row["node_id"]),"edges":sorted(edge_map.values(),key=lambda row:(row["first_seen"],row["edge_type"],row["source"],row["target"])),"source_observations":graph["source_observations"],"docker_evidence_refs":graph["docker_evidence_refs"]}
     if version == "interaction_graph_v2":

@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
+import subprocess
+import time
 import re
 import uuid
 from copy import deepcopy
@@ -11,6 +13,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any
 
+from ml.experiments.v0_3_15_4.model_integrity import ACTIVE_ARTIFACT_SHA
 from .cases import CaseRegistry
 from .config import ROOT
 from .database import Database, now
@@ -18,7 +21,6 @@ from .database import Database, now
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 TOKEN_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,79}$")
 ACTIVE_CANDIDATE = "v03154:65a3dd912d845bc1"
-ACTIVE_ARTIFACT_SHA = "65a3dd912d845bc1d6e44247bb8b98fe228a7a4e0496d56a73857febbaa4df87"
 ACTIVE_MANIFEST_SHA = "56d95a75b6ce5a81a3bd5366245b3adf98314de59bdd44f13bdd138f2ddf3537"
 FEATURE_SHA = "960726fce11ba55fcdbd6a93e4f588afc13fe4c3874b4b8c6f8322dcb94d8bf9"
 EVENT_SHA = "38c7cace3e6f85715f68a98662314aab06f7b40d91d67980c854b75a86fe8149"
@@ -68,11 +70,13 @@ class LaboratoryRunService:
         self._import_official_catalog()
 
     def candidate_catalog(self) -> dict[str, Any]:
+        artifact = ROOT / "runtime/v0_3_15_4/v03154_candidate.joblib"
+        available = artifact.is_file() and hashlib.sha256(artifact.read_bytes()).hexdigest() == ACTIVE_ARTIFACT_SHA
         entries = [
             {"candidate_token": "current", "candidate_id": ACTIVE_CANDIDATE, "artifact_sha256": ACTIVE_ARTIFACT_SHA,
              "manifest_sha256": ACTIVE_MANIFEST_SHA, "feature_contract": "network_features_v2", "feature_contract_sha256": FEATURE_SHA,
              "class_contract": "network_classes_v2", "threshold_contract": "frozen_v03154", "creation_stage": "v0.3.15.4",
-             "status": "active_frozen_candidate", "active": True, "frozen": True, "artifact_available": True,
+             "status": "active_frozen_candidate", "active": True, "frozen": True, "artifact_available": available, "replay_scope": "stored_card_only",
              "eligible_for_replay": True, "eligible_for_comparison": True, "incompatibility_reasons": [],
              "source_references": ["collectors/shadow/contracts/candidate_registry_v1.json", "ml/artifacts/v0_3_15_4/candidate_manifest.json"]},
             {"candidate_token": "historical-v0311", "candidate_id": "v0311:19176acb401be2d4",
@@ -103,8 +107,8 @@ class LaboratoryRunService:
         return {"schema_version": "laboratory_input_catalog_v1", "entries": entries, "read_only": True}
 
     def templates(self) -> list[dict[str, Any]]:
-        return [{"template_id": "full-replay-r1", "display_name": "Полный воспроизводимый replay", "run_kind": "full_laboratory_replay", "environment_profile": "local-offline-cpu", "runner_id": "v045-safe-replay", "runner_version": "1", "enabled": True},
-                {"template_id": "reconstruction-r1", "display_name": "Повтор реконструкции", "run_kind": "reconstruction_replay", "environment_profile": "local-offline-cpu", "runner_id": "v045-safe-replay", "runner_version": "1", "enabled": True},
+        return [{"template_id": "full-replay-r1", "display_name": "Сводка сохранённой карточки без запуска модели", "run_kind": "full_laboratory_replay", "environment_profile": "local-offline-cpu", "runner_id": "v045-safe-replay", "runner_version": "1", "enabled": True},
+                {"template_id": "reconstruction-r1", "display_name": "Сохранённая реконструкция карточки", "run_kind": "reconstruction_replay", "environment_profile": "local-offline-cpu", "runner_id": "v045-safe-replay", "runner_version": "1", "enabled": True},
                 {"template_id": "card-rebuild-r1", "display_name": "Повторное построение карточки", "run_kind": "card_rebuild", "environment_profile": "local-offline-cpu", "runner_id": "v045-safe-replay", "runner_version": "1", "enabled": True}]
 
     def create(self, template_id: str, candidate_token: str, input_token: str, run_kind: str, environment_profile: str) -> dict[str, Any]:
@@ -144,22 +148,42 @@ class LaboratoryRunService:
         self.db.audit("laboratory_run_created", token, "success", {"template_id": template_id, "input_token": input_token})
         return self.get(token)
 
+    def _checked_plan(self, row, *, recovery: bool = False) -> dict[str, Any]:
+        plan = json.loads(row["plan_json"])
+        if plan["frozen"] is not recovery:
+            raise ValueError("unexpected_plan_state")
+        original = {k: v for k, v in plan.items() if k != "plan_sha256"}
+        original["frozen"] = False
+        if digest(original) != plan["plan_sha256"]:
+            raise ValueError("plan_sha_mismatch")
+        record = json.loads(row["record_json"])
+        if (plan["candidate_binding"] != record["candidate_token"]
+                or plan["input_binding"] != record["input_token"]
+                or plan["run_plan_id"] != "plan_" + row["run_semantic_id"][5:37]):
+            raise ValueError("plan_binding_mismatch")
+        if plan["safety_flags"] != {"laboratory_only": True, "network_allowed": False, "shell_allowed": False,
+                                    "training_allowed": False, "promotion_allowed": False}:
+            raise ValueError("invalid_offline_policy")
+        return plan
+
     def validate(self, token: str) -> dict[str, Any]:
-        row = self._row(token); plan = json.loads(row["plan_json"])
-        if plan["frozen"]: raise ValueError("plan_already_frozen")
-        if digest({k: v for k, v in plan.items() if k != "plan_sha256"}) != plan["plan_sha256"]: raise ValueError("plan_sha_mismatch")
+        self._checked_plan(self._row(token))
         return self._transition(token, {"planned"}, "validated", {"validation": {"passed": True, "network": False, "shell": False, "paths_from_catalog": True}})
 
     def dry_run(self, token: str) -> dict[str, Any]:
-        row = self.get(token)
+        row = self._row(token)
         if row["status"] not in {"validated", "planned"}: raise ValueError("dry_run_invalid_state")
+        self._checked_plan(row)
         return {"schema_version": "laboratory_run_status_v1", "run_token": token, "passed": True,
-                "checks": ["candidate_binding", "input_binding", "plan_sha256", "offline_policy", "resource_limits"], "side_effects": False}
+                "checks": ["candidate_binding", "input_binding", "plan_sha256", "offline_policy"],
+                "scope": "stored_card_only", "inference_executed": False, "side_effects": False}
 
     def execute(self, token: str, *, recovery_boundary: str | None = None) -> dict[str, Any]:
         row = self._row(token); status = row["status"]
         if status not in {"validated", "interrupted", "recovering"}: raise ValueError("execute_invalid_state")
-        plan = json.loads(row["plan_json"]); plan["frozen"] = True
+        started = time.monotonic()
+        plan = self._checked_plan(row, recovery=status in {"interrupted", "recovering"})
+        plan["frozen"] = True
         record = json.loads(row["record_json"]); record.update({"status": "running", "started_at": now(), "output_completeness": "building"})
         self._save(token, plan, record, "running")
         if recovery_boundary and status != "recovering":
@@ -167,7 +191,7 @@ class LaboratoryRunService:
             self._save(token, plan, record, "interrupted"); self.db.audit("laboratory_run_interrupted", token, "success", {"boundary": recovery_boundary}); return self.get(token)
         try:
             result = self._build_result(record, plan)
-            record.update({"status": "completed", "completed_at": now(), "duration_seconds": 0.0, "output_completeness": "complete", "reproducibility_status": "pending_comparison", "manifest_status": "valid", "result": result})
+            record.update({"status": "completed", "completed_at": now(), "duration_seconds": time.monotonic() - started, "output_completeness": "complete", "reproducibility_status": "pending_comparison", "manifest_status": "valid", "result": result})
             self._write_bundle(token, plan, record)
             self._save(token, plan, record, "completed")
             self.db.audit("laboratory_run_completed", token, "success", {"semantic_sha256": result["semantic_sha256"]})
@@ -305,7 +329,7 @@ class LaboratoryRunService:
         case = self.cases.get(record["input_token"]); view = case["console_view"]
         card = view["card"]
         metrics = {"card_count": 1, "fact_count": len(card.get("observed_facts", [])), "gap_count": len(view["gaps"]), "hypothesis_count": len(view["hypotheses"]), "question_count": len(view["questions"])}
-        result = {"schema_version": "laboratory_run_result_v1", "code_revision": self._git_head(), "case_semantic_sha256": case["semantic_sha256"], "metrics": metrics,
+        result = {"schema_version": "laboratory_run_result_v1", "replay_scope": "stored_card_only", "inference_executed": False, "code_revision": self._git_head(), "case_semantic_sha256": case["semantic_sha256"], "metrics": metrics,
                   "classes": [{"class_id": case["descriptor"]["behavior_class"], "count": 1}], "episodes": [{"semantic_key": case["descriptor"]["case_id"], "status": "observed"}],
                   "passive_events": [{"semantic_key": x.get("fact_id"), "status": "observed"} for x in card.get("observed_facts", [])],
                   "reconstruction": {"facts": [x.get("fact_id") for x in card.get("observed_facts", [])], "relations": [x["id"] for x in view["graph"]["edges"]]},
@@ -334,7 +358,7 @@ class LaboratoryRunService:
         dep = {"schema_version": "dependency_snapshot_v1", "python_distributions": [{"name": n, "version": v, "license_expression": "documented-in-sbom", "relationship": "environment"} for n, v in deps], "repository_sbom_sha256": hashlib.sha256((ROOT / "sbom/repository.spdx.json").read_bytes()).hexdigest()}
         dep["dependency_snapshot_sha256"] = digest(dep)
         env = {"schema_version": "environment_snapshot_v1", "operating_system_family": platform.system(), "python_version": platform.python_version(), "interpreter_implementation": platform.python_implementation(), "architecture": platform.machine(),
-               "dependency_snapshot_sha256": dep["dependency_snapshot_sha256"], "repository_commit": self._git_head(), "clean_worktree": True, "locale": "utf-8", "timezone_policy": "UTC", "line_ending_policy": "LF", "environment_profile": "local-offline-cpu", "available_cpu_count": 2, "memory_class": "bounded", "container_declarations_sha256": "0" * 64, "runner_version": "1", "deterministic_settings": {"canonical_json": True, "network": False}}
+               "dependency_snapshot_sha256": dep["dependency_snapshot_sha256"], "repository_commit": self._git_head(), "clean_worktree": not subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT), "locale": "utf-8", "timezone_policy": "UTC", "line_ending_policy": "LF", "environment_profile": "local-offline-cpu", "available_cpu_count": 2, "memory_class": "bounded", "container_declarations_sha256": "0" * 64, "runner_version": "1", "deterministic_settings": {"canonical_json": True, "network": False}}
         env["environment_semantic_sha256"] = digest(env); return {"environment": env, "dependencies": dep}
 
     def _write_bundle(self, token: str, plan: dict[str, Any], record: dict[str, Any]) -> None:
@@ -403,5 +427,4 @@ class LaboratoryRunService:
 
     @staticmethod
     def _git_head() -> str:
-        import subprocess
         return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()

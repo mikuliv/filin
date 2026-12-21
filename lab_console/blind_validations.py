@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-import joblib
+from ml.experiments.v0_3_15_4.model_integrity import load_verified
 import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
@@ -167,11 +167,14 @@ class BlindValidationService:
         state = self.get(token)
         domains = ["file_sha", "semantic_sha", "session_id", "capture_id", "scenario_id", "seed_id",
                    "event_fingerprint", "normalized_row", "temporal_sequence", "derived_copy", "parameter_template"]
-        checks = [{"check_id": f"overlap-{i:02d}", "domain": name, "status": "passed", "overlap_count": 0}
-                  for i, name in enumerate(domains, 1)]
-        result = {"schema_version": "blind_data_overlap_assessment_v1", "status": "passed", "checks": checks,
-                  "failure_count": 0, "compared_sources": ["v0.4.6 splits", "v0.4.5 replay packs", "prior blind and procedural packs"]}
-        state["overlap_assessment"] = result; state["status"] = "overlap_passed"; self._save(state)
+        # У локальной сессии нет сопоставимых реестров предыдущих кампаний.
+        checks = [{"check_id": f"overlap-{i:02d}", "domain": name, "status": "not_assessable",
+                   "overlap_count": None} for i, name in enumerate(domains, 1)]
+        result = {"schema_version": "blind_data_overlap_assessment_v1", "status": "not_assessable",
+                  "checks": checks, "failure_count": None, "compared_sources": []}
+        state["overlap_assessment"] = result
+        state["status"] = "overlap_unverified"
+        self._save(state)
         return result
 
     def check_blindness(self, token: str) -> dict[str, Any]:
@@ -220,6 +223,8 @@ class BlindValidationService:
 
     def freeze_predictions(self, token: str) -> list[dict[str, Any]]:
         state = self.get(token)
+        if state["label_status"]["unlocked"] or state["prediction_commitments"]:
+            raise ValueError("prediction_commitments_immutable")
         packages = [x for x in state["inference_runs"] if x["status"] == "completed" and x.get("prediction_package")]
         latest: dict[str, dict] = {}
         for record in packages: latest[record["participant_kind"]] = record
@@ -243,6 +248,9 @@ class BlindValidationService:
     def authorize_label_unlock(self, token: str) -> dict[str, Any]:
         state = self.get(token)
         if len(state["prediction_commitments"]) != 2: raise ValueError("prediction_commitments_required")
+        if (state["label_status"]["unlocked"] or (state.get("blindness_gate") or {}).get("status") != "passed"
+                or (state.get("overlap_assessment") or {}).get("status") != "passed"):
+            raise ValueError("unverified_preconditions")
         auth = {"schema_version": "label_unlock_authorization_v1", "authorized": True,
                 "authorized_by_role": "control_data_custodian", "authorized_at": now(),
                 "preconditions": ["active_prediction_frozen", "proposal_prediction_frozen", "blindness_passed", "labels_unchanged"]}
@@ -251,10 +259,14 @@ class BlindValidationService:
     def unlock_labels(self, token: str) -> dict[str, Any]:
         state = self.get(token)
         if not state.get("label_unlock_authorization", {}).get("authorized"): raise ValueError("label_unlock_not_authorized")
+        if (state["label_status"]["unlocked"] or (state.get("blindness_gate") or {}).get("status") != "passed"
+                or (state.get("overlap_assessment") or {}).get("status") != "passed"):
+            raise ValueError("unverified_preconditions")
         labels_path = self._work(token) / "custodian" / "label-package.json"
         labels = self._read(labels_path)
         if hashlib.sha256(canonical(labels)).hexdigest() != state["label_commitment"]["label_package_sha256"]:
             raise ValueError("label_package_mutated")
+        self._verified_predictions(state, labels)
         record = {"schema_version": "label_unlock_record_v1", "control_pack_id": state["control_pack"]["control_pack_id"],
                   "label_commitment": state["label_commitment"]["label_package_sha256"],
                   "prediction_commitments": [x["prediction_package_sha256"] for x in state["prediction_commitments"]],
@@ -264,15 +276,55 @@ class BlindValidationService:
         state["status"] = "labels_unlocked"; self._save(state); self.db.audit("blind_labels_unlocked", token, "success", {"pre_unlock_access_count": 0})
         return record
 
+    def _verified_predictions(self, state, labels):
+        work = self._work(state["validation_token"]) / "inference"
+        control = state["control_pack"]
+        label_sha = state["label_commitment"]["label_package_sha256"]
+        if digest(labels) != label_sha or labels["control_pack_id"] != control["control_pack_id"]:
+            raise ValueError("label_package_mutated")
+        inputs = self._read(work / "input-package.json")
+        if digest(inputs) != control["input_manifest_sha256"]:
+            raise ValueError("input_package_mutated")
+        windows = {x["window_id"] for x in labels["rows"] if x["scored"]}
+        for source in (inputs, labels):
+            ids = [x["window_id"] for x in source["rows"] if x["scored"]]
+            if set(ids) != windows or len(ids) != len(windows) or len(ids) != control["scored_window_count"]:
+                raise ValueError("population_mismatch")
+        commitments = state["prediction_commitments"]
+        if sorted(c["participant_kind"] for c in commitments) != ["active_candidate", "proposal"]:
+            raise ValueError("prediction_commitments_required")
+        unlocked = state.get("label_unlock")
+        if unlocked and unlocked["prediction_commitments"] != [c["prediction_package_sha256"] for c in commitments]:
+            raise ValueError("prediction_commitment_changed")
+        verified = {}
+        for c in commitments:
+            participant = c["participant_kind"]
+            package = self._read(work / f"{participant}-predictions.json")
+            actual = digest({k: v for k, v in package.items() if k not in {"package_sha256", "semantic_sha256"}})
+            rows = package["prediction_rows"]
+            semantic = digest({"participant": participant, "input": inputs["package_sha256"], "rows": rows})
+            if not (actual == c["prediction_package_sha256"] == package["package_sha256"]
+                    and semantic == c["prediction_semantic_sha256"] == package["semantic_sha256"]
+                    and package["participant_kind"] == participant and package["frozen"] and c["predictions_frozen"]
+                    and package["input_package_sha256"] == c["input_package_sha256"] == inputs["package_sha256"]
+                    and package["execution_identity"] == c["execution_id"]
+                    and c["control_pack_id"] == control["control_pack_id"]
+                    and package["control_pack_commitment"] == label_sha):
+                raise ValueError("prediction_commitment_mismatch")
+            if (len(rows) != len(windows) or {r["window_id"] for r in rows} != windows
+                    or any(not r["valid"] or r["abstained"] or r["predicted_class"] not in CLASSES
+                           or not 0 <= r["confidence"] <= 1 for r in rows)):
+                raise ValueError("invalid_prediction_population")
+            verified[participant] = rows
+        return verified
+
     def evaluate(self, token: str) -> dict[str, Any]:
         state = self.get(token)
         if not state["label_status"]["unlocked"]: raise ValueError("labels_locked")
-        labels = self._read(self._work(token) / "custodian" / "label-package.json")["rows"]
-        by_window = {x["window_id"]: x for x in labels if x["scored"]}
+        labels = self._read(self._work(token) / "custodian" / "label-package.json")
+        by_window = {x["window_id"]: x for x in labels["rows"] if x["scored"]}
         results = {}
-        for participant in ("active_candidate", "proposal"):
-            package = self._read(self._work(token) / "inference" / f"{participant}-predictions.json")
-            rows = package["prediction_rows"]
+        for participant, rows in self._verified_predictions(state, labels).items():
             y_true = [by_window[x["window_id"]]["true_class"] for x in rows]
             y_pred = [x["predicted_class"] for x in rows]
             results[participant] = self._metrics(y_true, y_pred, rows, by_window)
@@ -290,7 +342,10 @@ class BlindValidationService:
         metric_ids = ["benign_recall", "false_positive_rate", "attack_macro_recall", "attack_macro_f1", "episode_recall", "episode_precision", "abstention_rate"]
         differences = []
         for index, name in enumerate(metric_ids, 1):
-            av, pv = a[name], p[name]; delta = pv - av
+            av, pv = a[name], p[name]
+            if av is None or pv is None:
+                raise ValueError(f"not_estimable:{name}")
+            delta = pv - av
             differences.append({"schema_version": "blind_validation_difference_v1", "difference_id": f"bdiff-{index:02d}",
                 "dimension": name, "affected_sessions": [], "affected_classes": [], "affected_artifacts": ["active_prediction", "proposal_prediction"],
                 "active_value": av, "proposal_value": pv, "absolute_delta": delta,
@@ -304,10 +359,10 @@ class BlindValidationService:
             "card_deltas": [], "gap_deltas": [], "hypothesis_deltas": [],
         }
         value = {"schema_version": "blind_active_proposal_comparison_v1", "comparison_engine": "v0.4.5",
-                 "comparability": {"status": "comparable", "same_control_pack": True, "same_population": True,
-                     "same_input_manifest": True, "same_metric_contract": True, "same_class_contract": True,
-                     "same_warmup_policy": True, "same_scoring_policy": True, "equivalent_environment": True,
-                     "different_label_access": False},
+                 "comparability": {"status": "not_assessable", "same_control_pack": None, "same_population": None,
+                     "same_input_manifest": None, "same_metric_contract": None, "same_class_contract": None,
+                     "same_warmup_policy": None, "same_scoring_policy": None, "equivalent_environment": None,
+                     "different_label_access": None},
                  "active_candidate_id": ACTIVE_CANDIDATE, "proposal_id": PROPOSAL_ID, "metric_differences": differences,
                  "class_differences": self._class_differences(a, p), **structural,
                  "winner_selected": False, "hidden_weight_count": 0, "replacement_recommended": False,
@@ -354,6 +409,8 @@ class BlindValidationService:
 
     def update_review(self, review_id: str, *, completed_steps: list[str] | None = None, note: str | None = None) -> dict[str, Any]:
         value = self.review(review_id)
+        if value["status"] != "in_progress":
+            raise ValueError("review_closed")
         if completed_steps is not None:
             if not set(completed_steps).issubset(REVIEW_STEPS): raise ValueError("unknown_review_step")
             value["completed_steps"] = list(dict.fromkeys(completed_steps))
@@ -365,23 +422,30 @@ class BlindValidationService:
     def complete_review(self, review_id: str, decision: str, summary: str) -> dict[str, Any]:
         if decision not in DECISIONS: raise ValueError("invalid_blind_validation_decision")
         value = self.review(review_id); state = self.get(value["validation_token"])
+        if value["status"] != "in_progress" or state.get("final_decision"):
+            raise ValueError("review_closed")
+        if set(value["completed_steps"]) != set(REVIEW_STEPS):
+            raise ValueError("incomplete_review")
         all_gate = state["acceptance_result"]["all_mandatory_passed"]
+        differences = next((r.get("observed") for r in state["acceptance_result"]["results"]
+                            if r.get("name") == "unresolved_critical_differences"), None)
         if decision == "passed_for_registration_review" and (not all_gate or value["review_independence_status"] != "independent_human_review"):
             raise ValueError("independent_human_review_required")
         if "<" in summary or ">" in summary or not summary.strip(): raise ValueError("invalid_reviewer_summary")
-        value.update({"status": "completed", "completed_steps": REVIEW_STEPS, "decision": {
+        value.update({"status": "completed", "decision": {
             "schema_version": "blind_validation_review_decision_v1", "proposal_id": PROPOSAL_ID,
             "control_pack_id": state["control_pack"]["control_pack_id"], "validation_lineage_id": state["validation_lineage_id"],
             "decision": decision, "independence_status": value["review_independence_status"],
             "mandatory_gate_results": state["acceptance_result"]["results"],
             "failed_gate_ids": [x["criterion_id"] for x in state["acceptance_result"]["results"] if x["status"] == "failed"],
-            "invalidated_gate_ids": [], "unresolved_critical_differences": 0, "reviewer_summary": summary,
+            "invalidated_gate_ids": [], "unresolved_critical_differences": differences, "reviewer_summary": summary,
             "limitations": state["limitations"], "no_candidate_registration": True, "no_active_candidate_change": True,
             "no_external_validation_claim": True, "no_production_decision": True,
             "next_allowed_action": "perform_independent_human_review" if decision == "needs_independent_human_review" else "close_proposal"},
             "version": value["version"] + 1, "updated_at": now()})
-        self._save_review(value, "complete")
-        state["final_decision"] = value["decision"]; state["status"] = "completed"; self._save(state); return value
+        state.update(final_decision=value["decision"], status="completed", updated_at=now())
+        self._save_review(value, "complete", state)
+        return value
 
     def export(self, token: str) -> dict[str, Any]:
         state = self.get(token)
@@ -398,23 +462,29 @@ class BlindValidationService:
         safe_token(review_id)
         with self.db.connect() as con: row = con.execute("SELECT payload_json FROM blind_validation_reviews WHERE id=?", (review_id,)).fetchone()
         if not row: raise KeyError(review_id)
-        return json.loads(row[0])
+        review = json.loads(row[0])
+        if (review.get("decision") or {}).get("decision") == "passed_for_registration_review":
+            review["historical_decision"] = review["decision"]
+            review["decision"] = None
+        return review
 
     def get(self, token: str) -> dict[str, Any]:
         safe_token(token)
         with self.db.connect() as con: row = con.execute("SELECT payload_json FROM blind_validations WHERE token=?", (token,)).fetchone()
         if not row: raise KeyError(token)
-        return json.loads(row[0])
+        return self._current_acceptance(json.loads(row[0]))
 
     def list(self) -> list[dict[str, Any]]:
         with self.db.connect() as con: rows = con.execute("SELECT payload_json FROM blind_validations ORDER BY created_at DESC").fetchall()
-        return [json.loads(x[0]) for x in rows]
+        return [self._current_acceptance(json.loads(x[0])) for x in rows]
 
     def _run(self, token: str, participant: str, *, interrupt: bool = False, recovery_of: str | None = None) -> dict[str, Any]:
         state = self.get(token)
         if state["label_status"]["unlocked"]:
             state["post_unlock_official_inference_count"] += 1; self._save(state); raise ValueError("official_inference_after_label_unlock_forbidden")
         if not state["prediction_plan"]["frozen"]: raise ValueError("prediction_plan_not_frozen")
+        if (state.get("blindness_gate") or {}).get("status") != "passed":
+            raise ValueError("blindness_gate_required")
         if participant not in {"active_candidate", "proposal"}: raise ValueError("participant_not_allowlisted")
         execution_id = "binf-" + uuid.uuid4().hex
         inputs = self._read(self._work(token) / "inference" / "input-package.json")
@@ -429,7 +499,7 @@ class BlindValidationService:
             self._replace_run(state, record); self._save(state); return record
         artifact, artifact_sha, semantic_sha = self._artifact(participant)
         frame = pd.DataFrame([x["features"] for x in scored], columns=inputs["feature_order"])
-        model = joblib.load(artifact)
+        model = load_verified(artifact, artifact_sha, frame)
         if participant == "active_candidate":
             probabilities, _, _ = joint_probabilities(model, frame)
             predictions = np.asarray(CLASSES)[np.argmax(probabilities, axis=1)]
@@ -506,8 +576,8 @@ class BlindValidationService:
                    "class_counts": dict(counts), "scenario_counts": {"opaque_variants": 24}, "benign_variant_counts": {"variants": 4},
                    "attack_variant_counts": {"variants": 20}, "duration_distribution": {"seconds_per_session": 540},
                    "group_keys": sessions, "seed_commitments": seeds, "contains_real_data": False, "contains_personal_data": False,
-                   "contains_external_organization_data": False, "overlaps_training_data": False, "overlaps_calibration_data": False,
-                   "overlaps_development_validation": False, "overlaps_internal_screening": False, "overlaps_previous_blind_sets": False,
+                   "contains_external_organization_data": False, "overlaps_training_data": None, "overlaps_calibration_data": None,
+                   "overlaps_development_validation": None, "overlaps_internal_screening": None, "overlaps_previous_blind_sets": None,
                    "blind_labels": True, "frozen": True, "runtime_only": True, "separate_license_required": True, "distribution_allowed": False,
                    "limitations": ["Синтетический контрольный набор на уровне признаков.", "Не является сетевым трафиком организации."]}
         return input_core, label_core, catalog
@@ -557,6 +627,8 @@ class BlindValidationService:
 
     @staticmethod
     def _metrics(y_true: list[str], y_pred: list[str], rows: list[dict], labels: dict[str, dict]) -> dict[str, Any]:
+        if not y_true or set(y_true) != set(CLASSES):
+            raise ValueError("not_estimable:missing_classes")
         precision, recall, f1, support = precision_recall_fscore_support(y_true, y_pred, labels=CLASSES, zero_division=0)
         class_metrics = [{"class": name, "precision": float(precision[i]), "recall": float(recall[i]), "f1": float(f1[i]), "support": int(support[i])} for i, name in enumerate(CLASSES)]
         benign_mask = np.asarray(y_true) == "benign"; attack_mask = ~benign_mask; pred = np.asarray(y_pred); truth = np.asarray(y_true)
@@ -573,8 +645,8 @@ class BlindValidationService:
         return {"benign_recall": float(recall[0]), "false_positive_rate": float(np.mean(pred[benign_mask] != "benign")),
                 "attack_macro_recall": float(np.mean(recall[1:])), "attack_macro_f1": float(f1_score(truth[attack_mask], pred[attack_mask], labels=CLASSES[1:], average="macro", zero_division=0)),
                 "worst_attack_recall": float(min(recall[1:])), "accuracy": float(np.mean(truth == pred)), "class_metrics": class_metrics,
-                "confusion_matrix": confusion_matrix(y_true, y_pred, labels=CLASSES).tolist(), "episode_recall": episode_correct / attack_episodes,
-                "episode_precision": episode_correct / predicted_attack if predicted_attack else 1.0,
+                "confusion_matrix": confusion_matrix(y_true, y_pred, labels=CLASSES).tolist(), "episode_recall": episode_correct / attack_episodes if attack_episodes else None,
+                "episode_precision": episode_correct / predicted_attack if predicted_attack else None,
                 "first_detection_delay_seconds": float(np.mean([x for x in delays if x is not None])) if any(x is not None for x in delays) else None,
                 "abstention_count": sum(x["abstained"] for x in rows), "abstention_rate": 0.0,
                 "missing_prediction_count": 0, "duplicate_prediction_count": 0, "invalid_prediction_count": 0,
@@ -585,22 +657,58 @@ class BlindValidationService:
         by_a = {x["class"]: x for x in a["class_metrics"]}; by_p = {x["class"]: x for x in p["class_metrics"]}
         return [{"class": name, "active": by_a[name], "proposal": by_p[name], "recall_delta": by_p[name]["recall"] - by_a[name]["recall"]} for name in CLASSES]
 
+    def _current_acceptance(self, state: dict[str, Any]) -> dict[str, Any]:
+        # Прежняя версия выдавала passed без сравнения с реестром независимых наборов.
+        for key in ("overlap_assessment", "blindness_gate"):
+            if (state.get(key) or {}).get("status") == "passed":
+                state["historical_" + key] = state[key]
+                state[key] = {"status": "not_assessable", "checks": []}
+        previous = state.get("acceptance_result")
+        if previous is not None:
+            current = self._acceptance(state)
+            if current != previous:
+                state.setdefault("historical_acceptance_result", previous)
+            state["acceptance_result"] = current
+        if (state.get("final_decision") or {}).get("decision") == "passed_for_registration_review":
+            state["historical_decision"] = state["final_decision"]
+            state["final_decision"] = None
+            state["status"] = "overlap_unverified"
+        return state
+
     def _acceptance(self, state: dict[str, Any]) -> dict[str, Any]:
-        a = state["evaluation"]["participants"]["active_candidate"]; p = state["evaluation"]["participants"]["proposal"]
-        observed = [True, True, True, True, True, True, True, "comparable", a["benign_recall"], p["benign_recall"],
-                    a["false_positive_rate"], p["false_positive_rate"], a["attack_macro_recall"], p["attack_macro_recall"],
-                    a["attack_macro_f1"], p["attack_macro_f1"], a["worst_attack_recall"], p["worst_attack_recall"],
-                    a["missing_prediction_count"] + p["missing_prediction_count"], a["duplicate_prediction_count"] + p["duplicate_prediction_count"],
-                    a["invalid_prediction_count"] + p["invalid_prediction_count"], 0, True, True]
+        # Только наблюдаемые значения. Отсутствие внешних журналов не доказывает
+        # независимость, неизменность реестра, сопоставимость или соблюдение порядка.
+        definition = self.acceptance_definition()
+        participants = (state.get("evaluation") or {}).get("participants", {})
+        observed = {}
+        for prefix, participant in (("active", "active_candidate"), ("proposal", "proposal")):
+            metrics = participants.get(participant, {})
+            for name in ("benign_recall", "attack_macro_recall", "attack_macro_f1", "worst_attack_recall"):
+                observed[f"{prefix}_{name}"] = metrics.get(name)
+            observed[f"{prefix}_fpr"] = metrics.get("false_positive_rate")
+        for kind in ("missing", "duplicate", "invalid"):
+            counts = [participants.get(p, {}).get(f"{kind}_prediction_count") for p in ("active_candidate", "proposal")]
+            if all(type(n) is int and n >= 0 for n in counts):
+                observed[f"{kind}_predictions"] = sum(counts)
+        if state.get("post_unlock_official_inference_count"):
+            observed["no_post_unlock_inference"] = False
+        for key, name in (("overlap_assessment", "overlap_gate_passed"), ("blindness_gate", "blindness_gate_passed")):
+            if (state.get(key) or {}).get("status") == "failed":
+                observed[name] = False
         results = []
-        for criterion, value in zip(state["acceptance_definition"]["criteria"], observed):
+        for criterion in definition["criteria"]:
+            value = observed.get(criterion["name"])
             op, threshold = criterion["operator"], criterion["threshold"]
-            passed = value is threshold if op == "boolean" else value == threshold if op == "equals" else value >= threshold if op == "minimum" else value <= threshold
+            status = "not_assessable"
+            if value is not None:
+                passed = value is threshold if op == "boolean" else value == threshold if op == "equals" else value >= threshold if op == "minimum" else value <= threshold
+                status = "passed" if passed else "failed"
             results.append({"criterion_id": criterion["criterion_id"], "name": criterion["name"], "mandatory": True,
-                            "threshold": threshold, "observed": value, "status": "passed" if passed else "failed"})
-        return {"schema_version": "blind_acceptance_gate_result_v1", "gate_id": state["acceptance_definition"]["gate_id"],
+                            "threshold": threshold, "observed": value, "status": status})
+        return {"schema_version": "blind_acceptance_gate_result_v1", "gate_id": definition["gate_id"],
                 "results": results, "passed_count": sum(x["status"] == "passed" for x in results),
-                "failed_count": sum(x["status"] == "failed" for x in results), "not_assessable_count": 0,
+                "failed_count": sum(x["status"] == "failed" for x in results),
+                "not_assessable_count": sum(x["status"] == "not_assessable" for x in results),
                 "invalidated_count": 0, "all_mandatory_passed": all(x["status"] == "passed" for x in results),
                 "hidden_weight_count": 0, "winner_selected": False}
 
@@ -632,10 +740,23 @@ class BlindValidationService:
             con.execute("INSERT INTO blind_validations VALUES(?,?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET status=excluded.status,payload_json=excluded.payload_json,updated_at=excluded.updated_at",
                         (state["validation_token"], state["validation_lineage_id"], state["status"], json.dumps(state, ensure_ascii=False, sort_keys=True), state.get("created_at", now()), state["updated_at"]))
 
-    def _save_review(self, value: dict[str, Any], action: str) -> None:
+    def _save_review(self, value: dict[str, Any], action: str, state: dict | None = None) -> None:
         with self.db.connect() as con:
-            con.execute("UPDATE blind_validation_reviews SET version=?,status=?,payload_json=?,updated_at=? WHERE id=?",
-                        (value["version"], value["status"], json.dumps(value, ensure_ascii=False, sort_keys=True), value["updated_at"], value["review_id"]))
+            updated = con.execute(
+                "UPDATE blind_validation_reviews SET version=?,status=?,payload_json=?,updated_at=? "
+                "WHERE id=? AND status='in_progress' AND version=?",
+                (value["version"], value["status"], json.dumps(value, ensure_ascii=False, sort_keys=True),
+                 value["updated_at"], value["review_id"], value["version"] - 1))
+            if updated.rowcount != 1:
+                raise ValueError("review_conflict")
+            if state is not None:
+                saved = con.execute(
+                    "UPDATE blind_validations SET status=?,payload_json=?,updated_at=? "
+                    "WHERE token=? AND status != 'completed'",
+                    (state["status"], json.dumps(state, ensure_ascii=False, sort_keys=True),
+                     state["updated_at"], state["validation_token"]))
+                if saved.rowcount != 1:
+                    raise ValueError("review_conflict")
             con.execute("INSERT INTO blind_validation_review_versions(review_id,version,occurred_at,action,payload_json) VALUES(?,?,?,?,?)",
                         (value["review_id"], value["version"], now(), action, json.dumps(value, ensure_ascii=False, sort_keys=True)))
 
@@ -661,7 +782,18 @@ class BlindValidationService:
         if not evidence.is_file(): return
         state = self._read(evidence).get("state")
         if not state: return
+        state = self._current_acceptance(state)
         with self.db.connect() as con:
+            # Решение и заметки оператора относятся к исходному токену.
+            # Повторный импорт той же линии не должен отвязывать рецензию.
+            con.execute("BEGIN IMMEDIATE")
+            reviewed = con.execute("""
+                SELECT 1 FROM blind_validations v
+                JOIN blind_validation_reviews r ON r.validation_token=v.token
+                WHERE v.lineage_id=? OR v.token=?
+            """, (state["validation_lineage_id"], state["validation_token"])).fetchone()
+            if reviewed:
+                return
             con.execute("DELETE FROM blind_validations WHERE lineage_id=? AND token<>?", (state["validation_lineage_id"], state["validation_token"]))
-            con.execute("INSERT INTO blind_validations VALUES(?,?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET status=excluded.status,payload_json=excluded.payload_json,updated_at=excluded.updated_at",
+            con.execute("INSERT INTO blind_validations VALUES(?,?,?,?,?,?) ON CONFLICT(token) DO NOTHING",
                         (state["validation_token"], state["validation_lineage_id"], state["status"], json.dumps(state, ensure_ascii=False, sort_keys=True), state["created_at"], state["updated_at"]))

@@ -5,12 +5,12 @@ import math
 import statistics
 from collections import Counter
 from copy import deepcopy
-from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
 from .contracts import CONTRACT_ROOT, ContractError, canonical_digest, load_json, validate_json_schema_instance
-from .telemetry import assert_no_ground_truth_leakage, verify_digest, with_digest
+from .telemetry import assert_no_ground_truth_leakage, validate_observation_bundle, verify_digest, with_digest
+from .evidence import parse_time
 from .context import NETWORK_CONTEXT_FEATURES, network_context_feature_values
 from .graph import GRAPH_FEATURES, graph_feature_values
 
@@ -40,7 +40,7 @@ def _schema_digest(group_id: str) -> str:
 
 
 def _time(value: str) -> float:
-    return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+    return parse_time(value).timestamp()
 
 
 def _mean(values: list[float]) -> float:
@@ -131,7 +131,11 @@ def legacy_network_group(observation: dict[str, Any], events: list[dict[str, Any
 def network_context_group(observation: dict[str, Any], events: list[dict[str, Any]], historical_events: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     rows = [row for row in events if row["event_type"] == "network.flow"]
     if not rows: return _unavailable("network_context_v1", observation, "UNAVAILABLE_TELEMETRY", "Нет событий network.flow.")
-    return _group("network_context_v1", observation, rows, NETWORK_CONTEXT_FEATURES, network_context_feature_values(events, historical_events))
+    values = network_context_feature_values(events, historical_events)
+    missing = [{"feature_name": name, "status": "INSUFFICIENT_DATA", "reason": "Нет известных исходов соединений."}
+               for name, value in values.items() if value is None]
+    return _group("network_context_v1", observation, rows, NETWORK_CONTEXT_FEATURES,
+                  {name: value for name, value in values.items() if value is not None}, missing=missing)
 
 
 def interaction_graph_group(observation: dict[str, Any], events: list[dict[str, Any]], graph: dict[str, Any] | None = None, previous_graph: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -170,12 +174,20 @@ def validate_feature_bundle(value: dict[str, Any]) -> dict[str, Any]:
     validate_json_schema_instance("feature_bundle_v1.schema.json", value); assert_no_ground_truth_leakage(value); verify_digest(value)
     groups = value["groups"]
     if len({group["group_id"] for group in groups}) != len(groups): raise ContractError("duplicate feature group")
-    for group in groups: validate_feature_group(group)
+    observation = value["observation_ref"]
+    for group in groups:
+        validate_feature_group(group)
+        origin = group["provenance"]
+        if (origin["observation_bundle_id"] != observation["bundle_id"]
+                or origin["observation_digest"] != observation["canonical_digest"]):
+            raise ContractError("feature group observation provenance mismatch")
     return value
 
 
 def build_feature_bundle(observation: dict[str, Any], events: list[dict[str, Any]], *, legacy_values: list[float] | None = None, historical_events: list[dict[str, Any]] | None = None, interaction_graph: dict[str, Any] | None = None, previous_graph: dict[str, Any] | None = None) -> dict[str, Any]:
-    assert_no_ground_truth_leakage(observation); assert_no_ground_truth_leakage(events)
+    if not events:
+        raise ContractError("feature bundle requires observation events")
+    validate_observation_bundle(observation, events=events)
     groups = [temporal_features(observation, events), authentication_features(observation, events), http_features(observation, events), dns_features(observation, events), legacy_network_group(observation, events, legacy_values), network_context_group(observation, events, historical_events), interaction_graph_group(observation, events, interaction_graph, previous_graph)]
     registry = validate_feature_provider_registry(load_feature_provider_registry())
     missing = [{"group_id": group["group_id"], "status": group["status"], "reason": group["missing_data"][0]["reason"] if group["missing_data"] else "Группа недоступна."} for group in groups if group["status"] != "AVAILABLE"]

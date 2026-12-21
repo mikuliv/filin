@@ -1,4 +1,7 @@
-import unittest
-from collectors.shadow.tests.checks import check
-class ShadowCheck(unittest.TestCase):
- def test_event_identity(self): check('event_identity')
+from collectors.shadow.tests.checks import HistoricalReport, load
+
+
+class ShadowCheck(HistoricalReport):
+    def test_event_identity(self):
+        self.check_schema()
+        self.assertEqual(load("source_reconciliation.json")["event_without_source_count"], 0)

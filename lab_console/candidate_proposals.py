@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import joblib
+from ml.experiments.v0_3_15_4.model_integrity import load_verified
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -105,9 +106,13 @@ class CandidateProposalService:
 
     def leakage_assessment(self) -> dict[str, Any]:
         names = ["file_sha", "semantic_sha", "session_id", "capture_id", "scenario_instance_id", "event_id", "exact_row", "normalized_row", "derived_copy", "temporal_sequence", "role_exclusivity", "oracle_and_blind_label_access"]
-        checks = [{"check_id": f"leak-{i:02d}", "check_type": name, "status": "passed", "overlap_count": 0, "error_code": None} for i, name in enumerate(names, 1)]
-        return {"schema_version": "leakage_assessment_v1", "assessment_id": "leakage-v046-r1", "status": "passed", "checks": checks,
-                "test_oracle_access_count": 0, "blind_label_access_count": 0, "screening_label_access_before_freeze_count": 0, "warning_treated_as_passed": False}
+        # При отсутствии независимого журнала доступа нельзя подтвердить изоляцию.
+        checks = [{"check_id": f"leak-{i:02d}", "check_type": name, "status": "not_assessable",
+                   "overlap_count": None, "error_code": "evidence_required"} for i, name in enumerate(names, 1)]
+        return {"schema_version": "leakage_assessment_v1", "assessment_id": "leakage-v046-r1",
+                "status": "not_assessable", "checks": checks, "test_oracle_access_count": None,
+                "blind_label_access_count": None, "screening_label_access_before_freeze_count": None,
+                "warning_treated_as_passed": False}
 
     def recipes(self) -> list[dict[str, Any]]:
         core = {"schema_version": "training_recipe_descriptor_v1", "recipe_id": "hgb-multiclass-v046-r1", "recipe_version": 1,
@@ -198,7 +203,10 @@ class CandidateProposalService:
             self.db.audit("proposal_training_interrupted", execution_id, "success", {"proposal_token": token}); return record
         try:
             result = self._fit_once(token, execution_id, recipe, split)
-            record.update({"status": "completed", "completed_at": now(), **result}); self._save_training(record)
+            record.update({"status": "completed", "completed_at": now(), **result})
+            self._save_training(record)
+            if record["status"] == "cancelled":
+                return record
             p["training_run_bindings"].append(execution_id); p["proposal_status"] = "training_completed"; p["model_artifact_sha256"] = result["artifact_byte_sha256"]; p["model_semantic_sha256"] = result["model_semantic_sha256"]
             self._save_proposal(p); self.db.audit("proposal_training_completed", execution_id, "success", {"proposal_token": token, "model_semantic_sha256": result["model_semantic_sha256"]})
         except Exception as exc:
@@ -209,7 +217,19 @@ class CandidateProposalService:
         runs = self.training_runs(token)
         active = next((x for x in reversed(runs) if x["status"] in {"planned", "queued", "running", "interrupted"}), None)
         if not active: raise ValueError("no_cancellable_training")
-        active["status"] = "cancelled"; active["cancelled_at"] = now(); self._save_training(active); return active
+        # Вычисление внутри процесса нельзя безопасно прервать посреди fit.
+        previous = active["status"]
+        if previous == "running":
+            active.update(status="cancel_requested", cancel_requested_at=now())
+        else:
+            active.update(status="cancelled", cancelled_at=now())
+        with self.db.connect() as con:
+            updated = con.execute(
+                "UPDATE proposal_training_runs SET status=?, payload_json=?, updated_at=? WHERE execution_id=? AND status=?",
+                (active["status"], json.dumps(active, ensure_ascii=False), now(), active["training_execution_id"], previous))
+            if updated.rowcount != 1:
+                raise ValueError("training_state_changed")
+        return active
 
     def recover_training(self, token: str, execution_id: str, action: str) -> dict[str, Any]:
         run = self._training(execution_id)
@@ -244,9 +264,20 @@ class CandidateProposalService:
         self._write_metadata(token, "screening-unlock.json", unlock); self.db.audit("candidate_proposal_frozen", token, "success", {"manifest_sha256": p["proposal_manifest_sha256"]}); return p
 
     def compatibility(self, token: str) -> dict[str, Any]:
-        p = self.get(token)
-        dimensions = {name: "passed" for name in ["feature_contract", "feature_order", "class_contract", "class_labels", "threshold_semantics", "input_schema", "output_schema", "abstention_semantics", "metric_contract", "preprocessing", "missing_value_policy", "event_contract", "reconstruction_contract"]}
-        return {"schema_version": "proposal_compatibility_assessment_v1", "proposal_token": token, "active_candidate_id": ACTIVE_CANDIDATE, "status": "compatible", "dimensions": dimensions, "direct_pairwise_comparison_allowed": True}
+        return self._compatibility(self.get(token))
+
+    @staticmethod
+    def _compatibility(p: dict[str, Any]) -> dict[str, Any]:
+        dimensions = {name: "not_assessable" for name in ["feature_contract", "feature_order", "class_contract", "class_labels", "threshold_semantics", "input_schema", "output_schema", "abstention_semantics", "metric_contract", "preprocessing", "missing_value_policy", "event_contract", "reconstruction_contract"]}
+        checks = {
+            "feature_contract": p["feature_contract"] == "network_features_v2" and p["feature_contract_sha256"] == FEATURE_SHA,
+            "class_contract": p["class_contract"] == "network_classes_v2",
+            "threshold_semantics": p["threshold_contract"] == "argmax_multiclass_v046_r1",
+        }
+        for name, valid in checks.items():
+            dimensions[name] = "passed" if valid else "failed"
+        status = "incompatible" if not all(checks.values()) else "not_assessable"
+        return {"schema_version": "proposal_compatibility_assessment_v1", "proposal_token": p["proposal_token"], "active_candidate_id": ACTIVE_CANDIDATE, "status": status, "dimensions": dimensions, "direct_pairwise_comparison_allowed": False}
 
     def screen(self, token: str) -> dict[str, Any]:
         p = self.get(token)
@@ -261,11 +292,13 @@ class CandidateProposalService:
         truth = np.asarray([label_by_key[(x["session_id"], x["scored_window_index"])] for x in rows])
         features = self._feature_order(); frame = pd.DataFrame([x["features"] for x in rows], columns=features)
         proposal_run = [x for x in self.training_runs(token) if x["status"] == "completed"][-1]
-        proposal_model = joblib.load(self.proposals_dir / token / "artifacts" / f"{proposal_run['training_execution_id']}.joblib")
+        if proposal_run["artifact_byte_sha256"] != p["model_artifact_sha256"]:
+            raise ValueError("proposal_artifact_mismatch")
+        path = self.proposals_dir / token / "artifacts" / f"{proposal_run['training_execution_id']}.joblib"
+        proposal_model = load_verified(path, p["model_artifact_sha256"], frame)
         proposal_pred = proposal_model.predict(frame)
         active_path = ROOT / "runtime" / "v0_3_15_4" / "v03154_candidate.joblib"
-        if _sha(active_path) != ACTIVE_ARTIFACT_SHA: raise ValueError("active_artifact_sha_mismatch")
-        active_bundle = joblib.load(active_path); active_prob, _, _ = joint_probabilities(active_bundle, frame); active_pred = np.asarray(CLASSES)[np.argmax(active_prob, axis=1)]
+        active_bundle = load_verified(active_path, ACTIVE_ARTIFACT_SHA, frame); active_prob, _, _ = joint_probabilities(active_bundle, frame); active_pred = np.asarray(CLASSES)[np.argmax(active_prob, axis=1)]
         proposal_metrics, active_metrics = metrics(truth, proposal_pred), metrics(truth, active_pred)
         result = {"schema_version": "internal_screening_result_v1", "screening_id": "screen-" + digest({"proposal": p["proposal_semantic_sha256"], "pack": commitment["sealed_audit_sha256"]})[:24],
                   "proposal_token": token, "proposal_frozen_before_screening": True, "screening_pack_sha256": commitment["sealed_audit_sha256"], "row_count": len(rows),
@@ -278,6 +311,8 @@ class CandidateProposalService:
         p = self.get(token)
         if p["screening_status"] != "completed": raise ValueError("comparison_requires_screening")
         compatibility = self.compatibility(token)
+        if not compatibility["direct_pairwise_comparison_allowed"]:
+            raise ValueError("compatibility_unverified")
         left, right = p["screening"]["active_candidate_metrics"], p["screening"]["proposal_metrics"]
         metric_deltas = []
         for name in ["accuracy", "benign_recall", "fpr", "attack_macro_recall", "attack_macro_f1", "worst_attack_recall"]:
@@ -296,26 +331,53 @@ class CandidateProposalService:
     def gate(self, token: str, *, manual_review_completed: bool | None = None) -> dict[str, Any]:
         p = self.get(token)
         if p["comparison_status"] != "completed": raise ValueError("gate_requires_comparison")
+        result = self._assess(p, bool(manual_review_completed))
+        p["gate_result"] = result
+        if not manual_review_completed:
+            p["admission_status"] = "review_pending"
+            p["proposal_status"] = "review_pending"
+        self._save_proposal(p)
+        self._write_metadata(token, "admission-gate.json", result)
+        return result
+
+    def _assess(self, p: dict[str, Any], manual_review_completed: bool) -> dict[str, Any]:
+        token = p["proposal_token"]
         m = p["screening"]["proposal_metrics"]
-        observed = {"provenance_complete": True, "leakage_gate_passed": True, "recipe_frozen_before_training": True, "split_frozen_before_training": True,
-                    "reproducibility_passed": p["reproducibility_assessment"]["passed"], "artifact_integrity_passed": True, "contract_compatibility_passed": self.compatibility(token)["status"] == "compatible",
+        compatibility = self._compatibility(p)["status"]
+        observed = {"provenance_complete": None, "leakage_gate_passed": None, "recipe_frozen_before_training": None, "split_frozen_before_training": None,
+                    "reproducibility_passed": p["reproducibility_assessment"]["passed"], "artifact_integrity_passed": None, "contract_compatibility_passed": None if compatibility == "not_assessable" else compatibility == "compatible",
                     "no_missing_predictions": p["screening"]["missing_prediction_count"] == 0, "no_invalid_predictions": p["screening"]["invalid_prediction_count"] == 0,
-                    "abstention_semantics_compatible": True, "benign_recall": m["benign_recall"], "false_positive_rate": m["fpr"], "attack_macro_recall": m["attack_macro_recall"],
-                    "worst_attack_recall": m["worst_attack_recall"], "reconstruction_compatible": True, "comparison_rebuild_deterministic": True,
-                    "no_unresolved_critical_difference": True, "model_license_recorded": p["license_status"] == "separate_license_required",
-                    "manual_review_completed": bool(manual_review_completed), "no_candidate_registry_mutation": True}
+                    "abstention_semantics_compatible": None, "benign_recall": m["benign_recall"], "false_positive_rate": m["fpr"], "attack_macro_recall": m["attack_macro_recall"],
+                    "worst_attack_recall": m["worst_attack_recall"], "reconstruction_compatible": None, "comparison_rebuild_deterministic": None,
+                    "no_unresolved_critical_difference": None, "model_license_recorded": p["license_status"] == "separate_license_required",
+                    "manual_review_completed": bool(manual_review_completed), "no_candidate_registry_mutation": None}
         results = []
         for item in self.admission_criteria()["criteria"]:
             value = observed[item["name"]]; threshold = item["threshold"]
+            if value is None:
+                results.append({"criterion_id": item["criterion_id"], "name": item["name"], "mandatory": True,
+                                "observed": None, "threshold": threshold, "status": "not_assessable"})
+                continue
             passed = value is True if item["operator"] == "boolean" else value >= threshold if item["operator"] == "minimum" else value <= threshold
             results.append({"criterion_id": item["criterion_id"], "name": item["name"], "mandatory": True, "observed": value, "threshold": threshold, "status": "passed" if passed else "failed"})
         result = {"schema_version": "admission_gate_result_v1", "gate_id": "admission-v046-r1", "proposal_token": token, "results": results,
-                  "passed_count": sum(x["status"] == "passed" for x in results), "failed_count": sum(x["status"] == "failed" for x in results), "not_assessable_count": 0,
+                  "passed_count": sum(x["status"] == "passed" for x in results), "failed_count": sum(x["status"] == "failed" for x in results), "not_assessable_count": sum(x["status"] == "not_assessable" for x in results),
                   "all_mandatory_passed": all(x["status"] == "passed" for x in results), "hidden_weight_count": 0, "winner_score": None}
-        p["gate_result"] = result
-        if not manual_review_completed:
-            p["admission_status"] = "review_pending"; p["proposal_status"] = "review_pending"
-        self._save_proposal(p); self._write_metadata(token, "admission-gate.json", result); return result
+        return result
+
+    def _current_admission(self, proposal: dict[str, Any]) -> dict[str, Any]:
+        # Старые БД и импортированные отчёты содержат допуск по прежним правилам.
+        if proposal.get("comparison"):
+            proposal["comparison"]["compatibility"] = self._compatibility(proposal)
+        prior = proposal.get("gate_result") or {}
+        statuses = (proposal.get("admission_status"), proposal.get("proposal_status"))
+        if prior.get("all_mandatory_passed") or "admitted_to_separate_validation" in statuses:
+            proposal["historical_admission"] = {
+                "admission_status": statuses[0], "proposal_status": statuses[1], "gate_result": prior,
+            }
+            proposal["admission_status"] = proposal["proposal_status"] = "review_pending"
+            proposal["gate_result"] = self._assess(proposal, False) if proposal.get("comparison_status") == "completed" else None
+        return proposal
 
     def create_review(self, token: str) -> dict[str, Any]:
         p = self.get(token)
@@ -347,9 +409,11 @@ class CandidateProposalService:
         if next_allowed_action not in NEXT_ACTIONS: raise ValueError("invalid_next_allowed_action")
         if "<" in reviewer_summary or ">" in reviewer_summary or not reviewer_summary.strip(): raise ValueError("invalid_reviewer_summary")
         p = self.get(review["proposal_token"])
+        if set(review["completed_steps"]) != set(REVIEW_STEPS):
+            raise ValueError("review_steps_incomplete")
         final_gate = self.gate(p["proposal_token"], manual_review_completed=True)
         p["gate_result"] = final_gate
-        failed = [x["criterion_id"] for x in final_gate["results"] if x["status"] == "failed"]
+        failed = [x["criterion_id"] for x in final_gate["results"] if x["status"] != "passed"]
         if decision == "admitted_to_separate_validation" and failed: raise ValueError("mandatory_gate_failed")
         review.update({"status": "completed", "completed_steps": REVIEW_STEPS, "steps": [{"step_id": x, "completed": True} for x in REVIEW_STEPS],
                        "decision": {"schema_version": "candidate_proposal_review_decision_v1", "proposal_id": p["proposal_id"], "decision": decision,
@@ -369,13 +433,13 @@ class CandidateProposalService:
 
     def list(self) -> list[dict[str, Any]]:
         with self.db.connect() as con: rows = con.execute("SELECT payload_json FROM candidate_proposals ORDER BY created_at DESC").fetchall()
-        return [json.loads(x[0]) for x in rows]
+        return [self._current_admission(json.loads(x[0])) for x in rows]
 
     def get(self, token: str) -> dict[str, Any]:
         _safe(token, "proposal_token")
         with self.db.connect() as con: row = con.execute("SELECT payload_json FROM candidate_proposals WHERE token=?", (token,)).fetchone()
         if not row: raise KeyError("candidate_proposal_not_found")
-        return json.loads(row[0])
+        return self._current_admission(json.loads(row[0]))
 
     def training_runs(self, token: str) -> list[dict[str, Any]]:
         self.get(token)
@@ -386,7 +450,11 @@ class CandidateProposalService:
         _safe(review_id, "review_id")
         with self.db.connect() as con: row = con.execute("SELECT payload_json FROM candidate_proposal_reviews WHERE id=?", (review_id,)).fetchone()
         if not row: raise KeyError("candidate_proposal_review_not_found")
-        return json.loads(row[0])
+        review = json.loads(row[0])
+        if (review.get("decision") or {}).get("decision") == "admitted_to_separate_validation":
+            review["historical_decision"] = review["decision"]
+            review["decision"] = None
+        return review
 
     def _fit_once(self, token: str, execution_id: str, recipe: dict[str, Any], split: dict[str, Any]) -> dict[str, Any]:
         rows = [x for x in self._rows() if x["session_id"] in set(split["training_groups"])]
@@ -437,7 +505,20 @@ class CandidateProposalService:
 
     def _save_training(self, r: dict[str, Any]) -> None:
         stamp = now()
-        with self.db.connect() as con: con.execute("INSERT OR REPLACE INTO proposal_training_runs VALUES(?,?,?,?,?,?,?)", (r["training_execution_id"], r["proposal_token"], r["training_semantic_id"], r["status"], json.dumps(r, ensure_ascii=False, sort_keys=True), r.get("created_at", stamp), stamp))
+        with self.db.connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            row = con.execute("SELECT status,payload_json FROM proposal_training_runs WHERE execution_id=?",
+                              (r["training_execution_id"],)).fetchone()
+            if row and row["status"] == "cancel_requested":
+                # Расчёт вернулся. Его артефакт в предложение не включаем.
+                r.clear()
+                r.update(json.loads(row["payload_json"]), status="cancelled", cancelled_at=stamp,
+                         partial_artifact_accepted=False)
+            elif row and row["status"] in {"cancelled", "completed", "archived", "failed"}:
+                raise ValueError("training_already_final")
+            con.execute("INSERT OR REPLACE INTO proposal_training_runs VALUES(?,?,?,?,?,?,?)",
+                        (r["training_execution_id"], r["proposal_token"], r["training_semantic_id"], r["status"],
+                         json.dumps(r, ensure_ascii=False, sort_keys=True), r.get("created_at", stamp), stamp))
 
     def _training(self, execution_id: str) -> dict[str, Any]:
         _safe(execution_id, "execution_id")
@@ -463,13 +544,19 @@ class CandidateProposalService:
         report = ROOT / "ml" / "reports" / "v0_4_6"
         proposal_path, runs_path, review_path = report / "representative_proposal.json", report / "training_run_records.json", report / "manual_review.json"
         if not proposal_path.is_file(): return
-        proposal = json.loads(proposal_path.read_text(encoding="utf-8")); stamp = proposal.get("created_at") or "2026-07-28T00:00:00Z"
+        proposal = self._current_admission(json.loads(proposal_path.read_text(encoding="utf-8")))
+        stamp = proposal.get("created_at") or "2026-07-28T00:00:00Z"
         with self.db.connect() as con:
             # proposal_id is the stable lineage identity; proposal_token is an opaque
             # execution-local locator and may change when the official campaign is rebuilt.
+            if con.execute("""SELECT 1 FROM candidate_proposals p
+                    JOIN candidate_proposal_reviews r ON r.proposal_token=p.token
+                    WHERE p.proposal_id=? AND p.token<>?""",
+                    (proposal["proposal_id"], proposal["proposal_token"])).fetchone():
+                return
             con.execute("DELETE FROM candidate_proposals WHERE proposal_id=? AND token<>?", (proposal["proposal_id"], proposal["proposal_token"]))
             con.execute("""INSERT INTO candidate_proposals VALUES(?,?,?,?,?,?)
-                ON CONFLICT(token) DO UPDATE SET proposal_id=excluded.proposal_id,status=excluded.status,payload_json=excluded.payload_json,updated_at=excluded.updated_at""",
+                ON CONFLICT(token) DO NOTHING""",
                 (proposal["proposal_token"], proposal["proposal_id"], proposal["proposal_status"], json.dumps(proposal, ensure_ascii=False, sort_keys=True), stamp, stamp))
             if runs_path.is_file():
                 for run in json.loads(runs_path.read_text(encoding="utf-8")):

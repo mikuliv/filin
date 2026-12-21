@@ -1,0 +1,133 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка сетевой активности · S10</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#172e42;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:3vw}header{background:#102e43;color:white;padding:2rem;border-radius:12px}
+h1{font-size:clamp(23px,4vw,36px);line-height:1.2;margin:.6em 0}small{letter-spacing:.13em;color:#a6e7dc}
+b{display:inline-block;padding:.28rem .65rem;background:#20485d;border-radius:4px;margin:.2rem .25rem .2rem 0}
+section{margin:18px 0;background:white;border:1px solid #d2dfe7;border-radius:9px;padding:1.25rem;overflow:auto}
+h2{font-size:1.14rem;margin:0 0 .85rem;border-left:4px solid #08786d;padding-left:.65rem}
+.assumption h2{border-color:#9c5714}.unknown h2{border-color:#6a568b}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.91rem}
+td,th{padding:.6rem;vertical-align:top;border-bottom:1px solid #dce5eb;overflow-wrap:anywhere;min-width:6em}
+th{background:#f0f5f8;color:#304e61;font-size:.84rem}p,header{overflow-wrap:anywhere}svg{max-width:100%;height:auto}
+@media(max-width:600px){section,header{padding:.85rem}td,th{padding:.38rem}}
+@media print{body,header,b{background:white;color:black}main{padding:0}section{overflow:visible;padding:.4rem}
+td,th{min-width:0;font-size:9pt}tr,h2{break-inside:avoid}h2{break-after:avoid}small{color:black}}
+</style><main><header><small>ФИЛИН / АНАЛИЗ СОБЫТИЙ</small><h1>Проверка сетевой активности · S10</h1>
+<b>Кандидат</b><b>Рассмотрение · NEW</b><b>Серьёзность · UNKNOWN</b><b>Приоритет · UNKNOWN</b>
+<p>Ревизия 1 · — · internal</p><p>Наблюдений — 2. Отдельных последовательностей — 1. Расхождений по последовательностям — 0. До 40 строк на раздел. Многоточие обозначает сокращение. Полные данные в исходном JSON.</p></header>
+<section class=""><h2>Оценка последствий</h2>
+<table><thead>
+<tr><th>Вывод</th><th>Основание</th></tr>
+</thead><tbody>
+<tr><td>Серьёзность</td><td>Последствия не установлены</td></tr>
+<tr><td>Приоритет</td><td>Нет данных о срочности</td></tr>
+<tr><td>Поддержка гипотезы</td><td>UNKNOWN</td></tr>
+<tr><td>Достоверность</td><td>NOT_ASSESSED</td></tr>
+</tbody></table>
+</section>
+<section class=""><h2>Наблюдения · порядок отображения по ID</h2>
+<table><thead>
+<tr><th>Запись</th><th>Время события</th><th>Источник / часы</th><th>Событие</th><th>Сущности</th></tr>
+</thead><tbody>
+<tr><td>e1</td><td>2026-01-15T10:01:00Z</td><td>sensor / local</td><td>network.connection </td><td>node, session</td></tr>
+<tr><td>e2</td><td>2026-01-15T10:02:00Z</td><td>sensor / other</td><td>network.connection </td><td>node, session</td></tr>
+</tbody></table>
+</section>
+<section class=""><h2>Сущности</h2>
+<table><thead>
+<tr><th>ID</th><th>Тип</th><th>Значение</th><th>Область</th></tr>
+</thead><tbody>
+<tr><td>node</td><td>Host</td><td>host-a</td><td>demo / lab</td></tr>
+<tr><td>session</td><td>Session</td><td>session-1</td><td>demo / lab</td></tr>
+</tbody></table>
+</section>
+<section class=""><h2>Идентичность · вывод</h2>
+<table><thead>
+<tr><th>Запись</th><th>Сущность</th><th>Статус</th><th>Основания</th><th>Исключены</th></tr>
+</thead><tbody>
+<tr><td>e1</td><td>node</td><td>UNRESOLVED</td><td>—</td><td>—</td></tr>
+<tr><td>e1</td><td>session</td><td>UNRESOLVED</td><td>—</td><td>—</td></tr>
+<tr><td>e2</td><td>node</td><td>UNRESOLVED</td><td>—</td><td>—</td></tr>
+<tr><td>e2</td><td>session</td><td>UNRESOLVED</td><td>—</td><td>—</td></tr>
+</tbody></table>
+</section>
+<section class=""><h2>Установленные связи</h2>
+<svg role="img" aria-label="Первые связи, ID сокращены" viewBox="0 0 655 44" width="655" text-anchor="middle" fill="#143d51"><path d="M170 22h315" stroke="#69869b"/><rect x="215" y="7" width="224" height="30" fill="#e1f3f0"/><text x="85" y="27">e1</text><text x="327" y="27">SAME_SESSION →</text><text x="570" y="27">e2</text></svg>
+<table><thead>
+<tr><th>От</th><th>К</th><th>Отношение</th><th>Основание</th></tr>
+</thead><tbody>
+<tr><td>e1</td><td>e2</td><td>SAME_SESSION</td><td>session</td></tr>
+</tbody></table>
+</section>
+<section class="assumption"><h2>Предполагаемые связи</h2>
+Нет сведений
+</section>
+<section class="unknown"><h2>Неопределённый порядок</h2>
+<table><thead>
+<tr><th>От</th><th>К</th><th>Отношение</th><th>Основание</th></tr>
+</thead><tbody>
+<tr><td>e1</td><td>e2</td><td>UNKNOWN</td><td>no_clock_bound</td></tr>
+</tbody></table>
+</section>
+<section class=""><h2>Контекст · утверждения источников</h2>
+Нет сведений
+</section>
+<section class=""><h2>Оценки методов</h2>
+Нет сведений
+</section>
+<section class=""><h2>Свидетельства · происхождение</h2>
+<table><thead>
+<tr><th>ID</th><th>Зависит от</th></tr>
+</thead><tbody>
+<tr><td>e1</td><td>—</td></tr>
+<tr><td>e2</td><td>—</td></tr>
+</tbody></table>
+</section>
+<section class=""><h2>MITRE ATT&CK · предположения</h2>
+Нет сведений
+</section>
+<section class="unknown"><h2>Отсутствующие источники</h2>
+Нет сведений
+</section>
+<section class="assumption"><h2>Конкурирующие гипотезы</h2>
+<table><thead>
+<tr><th>Гипотеза</th><th>За</th><th>Против</th><th>Что уточнить</th></tr>
+</thead><tbody>
+<tr><td>Штатная операция или мониторинг · e1</td><td>—</td><td>—</td><td>План работ</td></tr>
+<tr><td>Необычная активность · e1</td><td>—</td><td>—</td><td>Журнал операций</td></tr>
+<tr><td>Ошибка конфигурации · e1</td><td>—</td><td>—</td><td>История изменений</td></tr>
+<tr><td>Недостаточно данных для объяснения · e1</td><td>—</td><td>—</td><td>Покрытие источников</td></tr>
+</tbody></table>
+</section>
+<section class=""><h2>История рассмотрения</h2>
+Нет сведений
+</section>
+<section class=""><h2>Ручная проверка</h2>
+<table><thead>
+<tr><th>Задача</th><th>Причина</th><th>Данные</th><th>Ожидаемый результат</th></tr>
+</thead><tbody>
+<tr><td>Сверить журналы</td><td>Непроверенные первичные данные</td><td>Исходные записи</td><td>Полнота наблюдений</td></tr>
+<tr><td>Уточнить владельца</td><td>Спорная принадлежность</td><td>Реестр активов</td><td>Привязка на момент события</td></tr>
+<tr><td>Проверить синхронизацию</td><td>Неясный порядок</td><td>Журнал часов</td><td>Граница ошибки</td></tr>
+</tbody></table>
+</section>
+<section class="unknown"><h2>Ограничения</h2>
+<table><thead>
+<tr><th>Условия интерпретации</th></tr>
+</thead><tbody>
+<tr><td>Порядок строк не доказывает причинность</td></tr>
+<tr><td>Контрольная сумма не удостоверяет источник</td></tr>
+<tr><td>Нет общей временной шкалы</td></tr>
+</tbody></table>
+</section>
+<section class=""><h2>Происхождение</h2>
+<table><thead>
+<tr><th>Схема</th><th>Алгоритм</th><th>Первичные данные</th><th>SHA-256 карточки</th></tr>
+</thead><tbody>
+<tr><td>incident_card_v1</td><td>C1-C3.1</td><td>MISSING_SOURCE</td><td>d8d62c0068f1084e3ac9255490ceb1f4d02933d3c62091efc01df1968f8b82d8</td></tr>
+</tbody></table>
+</section>
+</main></html>

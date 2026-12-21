@@ -1,4 +1,6 @@
-import unittest
-from collectors.shadow.tests.checks import check
-class ShadowCheck(unittest.TestCase):
- def test_event_privacy(self): check('event_privacy')
+from collectors.shadow.tests.checks import HistoricalReport
+
+
+class ShadowCheck(HistoricalReport):
+    def test_event_privacy(self):
+        self.check_schema()

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import hashlib
+import io
+from importlib.metadata import version
 import json
 import os
 import shutil
@@ -31,10 +34,22 @@ CLASSES = ["benign", "port_scan", "auth_failures", "web_probe", "low_rate_dos", 
 
 class OnlinePredictor:
     def __init__(self, artifact: Path):
-        repository_root = artifact.parents[3]
-        model_root = artifact.parents[2] / "models"
-        sys.path[:0] = [str(repository_root), str(model_root)]
-        self.bundle = joblib.load(artifact)
+        # Историческая запись network_features_v1 из candidate_registry_v1.json.
+        raw = artifact.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != "59d2cd75f3f09f5f8976fa2a56417ad10205986f696a3bef5a4fbaba52ff09b7":
+            raise ValueError("trial_artifact_integrity")
+        if version("scikit-learn") != "1.8.0":
+            raise ValueError("incompatible_sklearn_version_for_v0311")
+        model_root = str(Path(__file__).resolve().parents[2] / "ml/models")
+        sys.path.insert(0, model_root)
+        try:
+            self.bundle = joblib.load(io.BytesIO(raw))
+        finally:
+            sys.path.remove(model_root)
+        if (self.bundle["candidate_id"] != "v0311:19176acb401be2d4"
+                or self.bundle["feature_order"] != FEATURES
+                or self.bundle["classes"] != ["benign", *LEGACY_ATTACK_CLASSES]):
+            raise ValueError("trial_model_contract")
         parameters = self.bundle["decision_parameters"]
         self.policy = Policy(parameters["strong_probability"], parameters["strong_margin"], parameters["strong_benign_ceiling"], parameters["weak_probability"], parameters["weak_margin"], parameters["weak_benign_ceiling"], parameters["repetition"], parameters["pending_ttl"], parameters["ambiguity_margin"], 3, .80, .30)
         self.engines: dict[str, BurdenAwareDecisionEngine] = {}
@@ -45,6 +60,8 @@ class OnlinePredictor:
         if row_id in self.generated:
             raise RuntimeError("Повторный inference завершённого окна запрещён")
         matrix = pd.DataFrame([[features[name] for name in FEATURES]], columns=FEATURES)
+        if any(t.kind not in "iuf" for t in matrix.dtypes) or not np.isfinite(matrix.to_numpy()).all():
+            raise ValueError("invalid_trial_features")
         gate = aligned_probabilities(self.bundle["gate"], matrix, ["0", "1"])[:, 1]
         subtype = aligned_probabilities(self.bundle["subtype"], matrix, LEGACY_ATTACK_CLASSES)
         probabilities = calibrated_joint(self.bundle["gate_calibrator"], self.bundle["subtype_calibrator"], gate, subtype)[0]

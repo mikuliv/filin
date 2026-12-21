@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from copy import deepcopy
+
 from pathlib import Path
 from typing import Any
 
@@ -24,14 +26,15 @@ class SessionFeatureAdapter:
         zeek_dir: Path,
         session_token: str,
         causal_order: int,
+        *, window_duration_seconds: float,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         if not session_token:
             raise ContractError("session_token is required")
         previous = self._last_order.get(session_token, -1)
         if causal_order <= previous:
             raise ContractError("future or repeated causal order")
-        state = self._states.setdefault(session_token, AssetState(self._history_depth))
-        vector, provenance = extract(zeek_dir, state, session_token)
+        state = deepcopy(self._states.get(session_token)) or AssetState(self._history_depth)
+        vector, provenance = extract(zeek_dir, state, session_token, window_duration_seconds=window_duration_seconds)
         if list(vector) != list(FEATURES):
             raise ContractError("feature order differs from the frozen 51-feature contract")
         envelope = {
@@ -40,5 +43,6 @@ class SessionFeatureAdapter:
             "features": vector,
         }
         guard_feature_rows([envelope])
+        self._states[session_token] = state
         self._last_order[session_token] = causal_order
         return envelope, provenance

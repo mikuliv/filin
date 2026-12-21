@@ -1,4 +1,7 @@
-import unittest
-from collectors.shadow.tests.checks import check
-class ShadowCheck(unittest.TestCase):
- def test_schema_reject(self): check('schema_reject')
+from collectors.shadow.tests.checks import HistoricalReport
+
+
+class ShadowCheck(HistoricalReport):
+    def test_schema_reject(self):
+        self.check_schema()
+        self.check_delivery("schema_rejection")

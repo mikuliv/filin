@@ -3,7 +3,7 @@ from __future__ import annotations
 from collectors.shadow.event_model import generate
 
 
-def events(count: int = 8) -> list[dict]:
+def events(count: int = 8, *, alert: bool = False) -> list[dict]:
     records = []
     for index in range(count):
         records.append({
@@ -24,4 +24,13 @@ def events(count: int = 8) -> list[dict]:
             "dedup_key": f"fixture-{index}",
             "transition_reason": "fixture",
         })
+    if alert:
+        records[0].update(
+            primary_state="alert_emitted:beacon",
+            top_class="beacon",
+            benign_probability=.01,
+            conformal_set=["beacon"],
+            candidate_evidence=True,
+            strong_evidence=True,
+        )
     return generate(records, "a" * 64, "b" * 64)

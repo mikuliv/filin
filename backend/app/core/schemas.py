@@ -74,6 +74,6 @@ class RuleValidationRequest(BaseModel):
 class RuleValidationResult(BaseModel):
     rule_id: str
     status: Literal["approved", "needs_review", "rejected"]
-    matched_events: int
+    matched_events: int | None
     false_positive_notes: list[str]
     recommendation: str

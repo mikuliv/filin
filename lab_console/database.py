@@ -34,7 +34,10 @@ MIGRATIONS = (
     CREATE TABLE IF NOT EXISTS blind_validation_reviews(id TEXT PRIMARY KEY, validation_token TEXT NOT NULL, version INTEGER NOT NULL, status TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS blind_validation_review_versions(id INTEGER PRIMARY KEY AUTOINCREMENT, review_id TEXT NOT NULL, version INTEGER NOT NULL, occurred_at TEXT NOT NULL, action TEXT NOT NULL, payload_json TEXT NOT NULL, UNIQUE(review_id,version));
     CREATE INDEX IF NOT EXISTS idx_blind_validations_status ON blind_validations(status);
-    CREATE INDEX IF NOT EXISTS idx_blind_reviews_validation ON blind_validation_reviews(validation_token,status);""",
+    CREATE INDEX IF NOT EXISTS idx_blind_reviews_validation ON blind_validation_reviews(validation_token,status);""" +
+    """CREATE TABLE IF NOT EXISTS validation_drafts(
+        token TEXT PRIMARY KEY, payload TEXT NOT NULL
+    );""",
 )
 
 

@@ -6,6 +6,7 @@ from typing import Any
 from collections import Counter, defaultdict
 
 from .contracts import ContractError, canonical_digest, validate_json_schema_instance
+from .evidence import parse_time as _time
 from .telemetry import assert_no_ground_truth_leakage, validate_entity, verify_digest, with_digest
 
 
@@ -13,13 +14,6 @@ TRUST_LEVELS = {"DECLARED_HIGH_TRUST", "OBSERVED", "INFERRED", "EXTERNAL", "UNKN
 RESOLUTION_STATES = {"EXACT", "STRONG", "WEAK", "UNRESOLVED"}
 ORDERING_STATES = {"ON_TIME", "LATE_ACCEPTED", "TOO_LATE", "UNKNOWN_ORDER"}
 NETWORK_CONTEXT_FEATURES = ("unique_destination_hosts", "unique_destination_ports", "unique_destination_services", "source_fan_out", "destination_fan_in", "host_fan_out", "port_fan_out", "service_fan_out", "connection_success_ratio", "failed_connection_ratio", "repeated_target_ratio", "new_target_ratio", "one_to_many_ratio", "many_to_one_ratio", "endpoint_stability", "target_diversity", "source_diversity", "cross_window_recurrence", "historical_target_overlap")
-
-
-def _time(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    if parsed.tzinfo is None:
-        raise ContractError("context timestamps require timezone")
-    return parsed
 
 
 def build_stable_entity(entity_type: str, attributes: dict[str, Any], *, namespace: str, provenance_scope: str, valid_from: str | None = None, valid_to: str | None = None) -> dict[str, Any]:
@@ -34,10 +28,10 @@ def resolve_entities(left: dict[str, Any], right: dict[str, Any], *, left_namesp
     validate_entity(left); validate_entity(right)
     shared = sorted(set(shared_identifiers or []))
     reasons: list[str] = []
-    if left["entity_id"] == right["entity_id"]:
-        state = "EXACT"; reasons.append("canonical_identity_equal")
-    elif left_namespace != right_namespace or left["entity_type"] != right["entity_type"]:
+    if not left_namespace or left_namespace != right_namespace or left["entity_type"] != right["entity_type"]:
         state = "UNRESOLVED"; reasons.append("namespace_or_type_mismatch")
+    elif left["entity_id"] == right["entity_id"]:
+        state = "EXACT"; reasons.append("canonical_identity_equal")
     elif shared and temporal_overlap:
         state = "STRONG"; reasons.append("shared_identifier_with_temporal_overlap")
     elif shared:
@@ -68,11 +62,11 @@ def resolve_entity_references(
     """
     refs = sorted(set(provenance_refs))
     reasons: list[str] = []
-    if left_type != right_type:
+    if not left_type or left_type == "unknown" or left_type != right_type:
         state = "UNRESOLVED"; reasons.append("entity_type_mismatch")
-    elif left_namespace != right_namespace:
+    elif not left_namespace or left_namespace == "unknown" or left_namespace != right_namespace:
         state = "UNRESOLVED"; reasons.append("identity_namespace_mismatch")
-    elif not refs or len(refs) < 2:
+    elif len(refs) < 2 or any(not ref.strip() for ref in refs):
         state = "UNRESOLVED"; reasons.append("insufficient_identity_provenance")
     elif left_entity_id == right_entity_id:
         state = "EXACT"; reasons.append("canonical_identity_equal")
@@ -105,17 +99,38 @@ def build_context_fact(subject_entity_id: str, fact_type: str, value: Any, *, so
 
 
 def build_context_profile(facts: list[dict[str, Any]], as_of: str) -> dict[str, Any]:
-    for fact in facts:
-        validate_json_schema_instance("context_fact_v1.schema.json", fact); verify_digest(fact)
     ordered = sorted(facts, key=lambda row: row["fact_id"])
     base = {"schema_version": "context_profile_v1", "as_of": as_of, "facts": ordered}
     result = with_digest(base, id_field="profile_id", id_prefix="context")
-    validate_json_schema_instance("context_profile_v1.schema.json", result); verify_digest(result); assert_no_ground_truth_leakage(result)
+    validate_context_profile(result)
     return result
+
+
+def validate_context_profile(profile: dict[str, Any]) -> None:
+    validate_json_schema_instance("context_profile_v1.schema.json", profile)
+    verify_digest(profile)
+    assert_no_ground_truth_leakage(profile)
+    _time(profile["as_of"])
+    ids = set()
+    for fact in profile["facts"]:
+        validate_json_schema_instance("context_fact_v1.schema.json", fact)
+        verify_digest(fact)
+        expected = "ctx_" + canonical_digest(fact, excluded_fields=("fact_id", "canonical_digest"))
+        if fact["fact_id"] != expected or expected in ids:
+            raise ContractError("invalid or duplicate context fact identifier")
+        ids.add(expected)
+        if _time(fact["first_seen"]) > _time(fact["last_seen"]):
+            raise ContractError("reversed context time range")
+        validity = fact["validity"]
+        if validity is not None and (set(validity) != {"from", "until"}
+                                     or _time(validity["from"]) > _time(validity["until"])):
+            raise ContractError("invalid context validity interval")
 
 
 def context_fact_state(fact: dict[str, Any], as_of: str, *, stale_after_seconds: float) -> str:
     now = _time(as_of)
+    if _time(fact["first_seen"]) > now or _time(fact["last_seen"]) > now:
+        return "STALE"
     validity = fact.get("validity")
     if validity and not (_time(validity["from"]) <= now <= _time(validity["until"])):
         return "STALE"
@@ -155,7 +170,7 @@ def stream_fitness(event_time: str | None, ingest_time: str | None, watermark: s
     return ordering_status(event_time, ingest_time, watermark, allowed_lateness_seconds)
 
 
-def network_context_feature_values(events: list[dict[str, Any]], historical_events: list[dict[str, Any]] | None = None) -> dict[str, float]:
+def network_context_feature_values(events: list[dict[str, Any]], historical_events: list[dict[str, Any]] | None = None) -> dict[str, float | None]:
     flows = [row for row in events if row["event_type"] == "network.flow"]
     history = [row for row in (historical_events or []) if row["event_type"] == "network.flow"]
     if not flows:
@@ -165,17 +180,20 @@ def network_context_feature_values(events: list[dict[str, Any]], historical_even
     def port(row: dict[str, Any]) -> int: return int(row["payload"]["destination"].get("port", 0))
     def target(row: dict[str, Any]) -> tuple[str, int]: return destination(row), port(row)
     sources = Counter(source(row) for row in flows); destinations = Counter(destination(row) for row in flows); ports = Counter(port(row) for row in flows)
-    targets = Counter(target(row) for row in flows); services = Counter((row["payload"].get("application_protocol", "unknown"), port(row)) for row in flows)
+    targets = Counter(target(row) for row in flows); services = Counter((row["payload"].get("transport"), row["payload"].get("application_protocol", "unknown"), port(row)) for row in flows)
     by_source: dict[str, set[tuple[str, int]]] = defaultdict(set); by_destination: dict[str, set[str]] = defaultdict(set)
     for row in flows:
         by_source[source(row)].add(target(row)); by_destination[destination(row)].add(source(row))
     historical_targets = {target(row) for row in history}; current_targets = set(targets); overlap = current_targets & historical_targets
-    successes = sum(row["action"]["outcome"] == "success" for row in flows); total = len(flows)
+    outcomes = Counter(row["action"]["outcome"] for row in flows)
+    total = len(flows)
+    known = outcomes["success"] + outcomes["failure"]
     return {
         "unique_destination_hosts": float(len(destinations)), "unique_destination_ports": float(len(ports)), "unique_destination_services": float(len(services)),
         "source_fan_out": sum(map(len, by_source.values()))/len(by_source), "destination_fan_in": sum(map(len, by_destination.values()))/len(by_destination),
         "host_fan_out": float(len(destinations)), "port_fan_out": float(len(ports)), "service_fan_out": float(len(services)),
-        "connection_success_ratio": successes/total, "failed_connection_ratio": (total-successes)/total,
+        "connection_success_ratio": outcomes["success"] / known if known else None,
+        "failed_connection_ratio": outcomes["failure"] / known if known else None,
         "repeated_target_ratio": sum(count-1 for count in targets.values())/total, "new_target_ratio": len(current_targets-historical_targets)/len(current_targets),
         "one_to_many_ratio": sum(len(items)>1 for items in by_source.values())/len(by_source), "many_to_one_ratio": sum(len(items)>1 for items in by_destination.values())/len(by_destination),
         "endpoint_stability": max(targets.values())/total, "target_diversity": len(current_targets)/total, "source_diversity": len(sources)/total,

@@ -90,6 +90,10 @@ class IntegratedPassiveExporter:
             return QueueDecision(False, rejected=event, reason="invalid_schema_rejection")
         self.metrics["validated_events"] += 1
         self._crash("after_validation_before_spool")
+        # Дисковая запись принадлежит первой принятой попытке до получения ACK.
+        if self.spool.path_for(event).exists():
+            self._account_drop(event, "already_pending")
+            return QueueDecision(False, rejected=event, reason="already_pending")
         try:
             self.spool.append(event)
         except SpoolFull:

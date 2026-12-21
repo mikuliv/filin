@@ -6,7 +6,9 @@
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timezone
+import json
 import math
 from typing import Any, Iterable
 
@@ -15,15 +17,89 @@ from .contracts import ContractError, canonical_digest
 
 # Версия внешней семантической политики (contracts/vnext/semantic_policy_v1.json).
 # Встраивается в новые v2-контракты; старые контракты ссылаются на неё извне.
-SEMANTIC_POLICY_VERSION = "1.2.0"
+SEMANTIC_POLICY_VERSION = "1.4.0"
 
 STREAM_FITNESS_STATES = {"ON_TIME", "LATE_ACCEPTED", "TOO_LATE", "UNKNOWN_ORDER", "NOT_APPLICABLE"}
 TEMPORAL_RELATIONS = {"PRECEDES", "SIMULTANEOUS", "OVERLAP_UNKNOWN", "UNKNOWN"}
 
 
+@dataclass(frozen=True)
+class ClockBound:
+    """Доверенный вход адаптера для точного набора наблюдений, не поле JSON."""
+    domain: str
+    epsilon_seconds: float
+    observations: frozenset[tuple[str, str]]
+    provenance: str
+
+
+def snapshot(rows):
+    return frozenset((r["bundle_id"], r["canonical_digest"]) for r in rows)
+
+
+@dataclass(frozen=True)
+class CaptureOrder:
+    """Свидетельство контроллера двух завершённых захватов в одном запуске."""
+    observations: frozenset[tuple[str, str]]
+    left: str
+    right: str
+    # Каноническая неизменяемая копия проверенных границ и ссылок.
+    trace: str
+
+    def basis(self, rows):
+        if snapshot(rows) != self.observations or len(rows) != 2:
+            raise ContractError("capture scope mismatch")
+        windows = json.loads(self.trace)
+        if [w["observation"] for w in windows] != [self.left, self.right]:
+            raise ContractError("capture endpoint mismatch")
+        return {"basis_kind": "capture_barrier", "source_refs": sorted([self.left, self.right]),
+                "epsilon_seconds": None, "ordering_domain": windows[0]["session"],
+                "captures": windows}
+
+
+def validate_barrier(basis, left, right, refs):
+    """Проверка структуры сертификата. Доверие требует сверки с живым контроллером."""
+    try:
+        a, b = basis["captures"]
+        if (not a["session"] or a["session"] != b["session"] or basis["ordering_domain"] != a["session"]
+                or not a["sensor"] or a["sensor"] != b["sensor"] or a["interface"] != b["interface"]
+                or a["pcap_sha256"] == b["pcap_sha256"] or a["run"] == b["run"]
+                or basis["epsilon_seconds"] is not None or a["stop_ns"] >= b["start_ns"]):
+            raise ContractError("incompatible capture boundaries")
+        for w, oid in ((a, left), (b, right)):
+            if (not all(r["log"] in {"conn.log", "http.log"} and r["record"] and r["digest"]
+                        for r in w["records"]) or w["interface"] != "eth0"):
+                raise ContractError("invalid capture records")
+            if (w["observation"] != oid or w["digest"] != refs[oid] or w["closed"] is not True
+                    or not w["run"].startswith(w["session"] + "/") or not w["records"]
+                    or type(w["start_ns"]) is not int or type(w["stop_ns"]) is not int
+                    or not 0 <= w["start_ns"] < w["stop_ns"]):
+                raise ContractError("invalid capture scope")
+    except (KeyError, TypeError, ValueError, AttributeError) as exc:
+        raise ContractError("invalid capture barrier") from exc
+
+
+def capture_basis(order, rows, epsilon):
+    if not isinstance(order, CaptureOrder):
+        return None
+    if epsilon is not None:
+        raise ContractError("cannot combine capture and clock guarantees")
+    basis = order.basis(rows)
+    validate_barrier(basis, order.left, order.right, dict(order.observations))
+    for window in basis["captures"]:
+        obs = next(row for row in rows if row["bundle_id"] == window["observation"])
+        if (set(obs["telemetry_capability_refs"]) - {"network.flow", "http.request"}
+                or {window["pcap_sha256"], *(r["record"].split(":")[0].removeprefix("raw_")
+                                              for r in window["records"])}
+                - {r["sha256"] for r in obs["raw_evidence_refs"]}):
+            raise ContractError("capture sources mismatch")
+        if sorted(r["event"] for r in window["records"]) != sorted(r["event_id"] for r in obs["event_refs"]):
+            raise ContractError("capture event mismatch")
+    return basis
+
+
 def resolve_clock_guarantee(
     observations: Iterable[dict[str, Any]],
-    clock_guarantees: dict[str, dict[str, Any]] | None,
+    clock_guarantees: dict[str, ClockBound] | None,
     requested_epsilon_seconds: float | None = None,
 ) -> tuple[float | None, str | None]:
     """Возвращает epsilon только для подтверждённого общего event-time домена.
@@ -32,18 +108,19 @@ def resolve_clock_guarantee(
     допуском и сам по себе не доказывает синхронизацию часов.
     """
     rows = list(observations)
+    if any(not row.get("temporal_summary", {}).get("event_time") for row in rows):
+        return None, None
     domains = {row.get("window", {}).get("ordering_domain") for row in rows}
-    if len(domains) != 1 or None in domains:
+    if len(domains) != 1 or None in domains or not isinstance(clock_guarantees, dict):
         return None, None
     domain = next(iter(domains))
-    guarantee = (clock_guarantees or {}).get(domain)
-    if not guarantee or guarantee.get("verified") is not True or guarantee.get("scope") != "event_time":
+    guarantee = clock_guarantees.get(domain)
+    if (not isinstance(guarantee, ClockBound) or not domain or guarantee.domain != domain
+            or not isinstance(guarantee.provenance, str) or not guarantee.provenance.strip()
+            or guarantee.observations != snapshot(rows)):
         return None, None
-    try:
-        guaranteed = float(guarantee["epsilon_seconds"])
-    except (KeyError, TypeError, ValueError):
-        return None, None
-    if not math.isfinite(guaranteed) or guaranteed < 0:
+    guaranteed = guarantee.epsilon_seconds
+    if type(guaranteed) not in (int, float) or not math.isfinite(guaranteed) or guaranteed < 0:
         return None, None
     if requested_epsilon_seconds is None:
         return guaranteed, domain
@@ -87,7 +164,7 @@ def interval_relation(left: tuple[datetime, datetime], right: tuple[datetime, da
     длительных интервалов даёт OVERLAP_UNKNOWN. Без объявленного epsilon
     порядок не утверждается.
     """
-    if epsilon_seconds is None or epsilon_seconds < 0:
+    if epsilon_seconds is None or not math.isfinite(epsilon_seconds) or epsilon_seconds < 0:
         return "UNKNOWN"
     a1, a2 = left
     b1, b2 = right
@@ -156,6 +233,8 @@ def validate_evidence_graph(items: Iterable[dict[str, Any]]) -> None:
             raise ContractError("derived evidence requires provenance")
         if any(not isinstance(ref, dict) or not ref.get("ref_type") for ref in origins):
             raise ContractError("invalid derived evidence provenance reference")
+        if len({canonical_digest(ref) for ref in origins}) != len(origins):
+            raise ContractError("duplicate evidence provenance reference")
         by_id[evidence_id] = item
 
     dependencies: dict[str, list[str]] = {}

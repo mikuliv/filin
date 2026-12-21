@@ -14,6 +14,7 @@ from incident_reconstruction.hypothesis import build_hypothesis_bundle
 from incident_reconstruction.scenarios import make_event
 from incident_reconstruction.temporal import build_temporal_bundle, explain_relation
 from lab_console.config import ROOT
+from .validation import validate_case
 
 CANDIDATE_ID = "v03154:65a3dd912d845bc1"
 SEED_NAMESPACE = "v044-r1-seed-64000-64199"
@@ -170,7 +171,11 @@ class CaseRegistry:
     def get(self, token: str) -> dict[str, Any]:
         if token not in self._bundles:
             raise KeyError("unknown_case_token")
-        return copy.deepcopy(self._bundles[token])
+        bundle = self._bundles[token]
+        validate_case(bundle)
+        if bundle["descriptor"]["token"] != token:
+            raise ValueError("case_token_mismatch")
+        return copy.deepcopy(bundle)
 
     def list(self) -> list[dict[str, Any]]:
         rows = []

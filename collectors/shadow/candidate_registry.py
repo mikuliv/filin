@@ -83,7 +83,7 @@ def _privacy_findings(value: object) -> list[str]:
     return findings
 
 
-def validate_v2(raw: bytes | str | dict, *, allowlist: set[str] | None = None, prediction_index: dict[str, str] | None = None, seen_events: dict[str, str] | None = None, seen_idempotency: dict[str, str] | None = None) -> dict:
+def validate_v2(raw: bytes | str | dict, *, allowlist: set[str] | None = None, prediction_index: dict[str, str | dict] | None = None, seen_events: dict[str, str] | None = None, seen_idempotency: dict[str, str] | None = None) -> dict:
     if isinstance(raw, dict):
         event = raw
         encoded = canonical_bytes(event)
@@ -110,7 +110,20 @@ def validate_v2(raw: bytes | str | dict, *, allowlist: set[str] | None = None, p
         if ref[key] != candidate[key]: raise ContractValidationError(code)
     if ref["feature_contract_id"] != candidate["feature_contract_id"]: raise ContractValidationError("feature_contract_mismatch")
     if "shadow_event_v2" not in candidate["supported_event_contract_versions"] or event["runtime_ref"]["runtime_contract_version"] != "passive_runtime_v031551": raise ContractValidationError("runtime_compatibility_mismatch")
-    if prediction_index is not None and prediction_index.get(event["prediction_ref"]["prediction_id"]) != event["prediction_ref"]["prediction_sha256"]: raise ContractValidationError("prediction_linkage_mismatch")
+    if prediction_index is not None:
+        link = event["prediction_ref"]
+        expected = prediction_index.get(link["prediction_id"])
+        if isinstance(expected, dict):
+            if (any(expected.get(k) != v for k, v in link.items())
+                    or expected.get("candidate_id") != ref["candidate_id"]
+                    or expected.get("session_id") != event["runtime_ref"]["session_id"]
+                    or expected.get("activity_key") != event["activity_key"]
+                    or expected.get("causal_order") != event["causal_order"]
+                    or expected.get("causal_order") != event["runtime_ref"]["source_sequence"]):
+                raise ContractValidationError("prediction_linkage_mismatch")
+        # Индекс старых прогонов v0.3.16–17 подтверждает только идентификатор и хеш.
+        elif expected != link["prediction_sha256"]:
+            raise ContractValidationError("prediction_linkage_mismatch")
     if _privacy_findings(event): raise ContractValidationError("privacy_validation_failed")
     event_hash = sha256_bytes(canonical_bytes(event))
     if seen_events is not None and event["event_id"] in seen_events:

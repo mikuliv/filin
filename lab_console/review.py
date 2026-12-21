@@ -25,7 +25,7 @@ class ReviewService:
         self.db = db
 
     def create(self, card_id: str, source_sha256: str, case_id: str = "legacy_case", source_semantic_sha256: str | None = None) -> dict[str, Any]:
-        active = self.active_for_card(card_id)
+        active = self.active_for_card(card_id, case_id, source_sha256, source_semantic_sha256 or source_sha256)
         if active:
             self._audit(active, "review_resumed", {"case_id": active["case_id"]})
             return self._required(active["review_session_id"])
@@ -47,10 +47,20 @@ class ReviewService:
         self._audit(payload, "review_created", {"case_id":case_id})
         return self._required(payload["review_session_id"])
 
-    def active_for_card(self, card_id: str) -> dict[str, Any] | None:
+    def active_for_card(self, card_id: str, case_id: str | None = None,
+                        source: str | None = None, semantic: str | None = None) -> dict[str, Any] | None:
+        # Старый клиент передаёт только card_id. При неоднозначности не
+        # возвращаем ему произвольно выбранную рецензию другого дела.
         with self.db.connect() as con:
-            row = con.execute("SELECT payload FROM reviews WHERE card_id=? AND status IN ('not_started','in_review','needs_additional_evidence') ORDER BY updated_at DESC LIMIT 1", (card_id,)).fetchone()
-        return json.loads(row[0]) if row else None
+            rows = con.execute("""
+                SELECT payload FROM reviews WHERE card_id=?
+                AND (? IS NULL OR source_sha256=?)
+                AND (? IS NULL OR json_extract(payload,'$.case_id')=?)
+                AND (? IS NULL OR json_extract(payload,'$.source_semantic_sha256')=?)
+                AND status IN ('not_started','in_review','needs_additional_evidence')
+                LIMIT 2
+            """, (card_id, source, source, case_id, case_id, semantic, semantic)).fetchall()
+        return json.loads(rows[0][0]) if len(rows) == 1 else None
 
     def _ensure_mutable(self, payload: dict[str, Any]) -> None:
         if payload["status"] in FINAL_STATUS:
@@ -60,7 +70,13 @@ class ReviewService:
         payload["updated_at"] = now(); payload["version"] = int(payload.get("version", 1)) + 1
         encoded = json.dumps(payload, ensure_ascii=False)
         with self.db.connect() as con:
-            con.execute("UPDATE reviews SET status=?,payload=?,updated_at=? WHERE id=?", (payload["status"], encoded, payload["updated_at"], payload["review_session_id"]))
+            changed = con.execute("""
+                UPDATE reviews SET status=?,payload=json_set(?, '$.audit_event_ids',
+                    json_extract(payload, '$.audit_event_ids')),updated_at=?
+                WHERE id=? AND json_extract(payload,'$.version')=?
+            """, (payload["status"], encoded, payload["updated_at"], payload["review_session_id"], payload["version"] - 1))
+            if not changed.rowcount:
+                raise ValueError("stale_review_version")
             con.execute("INSERT INTO review_versions(review_id,version,occurred_at,action,payload) VALUES(?,?,?,?,?)", (payload["review_session_id"], payload["version"], payload["updated_at"], action, encoded))
         self._audit(payload, action)
 
@@ -68,7 +84,9 @@ class ReviewService:
         event = self.db.audit(action, payload["review_session_id"], "success", detail)
         payload["audit_event_ids"].append(event)
         with self.db.connect() as con:
-            con.execute("UPDATE reviews SET payload=? WHERE id=?", (json.dumps(payload, ensure_ascii=False), payload["review_session_id"]))
+            # Между сохранением и записью аудита аналитик мог добавить другую заметку.
+            con.execute("UPDATE reviews SET payload=json_insert(payload, '$.audit_event_ids[#]', ?) WHERE id=?",
+                        (event, payload["review_session_id"]))
 
     def get(self, review_id: str) -> dict[str, Any] | None:
         with self.db.connect() as con:
