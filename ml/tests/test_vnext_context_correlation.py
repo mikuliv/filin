@@ -5,6 +5,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from tools.vnext.evidence import ClockBound, snapshot
+
 from tools.vnext.context import (
     NETWORK_CONTEXT_FEATURES, build_context_fact, build_context_profile,
     build_stable_entity, build_window_policy, context_fact_state,
@@ -57,13 +59,31 @@ def _rebuild(observations, events):
     return graph, features, _redetect(features)
 
 
-def _context(entity_id: str, at: str, *fact_types: str):
-    facts = [build_context_fact(entity_id, kind, True, source="engineering_asset_registry", provenance={"record_ref":f"asset/{index}"}, trust="DECLARED_HIGH_TRUST", first_seen=at, last_seen=at) for index, kind in enumerate(fact_types)]
+def _clock(observations):
+    domain = "wave1-loopback"
+    return {domain: ClockBound(domain, 0, snapshot(observations), "synthetic")}
+
+
+def _context(graph, observations, *fact_types: str):
+    entity_id = next(e["source"] for e in graph["edges"] if e["edge_type"] == "CONNECTED_TO")
+    services = sorted({e["target"] for e in graph["edges"] if e["edge_type"] == "ACCESSED_SERVICE"})
+    at = observations[0]["window"]["start"]
+    facts = [build_context_fact(entity_id, kind, True, source="engineering_asset_registry",
+                                provenance={"record_ref": f"asset/{index}", "service_ids": services},
+                                trust="DECLARED_HIGH_TRUST", first_seen=at, last_seen=at)
+             for index, kind in enumerate(fact_types)]
     return build_context_profile(facts, at)
 
 
-def _retime_observation(observation, event_time, ingest_time):
+def _retime_observation(observation, events, event_time, ingest_time):
     base = {key: deepcopy(value) for key, value in observation.items() if key not in {"bundle_id", "canonical_digest"}}
+    for i, event in enumerate(events):
+        event["temporal"]["event_timestamp"] = event_time
+        if ingest_time is not None:
+            event["temporal"]["ingest_timestamp"] = ingest_time
+        events[i] = with_digest(event, id_field="event_id", id_prefix="evt")
+    base["event_refs"] = [{"event_id": e["event_id"], "canonical_digest": e["canonical_digest"]} for e in events]
+    base["window"].update(start=event_time, end=event_time)
     base["temporal_summary"] = {"event_time": event_time, "ingest_time": ingest_time}
     return with_digest(base, id_field="bundle_id", id_prefix="obs")
 
@@ -135,8 +155,8 @@ def test_temporal_edges_accumulate_across_windows():
     # гарантии домена часов и несёт основание; порядок списка основанием не является.
     from tools.vnext.scenarios.runtime import WAVE1_CLOCK_GUARANTEE
     samples, observations, events, *_ = _pipeline("scenario_health_checks")
-    guarantee = {"domain": "wave1-loopback", "scope": "event_time", "verified": True, "epsilon_seconds": 0.001}
-    graph = build_interaction_graph(observations, events, clock_guarantees={guarantee["domain"]: guarantee})
+    guarantee = ClockBound("wave1-loopback", 0.001, snapshot(observations), "synthetic")
+    graph = build_interaction_graph(observations, events, clock_guarantees={guarantee.domain: guarantee})
     precedes = [row for row in graph["edges"] if row["edge_type"] == "PRECEDES"]
     assert precedes and all(row.get("basis") for row in precedes)
     assert any(row["count"] > 1 and len(row["observation_ids"]) == 2 for row in graph["edges"])
@@ -169,7 +189,7 @@ def test_correlate_distinguishes_event_ingest_and_watermark(event_time, ingest_t
     # Инвариант A′ (T4/T5): watermark только внешний; пакетный режим без
     # watermark — NOT_APPLICABLE, а не опоздание; TOO_LATE не отменяет offline_eligible.
     _, observations, events, _, _, _ = _pipeline("scenario_health_checks")
-    observations = [_retime_observation(row, event_time, ingest_time) for row in observations]
+    observations = [_retime_observation(row, window, event_time, ingest_time) for row, window in zip(observations, events)]
     graph, features, detections = _rebuild(observations, events)
     result = correlate(observations, features, detections, graph, None, allowed_lateness_seconds=5, watermark=watermark)
     assert {row["stream_fitness"] for row in result["stream_assessment"]} == {expected}
@@ -187,21 +207,22 @@ def test_local_unknown_can_be_improved_by_multi_window_evidence():
 
 
 def test_approved_scanner_stable_context_can_support_monitoring():
-    _, observations, _, graph, features, detections = _pipeline()
+    # У отклонённых connect() Windows возвращает 0.0.0.0. Для проверки
+    # разрешения нужна фикстура с одним установленным источником.
+    _, observations, _, graph, features, detections = _pipeline("scenario_health_checks")
     features = [_set_group(row, "network_context_v1", {"port_fan_out":6,"cross_window_recurrence":1,"endpoint_stability":0.2,"new_target_ratio":0,"historical_target_overlap":1}) for row in features]
     detections = _redetect(features)
-    source = next(node["node_id"] for node in graph["nodes"] if node.get("entity_type") == "ip")
-    context = _context(source, observations[-1]["window"]["end"], "approved_scanner_role", "expected_communication_relationship", "maintenance_window")
-    result = correlate(observations, features, detections, graph, context)
+    context = _context(graph, observations, "approved_scanner_role", "expected_communication_relationship", "maintenance_window")
+    result = correlate(observations, features, detections, graph, context, clock_guarantees=_clock(observations))
     assert result["hypotheses"][0]["hypothesis_id"] == "benign_monitoring" and not result["abstention"]["abstained"]
 
 
 def test_context_poisoning_does_not_make_changed_scanner_benign():
-    _, observations, _, graph, features, detections = _pipeline()
+    _, observations, _, graph, features, detections = _pipeline("scenario_health_checks")
     features = [_set_group(row, "network_context_v1", {"port_fan_out":10,"cross_window_recurrence":0,"endpoint_stability":0.1,"new_target_ratio":1,"historical_target_overlap":0}) for row in features]
     detections = _redetect(features)
-    source = next(node["node_id"] for node in graph["nodes"] if node.get("entity_type") == "ip")
-    result = correlate(observations, features, detections, graph, _context(source, observations[-1]["window"]["end"], "approved_scanner_role"))
+    context = _context(graph, observations, "approved_scanner_role")
+    result = correlate(observations, features, detections, graph, context, clock_guarantees=_clock(observations))
     assert result["abstention"]["abstained"]
     assert any(row["kind"] == "context_poisoning_guard" for row in result["contradictory_evidence"])
     assert not (result["hypotheses"] and result["hypotheses"][0]["hypothesis_id"] == "benign_monitoring")
@@ -213,8 +234,8 @@ def test_health_context_changes_beacon_ambiguity_without_becoming_label():
     _, observations, _, graph, features, detections = _pipeline("scenario_health_checks")
     features = [_set_group(_set_group(_set_group(row,"network_context_v1",{"port_fan_out":1,"cross_window_recurrence":1,"endpoint_stability":1,"new_target_ratio":0,"historical_target_overlap":1}),"temporal_v1",{"periodicity_score":1}),"http_behavior_v1",{"repeated_path_ratio":0.75}) for row in features]
     detections = _redetect(features)
-    source = next(node["node_id"] for node in graph["nodes"] if node.get("entity_type") == "ip")
-    result = correlate(observations, features, detections, graph, _context(source, observations[-1]["window"]["end"], "monitoring_system_role", "expected_communication_relationship"))
+    context = _context(graph, observations, "monitoring_system_role", "expected_communication_relationship")
+    result = correlate(observations, features, detections, graph, context, clock_guarantees=_clock(observations))
     assert result["hypotheses"][0]["hypothesis_id"] == "benign_monitoring"
 
 

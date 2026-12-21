@@ -1,0 +1,1470 @@
+{
+  "package_sha256": "99aaf39e81058eb8084cb545db7c2499305c6ef13aca5a809205be2445366887",
+  "revision": "454153f1cf5f03c5ca5c38cc0298105fc9eb0cce",
+  "runs": {
+    "check03": {
+      "app_links": 28,
+      "app_unlinked": 8,
+      "clients": 2,
+      "connections": 6,
+      "endpoints": 4,
+      "errors": 2,
+      "http": 36,
+      "hypotheses": 4,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 11
+    },
+    "check04": {
+      "app_links": 28,
+      "app_unlinked": 8,
+      "clients": 2,
+      "connections": 6,
+      "endpoints": 4,
+      "errors": 2,
+      "http": 36,
+      "hypotheses": 4,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 11
+    },
+    "office01": {
+      "app_links": 630,
+      "app_unlinked": 480,
+      "clients": 2,
+      "connections": 122,
+      "endpoints": 4,
+      "errors": 60,
+      "http": 1110,
+      "hypotheses": 120,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 330
+    },
+    "pair42": {
+      "app_links": 36,
+      "app_unlinked": 24,
+      "clients": 2,
+      "connections": 10,
+      "endpoints": 4,
+      "errors": 4,
+      "http": 60,
+      "hypotheses": 8,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 16
+    },
+    "pair43": {
+      "app_links": 40,
+      "app_unlinked": 32,
+      "clients": 2,
+      "connections": 10,
+      "endpoints": 4,
+      "errors": 4,
+      "http": 72,
+      "hypotheses": 8,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 22
+    },
+    "pair44": {
+      "app_links": 36,
+      "app_unlinked": 24,
+      "clients": 2,
+      "connections": 10,
+      "endpoints": 4,
+      "errors": 4,
+      "http": 60,
+      "hypotheses": 8,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 16
+    },
+    "pair45": {
+      "app_links": 40,
+      "app_unlinked": 32,
+      "clients": 2,
+      "connections": 10,
+      "endpoints": 4,
+      "errors": 4,
+      "http": 72,
+      "hypotheses": 8,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 22
+    },
+    "pilot01": {
+      "app_links": 105,
+      "app_unlinked": 80,
+      "clients": 2,
+      "connections": 22,
+      "endpoints": 4,
+      "errors": 10,
+      "http": 185,
+      "hypotheses": 20,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 55
+    },
+    "pilot02": {
+      "app_links": 105,
+      "app_unlinked": 80,
+      "clients": 2,
+      "connections": 22,
+      "endpoints": 4,
+      "errors": 10,
+      "http": 185,
+      "hypotheses": 20,
+      "states": {
+        "CANDIDATE": 4
+      },
+      "unknown": 55
+    }
+  },
+  "totals": {
+    "app_links": 1048,
+    "app_unlinked": 768,
+    "clients": 18,
+    "connections": 218,
+    "endpoints": 36,
+    "errors": 100,
+    "http": 1816,
+    "hypotheses": 200,
+    "unknown": 538,
+    "rows": 5144
+  },
+  "identity_per_type": {
+    "current": {
+      "counts": {
+        "fn": 494,
+        "fp": 185,
+        "tn": 22815,
+        "tp": 306
+      },
+      "precision": 0.6232179226069247,
+      "recall": 0.3825,
+      "f1": 0.4740511231603408,
+      "false_merge": 0.008043478260869565,
+      "false_split": 0.6175,
+      "states": {
+        "EXACT": 54,
+        "STRONG": 228,
+        "wrong_EXACT": 11,
+        "wrong_STRONG": 71,
+        "AMBIGUOUS": 18,
+        "CONFLICTING": 3,
+        "UNRESOLVED": 97
+      }
+    },
+    "scoped": {
+      "counts": {
+        "fn": 551,
+        "fp": 0,
+        "tn": 23000,
+        "tp": 249
+      },
+      "precision": 1.0,
+      "recall": 0.31125,
+      "f1": 0.4747378455672069,
+      "false_merge": 0.0,
+      "false_split": 0.68875,
+      "states": {
+        "EXACT": 43,
+        "STRONG": 157,
+        "wrong_EXACT": 0,
+        "wrong_STRONG": 0,
+        "AMBIGUOUS": 18,
+        "CONFLICTING": 3,
+        "UNRESOLVED": 179
+      }
+    }
+  },
+  "sensitivity": [
+    {
+      "current": {
+        "ambiguous": 0.0,
+        "counts": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 700,
+          "tp": 80
+        },
+        "coverage": 1.0,
+        "f1": 1.0,
+        "false_merge": 0.0,
+        "false_split": 0.0,
+        "n": 40,
+        "precision": 1.0,
+        "recall": 1.0,
+        "states": {
+          "EXACT": 6,
+          "STRONG": 34,
+          "wrong_EXACT": 0,
+          "wrong_STRONG": 0
+        },
+        "unresolved": 0.0
+      },
+      "excluded": {},
+      "kind": "Host",
+      "parameters": [
+        8,
+        8,
+        0,
+        1
+      ],
+      "scoped": {
+        "ambiguous": 0.0,
+        "counts": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 700,
+          "tp": 80
+        },
+        "coverage": 1.0,
+        "f1": 1.0,
+        "false_merge": 0.0,
+        "false_split": 0.0,
+        "n": 40,
+        "precision": 1.0,
+        "recall": 1.0,
+        "states": {
+          "EXACT": 6,
+          "STRONG": 34,
+          "wrong_EXACT": 0,
+          "wrong_STRONG": 0
+        },
+        "unresolved": 0.0
+      }
+    },
+    {
+      "current": {
+        "ambiguous": 0.05,
+        "counts": {
+          "fn": 94,
+          "fp": 35,
+          "tn": 2965,
+          "tp": 66
+        },
+        "coverage": 0.75,
+        "f1": 0.5057471264367817,
+        "false_merge": 0.011666666666666667,
+        "false_split": 0.5875,
+        "n": 80,
+        "precision": 0.6534653465346535,
+        "recall": 0.4125,
+        "states": {
+          "AMBIGUOUS": 4,
+          "CONFLICTING": 3,
+          "EXACT": 15,
+          "STRONG": 45,
+          "UNRESOLVED": 13,
+          "wrong_EXACT": 2,
+          "wrong_STRONG": 10
+        },
+        "unresolved": 0.1625
+      },
+      "excluded": {
+        "NOT_APPLICABLE": 5,
+        "REVOKED": 6,
+        "UNVERIFIABLE": 6
+      },
+      "kind": "Host",
+      "parameters": [
+        16,
+        8,
+        11,
+        2
+      ],
+      "scoped": {
+        "ambiguous": 0.05,
+        "counts": {
+          "fn": 97,
+          "fp": 0,
+          "tn": 3000,
+          "tp": 63
+        },
+        "coverage": 0.6,
+        "f1": 0.5650224215246636,
+        "false_merge": 0.0,
+        "false_split": 0.60625,
+        "n": 80,
+        "precision": 1.0,
+        "recall": 0.39375,
+        "states": {
+          "AMBIGUOUS": 4,
+          "CONFLICTING": 3,
+          "EXACT": 13,
+          "STRONG": 35,
+          "UNRESOLVED": 25,
+          "wrong_EXACT": 0,
+          "wrong_STRONG": 0
+        },
+        "unresolved": 0.3125
+      }
+    },
+    {
+      "current": {
+        "ambiguous": 0.041666666666666664,
+        "counts": {
+          "fn": 150,
+          "fp": 66,
+          "tn": 6834,
+          "tp": 90
+        },
+        "coverage": 0.7083333333333334,
+        "f1": 0.45454545454545453,
+        "false_merge": 0.009565217391304347,
+        "false_split": 0.625,
+        "n": 120,
+        "precision": 0.5769230769230769,
+        "recall": 0.375,
+        "states": {
+          "AMBIGUOUS": 5,
+          "EXACT": 13,
+          "STRONG": 72,
+          "UNRESOLVED": 30,
+          "wrong_EXACT": 3,
+          "wrong_STRONG": 25
+        },
+        "unresolved": 0.25
+      },
+      "excluded": {
+        "NOT_APPLICABLE": 6,
+        "REVOKED": 12,
+        "UNVERIFIABLE": 16
+      },
+      "kind": "Host",
+      "parameters": [
+        24,
+        4,
+        5,
+        1
+      ],
+      "scoped": {
+        "ambiguous": 0.041666666666666664,
+        "counts": {
+          "fn": 174,
+          "fp": 0,
+          "tn": 6900,
+          "tp": 66
+        },
+        "coverage": 0.475,
+        "f1": 0.43137254901960786,
+        "false_merge": 0.0,
+        "false_split": 0.725,
+        "n": 120,
+        "precision": 1.0,
+        "recall": 0.275,
+        "states": {
+          "AMBIGUOUS": 5,
+          "EXACT": 10,
+          "STRONG": 47,
+          "UNRESOLVED": 58,
+          "wrong_EXACT": 0,
+          "wrong_STRONG": 0
+        },
+        "unresolved": 0.48333333333333334
+      }
+    },
+    {
+      "current": {
+        "ambiguous": 0.05625,
+        "counts": {
+          "fn": 250,
+          "fp": 84,
+          "tn": 12316,
+          "tp": 70
+        },
+        "coverage": 0.60625,
+        "f1": 0.29535864978902954,
+        "false_merge": 0.0067741935483870966,
+        "false_split": 0.78125,
+        "n": 160,
+        "precision": 0.45454545454545453,
+        "recall": 0.21875,
+        "states": {
+          "AMBIGUOUS": 9,
+          "EXACT": 20,
+          "STRONG": 77,
+          "UNRESOLVED": 54,
+          "wrong_EXACT": 6,
+          "wrong_STRONG": 36
+        },
+        "unresolved": 0.3375
+      },
+      "excluded": {
+        "REVOKED": 16,
+        "UNVERIFIABLE": 26
+      },
+      "kind": "Host",
+      "parameters": [
+        32,
+        3,
+        3,
+        2
+      ],
+      "scoped": {
+        "ambiguous": 0.05625,
+        "counts": {
+          "fn": 280,
+          "fp": 0,
+          "tn": 12400,
+          "tp": 40
+        },
+        "coverage": 0.34375,
+        "f1": 0.2222222222222222,
+        "false_merge": 0.0,
+        "false_split": 0.875,
+        "n": 160,
+        "precision": 1.0,
+        "recall": 0.125,
+        "states": {
+          "AMBIGUOUS": 9,
+          "EXACT": 14,
+          "STRONG": 41,
+          "UNRESOLVED": 96,
+          "wrong_EXACT": 0,
+          "wrong_STRONG": 0
+        },
+        "unresolved": 0.6
+      }
+    }
+  ],
+  "time": {
+    "OVERLAP_UNKNOWN": 1,
+    "PRECEDES": 1,
+    "SIMULTANEOUS": 1,
+    "UNKNOWN": 5,
+    "false_precedes": 0,
+    "incorrect": 0
+  },
+  "median_seconds": {
+    "100": {
+      "old": 0.05897,
+      "new": 0.05901
+    },
+    "1000": {
+      "old": 0.67497,
+      "new": 0.61336
+    },
+    "5000": {
+      "old": 3.37766,
+      "new": 3.37041
+    },
+    "10000": {
+      "old": 7.20185,
+      "new": 7.60364
+    }
+  },
+  "sessions": {
+    "S0": {
+      "base": {
+        "identifier": 1.0,
+        "connection": 0.375,
+        "time": 0.06818181818181818,
+        "c2": 1.0,
+        "proposed": 1.0
+      },
+      "loss": {
+        "0": [
+          0,
+          720,
+          0,
+          0,
+          160,
+          0
+        ],
+        "10": [
+          16,
+          580,
+          0,
+          0,
+          144,
+          0
+        ],
+        "25": [
+          40,
+          403,
+          0,
+          0,
+          120,
+          0
+        ],
+        "5": [
+          8,
+          650,
+          0,
+          0,
+          152,
+          0
+        ],
+        "50": [
+          80,
+          177,
+          0,
+          0,
+          80,
+          0
+        ],
+        "end": [
+          32,
+          448,
+          0,
+          0,
+          128,
+          0
+        ],
+        "middle": [
+          32,
+          448,
+          0,
+          0,
+          128,
+          0
+        ],
+        "start": [
+          32,
+          448,
+          0,
+          0,
+          128,
+          0
+        ]
+      },
+      "base_states": {
+        "CONFIRMED": 160
+      },
+      "base_unknown": [
+        0,
+        0
+      ]
+    },
+    "S1": {
+      "base": {
+        "identifier": 0.717720391807658,
+        "connection": 0.375,
+        "time": 0.06818181818181818,
+        "c2": 0.717720391807658,
+        "proposed": 0.9403973509933775
+      },
+      "loss": {
+        "0": [
+          0,
+          639,
+          0,
+          81,
+          150,
+          4
+        ],
+        "10": [
+          16,
+          376,
+          0,
+          205,
+          114,
+          12
+        ],
+        "25": [
+          40,
+          219,
+          0,
+          179,
+          89,
+          15
+        ],
+        "5": [
+          8,
+          468,
+          0,
+          183,
+          126,
+          9
+        ],
+        "50": [
+          80,
+          88,
+          0,
+          87,
+          58,
+          15
+        ],
+        "end": [
+          32,
+          239,
+          0,
+          209,
+          93,
+          14
+        ],
+        "middle": [
+          32,
+          240,
+          0,
+          208,
+          94,
+          15
+        ],
+        "start": [
+          32,
+          260,
+          0,
+          188,
+          97,
+          14
+        ]
+      },
+      "base_states": {
+        "CONFIRMED": 120,
+        "HYPOTHESIS": 30,
+        "UNKNOWN": 10
+      },
+      "base_unknown": [
+        10,
+        10
+      ]
+    },
+    "S2": {
+      "base": {
+        "identifier": 0.4017758046614872,
+        "connection": 0.375,
+        "time": 0.06818181818181818,
+        "c2": 0.4017758046614872,
+        "proposed": 0.8837209302325582
+      },
+      "loss": {
+        "0": [
+          0,
+          570,
+          0,
+          150,
+          137,
+          4
+        ],
+        "10": [
+          16,
+          241,
+          0,
+          340,
+          85,
+          12
+        ],
+        "25": [
+          40,
+          109,
+          0,
+          300,
+          62,
+          15
+        ],
+        "5": [
+          8,
+          378,
+          0,
+          272,
+          107,
+          9
+        ],
+        "50": [
+          80,
+          46,
+          0,
+          139,
+          39,
+          15
+        ],
+        "end": [
+          32,
+          112,
+          0,
+          336,
+          64,
+          16
+        ],
+        "middle": [
+          32,
+          107,
+          0,
+          341,
+          64,
+          16
+        ],
+        "start": [
+          32,
+          101,
+          0,
+          347,
+          61,
+          16
+        ]
+      },
+      "base_states": {
+        "CONFIRMED": 80,
+        "HYPOTHESIS": 57,
+        "UNKNOWN": 23
+      },
+      "base_unknown": [
+        23,
+        23
+      ]
+    },
+    "S3": {
+      "base": {
+        "identifier": 0.10775295663600526,
+        "connection": 0.375,
+        "time": 0.06818181818181818,
+        "c2": 0.10775295663600526,
+        "proposed": 0.8670338316286389
+      },
+      "loss": {
+        "0": [
+          0,
+          551,
+          0,
+          169,
+          131,
+          4
+        ],
+        "10": [
+          16,
+          287,
+          0,
+          297,
+          82,
+          10
+        ],
+        "25": [
+          40,
+          30,
+          0,
+          374,
+          36,
+          16
+        ],
+        "5": [
+          8,
+          374,
+          0,
+          276,
+          98,
+          8
+        ],
+        "50": [
+          80,
+          11,
+          0,
+          172,
+          24,
+          15
+        ],
+        "end": [
+          32,
+          29,
+          0,
+          419,
+          35,
+          16
+        ],
+        "middle": [
+          32,
+          24,
+          0,
+          424,
+          34,
+          16
+        ],
+        "start": [
+          32,
+          21,
+          0,
+          427,
+          31,
+          16
+        ]
+      },
+      "base_states": {
+        "CONFIRMED": 40,
+        "HYPOTHESIS": 91,
+        "UNKNOWN": 29
+      },
+      "base_unknown": [
+        29,
+        29
+      ]
+    },
+    "S4": {
+      "base": {
+        "identifier": 0.0,
+        "connection": 0.375,
+        "time": 0.06818181818181818,
+        "c2": 0.0,
+        "proposed": 0.8571428571428571
+      },
+      "loss": {
+        "0": [
+          0,
+          540,
+          0,
+          180,
+          124,
+          4
+        ],
+        "10": [
+          16,
+          180,
+          0,
+          401,
+          52,
+          12
+        ],
+        "25": [
+          40,
+          45,
+          0,
+          358,
+          25,
+          15
+        ],
+        "5": [
+          8,
+          315,
+          0,
+          334,
+          79,
+          9
+        ],
+        "50": [
+          80,
+          0,
+          0,
+          181,
+          16,
+          16
+        ],
+        "end": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ],
+        "middle": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ],
+        "start": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ]
+      },
+      "base_states": {
+        "HYPOTHESIS": 120,
+        "UNKNOWN": 40
+      },
+      "base_unknown": [
+        40,
+        40
+      ]
+    },
+    "S5": {
+      "base": {
+        "identifier": 0.291497975708502,
+        "connection": 0.375,
+        "time": 0.06818181818181818,
+        "c2": 0.291497975708502,
+        "proposed": 0.0
+      },
+      "loss": {
+        "0": [
+          0,
+          0,
+          0,
+          720,
+          16,
+          16
+        ],
+        "10": [
+          16,
+          0,
+          0,
+          580,
+          16,
+          16
+        ],
+        "25": [
+          40,
+          0,
+          0,
+          403,
+          16,
+          16
+        ],
+        "5": [
+          8,
+          0,
+          0,
+          650,
+          16,
+          16
+        ],
+        "50": [
+          80,
+          0,
+          0,
+          177,
+          16,
+          16
+        ],
+        "end": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ],
+        "middle": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ],
+        "start": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ]
+      },
+      "base_states": {
+        "CONFLICTING": 160
+      },
+      "base_unknown": [
+        0,
+        0
+      ]
+    },
+    "S6": {
+      "base": {
+        "identifier": 0.10775295663600526,
+        "connection": 0.375,
+        "time": 0.06818181818181818,
+        "c2": 0.10775295663600526,
+        "proposed": 0.4017758046614872
+      },
+      "loss": {
+        "0": [
+          0,
+          18,
+          0,
+          702,
+          29,
+          16
+        ],
+        "10": [
+          16,
+          14,
+          0,
+          570,
+          27,
+          16
+        ],
+        "25": [
+          40,
+          11,
+          0,
+          393,
+          25,
+          16
+        ],
+        "5": [
+          8,
+          17,
+          0,
+          633,
+          28,
+          16
+        ],
+        "50": [
+          80,
+          3,
+          0,
+          180,
+          19,
+          15
+        ],
+        "end": [
+          32,
+          17,
+          0,
+          431,
+          28,
+          16
+        ],
+        "middle": [
+          32,
+          7,
+          0,
+          441,
+          22,
+          16
+        ],
+        "start": [
+          32,
+          7,
+          0,
+          441,
+          22,
+          16
+        ]
+      },
+      "base_states": {
+        "CONFIRMED": 27,
+        "UNKNOWN": 133
+      },
+      "base_unknown": [
+        29,
+        29
+      ]
+    },
+    "S7": {
+      "base": {
+        "identifier": 0.0,
+        "connection": 0.10714285714285714,
+        "time": 0.06818181818181818,
+        "c2": 0.0,
+        "proposed": 0.0
+      },
+      "loss": {
+        "0": [
+          0,
+          0,
+          0,
+          720,
+          16,
+          16
+        ],
+        "10": [
+          16,
+          0,
+          0,
+          581,
+          16,
+          16
+        ],
+        "25": [
+          40,
+          0,
+          0,
+          403,
+          16,
+          16
+        ],
+        "5": [
+          8,
+          0,
+          0,
+          649,
+          16,
+          16
+        ],
+        "50": [
+          80,
+          0,
+          0,
+          181,
+          16,
+          16
+        ],
+        "end": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ],
+        "middle": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ],
+        "start": [
+          32,
+          0,
+          0,
+          448,
+          16,
+          16
+        ]
+      },
+      "base_states": {
+        "UNKNOWN": 160
+      },
+      "base_unknown": [
+        160,
+        160
+      ]
+    }
+  },
+  "verified_revision": "b42b7d674a235e46cd29acd3afe643cf16d33b7a",
+  "S4_before_gap_check": {
+    "0": [
+      0,
+      540,
+      0,
+      180,
+      124,
+      4
+    ],
+    "10": [
+      16,
+      180,
+      0,
+      401,
+      52,
+      12
+    ],
+    "25": [
+      40,
+      45,
+      0,
+      358,
+      25,
+      15
+    ],
+    "5": [
+      8,
+      315,
+      0,
+      334,
+      79,
+      9
+    ],
+    "50": [
+      80,
+      0,
+      0,
+      181,
+      16,
+      16
+    ],
+    "end": [
+      32,
+      0,
+      0,
+      448,
+      16,
+      16
+    ],
+    "middle": [
+      32,
+      0,
+      0,
+      448,
+      16,
+      16
+    ],
+    "start": [
+      32,
+      0,
+      0,
+      448,
+      16,
+      16
+    ]
+  },
+  "sweep": {
+    "Account": {
+      "omitted": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "revoked": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "expired": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "conflict": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "alias": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "source_loss": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          100,
+          200,
+          0
+        ],
+        "25": [
+          100,
+          200,
+          0
+        ],
+        "50": [
+          100,
+          200,
+          0
+        ]
+      }
+    },
+    "Host": {
+      "omitted": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "revoked": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "expired": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "conflict": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "alias": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          90,
+          161,
+          0
+        ],
+        "25": [
+          75,
+          113,
+          0
+        ],
+        "50": [
+          50,
+          53,
+          0
+        ]
+      },
+      "source_loss": {
+        "0": [
+          100,
+          200,
+          0
+        ],
+        "10": [
+          100,
+          200,
+          0
+        ],
+        "25": [
+          100,
+          200,
+          0
+        ],
+        "50": [
+          100,
+          200,
+          0
+        ]
+      }
+    }
+  }
+}

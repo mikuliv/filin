@@ -1,6 +1,8 @@
-# Актуальная независимая сетевая проверка Phase 1
+# Независимая сетевая проверка Phase 1
 
-Это текущая человекочитаемая проекция технического плана. Источники истины — `lab/network_validation/execution/official_execution_package_v4.json`, `phase1_run_plan.json`, `phase1_runtime_contract.json`, `config/acceptance_criteria.json` и фактический код. Старый документ [`next_independent_network_validation_protocol`](../experiments/next_independent_network_validation_protocol.md) — защищённая историческая версия с 72 шаблонами и не является текущим планом.
+Описание ниже относится к пакету v4. Его заменил [пакет v5](../status/current-status.md). Ни один из них не является подтверждением эффективности детектора.
+
+План v4 зафиксирован в материалах `lab/network_validation/execution/official_execution_package_v4.json`, `phase1_run_plan.json`, `phase1_runtime_contract.json`, `config/acceptance_criteria.json` и фактический код. Старый документ [`next_independent_network_validation_protocol`](../experiments/next_independent_network_validation_protocol.md) — защищённая историческая версия с 72 шаблонами и не является текущим планом.
 
 ## Состояние допуска
 

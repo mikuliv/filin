@@ -1,0 +1,1248 @@
+{
+  "status": "PASS_WITH_LIMITATIONS",
+  "effectiveness": "NOT_PROVEN",
+  "delta404": {
+    "max": 0.13541062613488763,
+    "mean": 0.1278796012391007,
+    "median": 0.12841544198170673,
+    "min": 0.11575140305909815,
+    "n": 100
+  },
+  "losses": {
+    "app": {
+      "n": 18,
+      "appMissing": 18,
+      "b25": 0,
+      "dnsMissing": 0,
+      "projectionMismatch": 0,
+      "serverMismatch": 0
+    },
+    "clean": {
+      "n": 18,
+      "appMissing": 0,
+      "b25": 0,
+      "dnsMissing": 0,
+      "projectionMismatch": 0,
+      "serverMismatch": 0
+    },
+    "dns": {
+      "n": 6,
+      "appMissing": 0,
+      "b25": 0,
+      "dnsMissing": 6,
+      "projectionMismatch": 0,
+      "serverMismatch": 0
+    },
+    "end": {
+      "n": 18,
+      "appMissing": 0,
+      "b25": 0,
+      "dnsMissing": 0,
+      "projectionMismatch": 18,
+      "serverMismatch": 18
+    },
+    "middle": {
+      "n": 18,
+      "appMissing": 0,
+      "b25": 18,
+      "dnsMissing": 0,
+      "projectionMismatch": 18,
+      "serverMismatch": 18
+    },
+    "partialHttp": {
+      "n": 18,
+      "appMissing": 0,
+      "b25": 18,
+      "dnsMissing": 0,
+      "projectionMismatch": 18,
+      "serverMismatch": 18
+    },
+    "single": {
+      "n": 18,
+      "appMissing": 0,
+      "b25": 18,
+      "dnsMissing": 0,
+      "projectionMismatch": 18,
+      "serverMismatch": 0
+    },
+    "start": {
+      "n": 18,
+      "appMissing": 0,
+      "b25": 2,
+      "dnsMissing": 0,
+      "projectionMismatch": 18,
+      "serverMismatch": 18
+    }
+  },
+  "matchedChannels": {
+    "D2": {
+      "changed": 50,
+      "httpMinusFull": {
+        "max": 0.39191283749656336,
+        "mean": 0.3706774348049396,
+        "median": 0.37634711692993783,
+        "min": 0.16634785487359682,
+        "n": 52
+      },
+      "n": 52
+    },
+    "D3": {
+      "changed": 0,
+      "httpMinusFull": {
+        "max": 0.08720363730996195,
+        "mean": 0.08319667808009411,
+        "median": 0.0834802330546428,
+        "min": 0.05933520580338025,
+        "n": 52
+      },
+      "n": 52
+    },
+    "R2": {
+      "changed": 0,
+      "httpMinusFull": {
+        "max": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "n": 52
+      },
+      "n": 52
+    },
+    "R3": {
+      "changed": 0,
+      "httpMinusFull": {
+        "max": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "n": 52
+      },
+      "n": 52
+    }
+  },
+  "series": {
+    "fixed": {
+      "conflicts": 49,
+      "crosses": 7,
+      "described": 92,
+      "methods": {
+        "C5-R": {
+          "abstention": 0.0,
+          "accepted": 92,
+          "coverage": 1.0,
+          "n": 92,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.2663070124601565,
+            "mean": 0.1758746533941843,
+            "median": 0.14756784237351717,
+            "min": 0.05904998523066002,
+            "n": 92
+          },
+          "states": {
+            "negative": 92
+          }
+        },
+        "D0": {
+          "abstention": 0.0,
+          "accepted": 92,
+          "coverage": 1.0,
+          "n": 92,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "n": 92
+          },
+          "states": {
+            "negative": 92
+          }
+        },
+        "D1": {
+          "abstention": 0.5760869565217391,
+          "accepted": 39,
+          "coverage": 0.42391304347826086,
+          "n": 92,
+          "perHour": 51.69905118424066,
+          "positiveRate": 0.42391304347826086,
+          "reasons": {
+            "detector_disagreement": 52,
+            "excessive_prototype_distance": 7,
+            "insufficient_evidence": 53,
+            "low_hypothesis_margin": 53
+          },
+          "scores": {
+            "max": 0.6256238231970059,
+            "mean": 0.5807794015843227,
+            "median": 0.5730985030624083,
+            "min": 0.315701707707032,
+            "n": 92
+          },
+          "states": {
+            "abstain": 53,
+            "positive": 39
+          }
+        },
+        "D2": {
+          "abstention": 0.0,
+          "accepted": 92,
+          "coverage": 1.0,
+          "n": 92,
+          "perHour": 60.97836806346334,
+          "positiveRate": 0.5,
+          "reasons": {},
+          "scores": {
+            "max": 0.6241688081708192,
+            "mean": 0.4910208428383193,
+            "median": 0.5058444836561762,
+            "min": 0.4202798964335922,
+            "n": 92
+          },
+          "states": {
+            "negative": 46,
+            "positive": 46
+          }
+        },
+        "D3": {
+          "abstention": 0.0,
+          "accepted": 92,
+          "coverage": 1.0,
+          "n": 92,
+          "perHour": 107.37495245957675,
+          "positiveRate": 0.8804347826086957,
+          "reasons": {},
+          "scores": {
+            "max": 0.6588730915566636,
+            "mean": 0.5984003658440451,
+            "median": 0.5888763741812013,
+            "min": 0.4372989848272307,
+            "n": 92
+          },
+          "states": {
+            "negative": 11,
+            "positive": 81
+          }
+        },
+        "D4": {
+          "abstention": 0.0,
+          "accepted": 92,
+          "coverage": 1.0,
+          "n": 92,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.36886158957164716,
+            "mean": 0.23582950895532626,
+            "median": 0.18758903514452668,
+            "min": 0.07173453745288379,
+            "n": 92
+          },
+          "states": {
+            "negative": 92
+          }
+        },
+        "D5": {
+          "abstention": 0.0,
+          "accepted": 92,
+          "coverage": 1.0,
+          "n": 92,
+          "perHour": 115.32865264176762,
+          "positiveRate": 0.9456521739130435,
+          "reasons": {},
+          "scores": {
+            "max": 5.0369857557735545,
+            "mean": 1.4036989997856828,
+            "median": 1.2465066176683393,
+            "min": 0.7502995775121327,
+            "n": 92
+          },
+          "states": {
+            "negative": 5,
+            "positive": 87
+          }
+        },
+        "R0": {
+          "abstention": 0.5760869565217391,
+          "accepted": 39,
+          "coverage": 0.42391304347826086,
+          "n": 92,
+          "perHour": 51.69905118424066,
+          "positiveRate": 0.42391304347826086,
+          "reasons": {
+            "detector_disagreement": 52,
+            "excessive_prototype_distance": 7,
+            "insufficient_evidence": 53,
+            "low_hypothesis_margin": 53
+          },
+          "scores": {
+            "max": 0.6256238231970059,
+            "mean": 0.5807794015843227,
+            "median": 0.5730985030624083,
+            "min": 0.315701707707032,
+            "n": 92
+          },
+          "states": {
+            "abstain": 53,
+            "positive": 39
+          }
+        },
+        "R2": {
+          "abstention": 0.5760869565217391,
+          "accepted": 39,
+          "coverage": 0.42391304347826086,
+          "n": 92,
+          "perHour": 51.69905118424066,
+          "positiveRate": 0.42391304347826086,
+          "reasons": {
+            "detector_disagreement": 44,
+            "excessive_prototype_distance": 7,
+            "insufficient_evidence": 53,
+            "low_hypothesis_margin": 53,
+            "no_unique_leader": 53
+          },
+          "scores": {
+            "max": 0.6256238231970059,
+            "mean": 0.5807794015843227,
+            "median": 0.5730985030624083,
+            "min": 0.315701707707032,
+            "n": 92
+          },
+          "states": {
+            "abstain": 53,
+            "positive": 39
+          }
+        },
+        "R3": {
+          "abstention": 0.5760869565217391,
+          "accepted": 39,
+          "coverage": 0.42391304347826086,
+          "n": 92,
+          "perHour": 51.69905118424066,
+          "positiveRate": 0.42391304347826086,
+          "reasons": {
+            "detector_disagreement": 44,
+            "excessive_prototype_distance": 7,
+            "insufficient_evidence": 53,
+            "low_hypothesis_margin": 53,
+            "no_unique_leader": 53
+          },
+          "scores": {
+            "max": 0.6256238231970059,
+            "mean": 0.5807794015843227,
+            "median": 0.5730985030624083,
+            "min": 0.315701707707032,
+            "n": 92
+          },
+          "states": {
+            "abstain": 53,
+            "positive": 39
+          }
+        }
+      },
+      "n": 92,
+      "outside": 92
+    },
+    "session": {
+      "conflicts": 50,
+      "crosses": 0,
+      "described": 52,
+      "methods": {
+        "C5-R": {
+          "abstention": 0.0,
+          "accepted": 52,
+          "coverage": 1.0,
+          "n": 52,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.14756784237351717,
+            "mean": 0.14287758136913167,
+            "median": 0.14756784237351717,
+            "min": 0.09612493963102482,
+            "n": 52
+          },
+          "states": {
+            "negative": 52
+          }
+        },
+        "D0": {
+          "abstention": 0.0,
+          "accepted": 52,
+          "coverage": 1.0,
+          "n": 52,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "n": 52
+          },
+          "states": {
+            "negative": 52
+          }
+        },
+        "D1": {
+          "abstention": 0.9615384615384616,
+          "accepted": 2,
+          "coverage": 0.038461538461538464,
+          "n": 52,
+          "perHour": 2.6512333940636235,
+          "positiveRate": 0.038461538461538464,
+          "reasons": {
+            "detector_disagreement": 50,
+            "insufficient_evidence": 50,
+            "low_hypothesis_margin": 50
+          },
+          "scores": {
+            "max": 0.6106309782907592,
+            "mean": 0.5749661726407316,
+            "median": 0.5730985030624083,
+            "min": 0.560561925461879,
+            "n": 52
+          },
+          "states": {
+            "abstain": 50,
+            "positive": 2
+          }
+        },
+        "D2": {
+          "abstention": 0.0,
+          "accepted": 52,
+          "coverage": 1.0,
+          "n": 52,
+          "perHour": 2.6512333940636235,
+          "positiveRate": 0.038461538461538464,
+          "reasons": {},
+          "scores": {
+            "max": 0.6241688081708192,
+            "mean": 0.4259067715853104,
+            "median": 0.42631367036051554,
+            "min": 0.37357446345340517,
+            "n": 52
+          },
+          "states": {
+            "negative": 50,
+            "positive": 2
+          }
+        },
+        "D3": {
+          "abstention": 0.0,
+          "accepted": 52,
+          "coverage": 1.0,
+          "n": 52,
+          "perHour": 68.93206824565421,
+          "positiveRate": 1.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.6358081888924896,
+            "mean": 0.5913166736685523,
+            "median": 0.5888763741812013,
+            "min": 0.585613058352244,
+            "n": 52
+          },
+          "states": {
+            "positive": 52
+          }
+        },
+        "D4": {
+          "abstention": 0.0,
+          "accepted": 52,
+          "coverage": 1.0,
+          "n": 52,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.21772598001248752,
+            "mean": 0.14481889739491802,
+            "median": 0.14346468486793157,
+            "min": 0.1304162586039139,
+            "n": 52
+          },
+          "states": {
+            "negative": 52
+          }
+        },
+        "D5": {
+          "abstention": 0.0,
+          "accepted": 52,
+          "coverage": 1.0,
+          "n": 52,
+          "perHour": 68.93206824565421,
+          "positiveRate": 1.0,
+          "reasons": {},
+          "scores": {
+            "max": 1.613388752943456,
+            "mean": 1.5622593885448732,
+            "median": 1.6133548915732894,
+            "min": 1.2068954277565245,
+            "n": 52
+          },
+          "states": {
+            "positive": 52
+          }
+        },
+        "R0": {
+          "abstention": 0.9615384615384616,
+          "accepted": 2,
+          "coverage": 0.038461538461538464,
+          "n": 52,
+          "perHour": 2.6512333940636235,
+          "positiveRate": 0.038461538461538464,
+          "reasons": {
+            "detector_disagreement": 50,
+            "insufficient_evidence": 50,
+            "low_hypothesis_margin": 50
+          },
+          "scores": {
+            "max": 0.6106309782907592,
+            "mean": 0.5749661726407316,
+            "median": 0.5730985030624083,
+            "min": 0.560561925461879,
+            "n": 52
+          },
+          "states": {
+            "abstain": 50,
+            "positive": 2
+          }
+        },
+        "R2": {
+          "abstention": 0.9615384615384616,
+          "accepted": 2,
+          "coverage": 0.038461538461538464,
+          "n": 52,
+          "perHour": 2.6512333940636235,
+          "positiveRate": 0.038461538461538464,
+          "reasons": {
+            "detector_disagreement": 50,
+            "insufficient_evidence": 50,
+            "low_hypothesis_margin": 50,
+            "no_unique_leader": 50
+          },
+          "scores": {
+            "max": 0.6106309782907592,
+            "mean": 0.5749661726407316,
+            "median": 0.5730985030624083,
+            "min": 0.560561925461879,
+            "n": 52
+          },
+          "states": {
+            "abstain": 50,
+            "positive": 2
+          }
+        },
+        "R3": {
+          "abstention": 0.9615384615384616,
+          "accepted": 2,
+          "coverage": 0.038461538461538464,
+          "n": 52,
+          "perHour": 2.6512333940636235,
+          "positiveRate": 0.038461538461538464,
+          "reasons": {
+            "detector_disagreement": 50,
+            "insufficient_evidence": 50,
+            "low_hypothesis_margin": 50,
+            "no_unique_leader": 50
+          },
+          "scores": {
+            "max": 0.6106309782907592,
+            "mean": 0.5749661726407316,
+            "median": 0.5730985030624083,
+            "min": 0.560561925461879,
+            "n": 52
+          },
+          "states": {
+            "abstain": 50,
+            "positive": 2
+          }
+        }
+      },
+      "n": 52,
+      "outside": 52
+    },
+    "session_http": {
+      "conflicts": 0,
+      "crosses": 0,
+      "described": 100,
+      "methods": {
+        "C5-R": {
+          "abstention": 0.0,
+          "accepted": 0,
+          "coverage": 0.0,
+          "n": 100,
+          "perHour": null,
+          "positiveRate": 0.0,
+          "reasons": {
+            "no_complete_flow": 100
+          },
+          "scores": {
+            "n": 0
+          },
+          "states": {
+            "inapplicable": 100
+          }
+        },
+        "D0": {
+          "abstention": 0.0,
+          "accepted": 100,
+          "coverage": 1.0,
+          "n": 100,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "n": 100
+          },
+          "states": {
+            "negative": 100
+          }
+        },
+        "D1": {
+          "abstention": 0.58,
+          "accepted": 42,
+          "coverage": 0.42,
+          "n": 100,
+          "perHour": 55.675901275336095,
+          "positiveRate": 0.42,
+          "reasons": {
+            "detector_disagreement": 58,
+            "insufficient_evidence": 55,
+            "low_hypothesis_margin": 55
+          },
+          "scores": {
+            "max": 0.6317355276693375,
+            "mean": 0.5813010164351826,
+            "median": 0.5842026944437009,
+            "min": 0.560561925461879,
+            "n": 100
+          },
+          "states": {
+            "abstain": 58,
+            "positive": 42
+          }
+        },
+        "D2": {
+          "abstention": 0.0,
+          "accepted": 100,
+          "coverage": 1.0,
+          "n": 100,
+          "perHour": 132.56166970318117,
+          "positiveRate": 1.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.8026685329064117,
+            "mean": 0.7869675913919244,
+            "median": 0.7965551955543865,
+            "min": 0.6695830554369483,
+            "n": 100
+          },
+          "states": {
+            "positive": 100
+          }
+        },
+        "D3": {
+          "abstention": 0.0,
+          "accepted": 100,
+          "coverage": 1.0,
+          "n": 100,
+          "perHour": 132.56166970318117,
+          "positiveRate": 1.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.7143404915570366,
+            "mean": 0.6834466986423865,
+            "median": 0.6816284388795502,
+            "min": 0.6690932914068868,
+            "n": 100
+          },
+          "states": {
+            "positive": 100
+          }
+        },
+        "D4": {
+          "abstention": 0.0,
+          "accepted": 100,
+          "coverage": 1.0,
+          "n": 100,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.41188093554732236,
+            "mean": 0.39895478034485715,
+            "median": 0.4064217652914388,
+            "min": 0.3009955005566544,
+            "n": 100
+          },
+          "states": {
+            "negative": 100
+          }
+        },
+        "D5": {
+          "abstention": 0.0,
+          "accepted": 100,
+          "coverage": 1.0,
+          "n": 100,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.7436520053700131,
+            "mean": 0.7059772275843096,
+            "median": 0.7321504332391716,
+            "min": 0.49785302703505646,
+            "n": 100
+          },
+          "states": {
+            "negative": 100
+          }
+        },
+        "R0": {
+          "abstention": 0.58,
+          "accepted": 42,
+          "coverage": 0.42,
+          "n": 100,
+          "perHour": 55.675901275336095,
+          "positiveRate": 0.42,
+          "reasons": {
+            "detector_disagreement": 58,
+            "insufficient_evidence": 55,
+            "low_hypothesis_margin": 55
+          },
+          "scores": {
+            "max": 0.6317355276693375,
+            "mean": 0.5813010164351826,
+            "median": 0.5842026944437009,
+            "min": 0.560561925461879,
+            "n": 100
+          },
+          "states": {
+            "abstain": 58,
+            "positive": 42
+          }
+        },
+        "R2": {
+          "abstention": 0.58,
+          "accepted": 42,
+          "coverage": 0.42,
+          "n": 100,
+          "perHour": 55.675901275336095,
+          "positiveRate": 0.42,
+          "reasons": {
+            "detector_disagreement": 58,
+            "insufficient_evidence": 55,
+            "low_hypothesis_margin": 55,
+            "no_unique_leader": 58
+          },
+          "scores": {
+            "max": 0.6317355276693375,
+            "mean": 0.5813010164351826,
+            "median": 0.5842026944437009,
+            "min": 0.560561925461879,
+            "n": 100
+          },
+          "states": {
+            "abstain": 58,
+            "positive": 42
+          }
+        },
+        "R3": {
+          "abstention": 0.58,
+          "accepted": 42,
+          "coverage": 0.42,
+          "n": 100,
+          "perHour": 55.675901275336095,
+          "positiveRate": 0.42,
+          "reasons": {
+            "detector_disagreement": 58,
+            "insufficient_evidence": 55,
+            "low_hypothesis_margin": 55,
+            "no_unique_leader": 58
+          },
+          "scores": {
+            "max": 0.6317355276693375,
+            "mean": 0.5813010164351826,
+            "median": 0.5842026944437009,
+            "min": 0.560561925461879,
+            "n": 100
+          },
+          "states": {
+            "abstain": 58,
+            "positive": 42
+          }
+        }
+      },
+      "n": 100,
+      "outside": 0
+    },
+    "triple": {
+      "conflicts": 392,
+      "crosses": 0,
+      "described": 1616,
+      "methods": {
+        "C5-R": {
+          "abstention": 0.0,
+          "accepted": 0,
+          "coverage": 0.0,
+          "n": 1616,
+          "perHour": null,
+          "positiveRate": 0.0,
+          "reasons": {
+            "no_complete_flow": 1616
+          },
+          "scores": {
+            "n": 0
+          },
+          "states": {
+            "inapplicable": 1616
+          }
+        },
+        "D0": {
+          "abstention": 0.0,
+          "accepted": 1616,
+          "coverage": 1.0,
+          "n": 1616,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "n": 1616
+          },
+          "states": {
+            "negative": 1616
+          }
+        },
+        "D1": {
+          "abstention": 0.8323019801980198,
+          "accepted": 271,
+          "coverage": 0.1676980198019802,
+          "n": 1616,
+          "perHour": 359.242124895621,
+          "positiveRate": 0.1676980198019802,
+          "reasons": {
+            "detector_disagreement": 1345,
+            "insufficient_evidence": 763,
+            "low_hypothesis_margin": 763
+          },
+          "scores": {
+            "max": 0.8737108288468396,
+            "mean": 0.7175098420090287,
+            "median": 0.7383974596215561,
+            "min": 0.5553640984338003,
+            "n": 1616
+          },
+          "states": {
+            "abstain": 1345,
+            "positive": 271
+          }
+        },
+        "D2": {
+          "abstention": 0.0,
+          "accepted": 1616,
+          "coverage": 1.0,
+          "n": 1616,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.3211310300802728,
+            "mean": 0.19405128858766824,
+            "median": 0.1970454694886815,
+            "min": 0.0930191923926982,
+            "n": 1616
+          },
+          "states": {
+            "negative": 1616
+          }
+        },
+        "D3": {
+          "abstention": 0.0,
+          "accepted": 1616,
+          "coverage": 1.0,
+          "n": 1616,
+          "perHour": 519.6417452364702,
+          "positiveRate": 0.24257425742574257,
+          "reasons": {},
+          "scores": {
+            "max": 0.5982583673948105,
+            "mean": 0.47128223403874253,
+            "median": 0.4967653954999667,
+            "min": 0.3519061388433134,
+            "n": 1616
+          },
+          "states": {
+            "negative": 1224,
+            "positive": 392
+          }
+        },
+        "D4": {
+          "abstention": 0.0,
+          "accepted": 1616,
+          "coverage": 1.0,
+          "n": 1616,
+          "perHour": 397.6850091095435,
+          "positiveRate": 0.18564356435643564,
+          "reasons": {},
+          "scores": {
+            "max": 0.7297184001061838,
+            "mean": 0.4127388161535458,
+            "median": 0.4301426519854103,
+            "min": 0.13514934413409765,
+            "n": 1616
+          },
+          "states": {
+            "negative": 1316,
+            "positive": 300
+          }
+        },
+        "D5": {
+          "abstention": 0.0,
+          "accepted": 1616,
+          "coverage": 1.0,
+          "n": 1616,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 1.0204766281592943,
+            "mean": 0.5714725100369784,
+            "median": 0.6186353570423759,
+            "min": 0.280805748900283,
+            "n": 1616
+          },
+          "states": {
+            "negative": 1616
+          }
+        },
+        "R0": {
+          "abstention": 0.8323019801980198,
+          "accepted": 271,
+          "coverage": 0.1676980198019802,
+          "n": 1616,
+          "perHour": 359.242124895621,
+          "positiveRate": 0.1676980198019802,
+          "reasons": {
+            "detector_disagreement": 1345,
+            "insufficient_evidence": 763,
+            "low_hypothesis_margin": 763
+          },
+          "scores": {
+            "max": 0.8737108288468396,
+            "mean": 0.7175098420090287,
+            "median": 0.7383974596215561,
+            "min": 0.5553640984338003,
+            "n": 1616
+          },
+          "states": {
+            "abstain": 1345,
+            "positive": 271
+          }
+        },
+        "R2": {
+          "abstention": 0.8323019801980198,
+          "accepted": 271,
+          "coverage": 0.1676980198019802,
+          "n": 1616,
+          "perHour": 359.242124895621,
+          "positiveRate": 0.1676980198019802,
+          "reasons": {
+            "detector_disagreement": 1249,
+            "insufficient_evidence": 763,
+            "low_hypothesis_margin": 763,
+            "no_unique_leader": 1345
+          },
+          "scores": {
+            "max": 0.8737108288468396,
+            "mean": 0.7175098420090287,
+            "median": 0.7383974596215561,
+            "min": 0.5553640984338003,
+            "n": 1616
+          },
+          "states": {
+            "abstain": 1345,
+            "positive": 271
+          }
+        },
+        "R3": {
+          "abstention": 0.8323019801980198,
+          "accepted": 271,
+          "coverage": 0.1676980198019802,
+          "n": 1616,
+          "perHour": 359.242124895621,
+          "positiveRate": 0.1676980198019802,
+          "reasons": {
+            "detector_disagreement": 1249,
+            "insufficient_evidence": 763,
+            "low_hypothesis_margin": 763,
+            "no_unique_leader": 1345
+          },
+          "scores": {
+            "max": 0.8737108288468396,
+            "mean": 0.7175098420090287,
+            "median": 0.7383974596215561,
+            "min": 0.5553640984338003,
+            "n": 1616
+          },
+          "states": {
+            "abstain": 1345,
+            "positive": 271
+          }
+        }
+      },
+      "n": 1616,
+      "outside": 168
+    },
+    "uid": {
+      "conflicts": 155,
+      "crosses": 0,
+      "described": 218,
+      "methods": {
+        "C5-R": {
+          "abstention": 0.0,
+          "accepted": 218,
+          "coverage": 1.0,
+          "n": 218,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.475116781179809,
+            "mean": 0.2196547159173513,
+            "median": 0.18937894181329307,
+            "min": 0.08260198954189826,
+            "n": 218
+          },
+          "states": {
+            "negative": 218
+          }
+        },
+        "D0": {
+          "abstention": 0.0,
+          "accepted": 218,
+          "coverage": 1.0,
+          "n": 218,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "n": 218
+          },
+          "states": {
+            "negative": 218
+          }
+        },
+        "D1": {
+          "abstention": 0.3256880733944954,
+          "accepted": 147,
+          "coverage": 0.6743119266055045,
+          "n": 218,
+          "perHour": 194.86565446367632,
+          "positiveRate": 0.6743119266055045,
+          "reasons": {
+            "detector_disagreement": 67,
+            "excessive_prototype_distance": 7,
+            "insufficient_evidence": 68,
+            "low_hypothesis_margin": 68
+          },
+          "scores": {
+            "max": 0.7508384470032012,
+            "mean": 0.666951082797936,
+            "median": 0.6635367042087316,
+            "min": 0.34369266708003415,
+            "n": 218
+          },
+          "states": {
+            "abstain": 71,
+            "positive": 147
+          }
+        },
+        "D2": {
+          "abstention": 0.0,
+          "accepted": 218,
+          "coverage": 1.0,
+          "n": 218,
+          "perHour": 3.9768500910954354,
+          "positiveRate": 0.013761467889908258,
+          "reasons": {},
+          "scores": {
+            "max": 0.8079375189225876,
+            "mean": 0.21318363817172264,
+            "median": 0.2299435104199429,
+            "min": 0.012472273988163172,
+            "n": 218
+          },
+          "states": {
+            "negative": 215,
+            "positive": 3
+          }
+        },
+        "D3": {
+          "abstention": 0.0,
+          "accepted": 218,
+          "coverage": 1.0,
+          "n": 218,
+          "perHour": 201.4937379488354,
+          "positiveRate": 0.6972477064220184,
+          "reasons": {},
+          "scores": {
+            "max": 0.6469428250226804,
+            "mean": 0.5263007808904898,
+            "median": 0.6036634318265864,
+            "min": 0.2732529965437026,
+            "n": 218
+          },
+          "states": {
+            "negative": 66,
+            "positive": 152
+          }
+        },
+        "D4": {
+          "abstention": 0.0,
+          "accepted": 218,
+          "coverage": 1.0,
+          "n": 218,
+          "perHour": 0.0,
+          "positiveRate": 0.0,
+          "reasons": {},
+          "scores": {
+            "max": 0.3052998143728959,
+            "mean": 0.18036781167040766,
+            "median": 0.15292186854717027,
+            "min": 0.06429731241885049,
+            "n": 218
+          },
+          "states": {
+            "negative": 218
+          }
+        },
+        "D5": {
+          "abstention": 0.0,
+          "accepted": 218,
+          "coverage": 1.0,
+          "n": 218,
+          "perHour": 222.70360510134438,
+          "positiveRate": 0.7706422018348624,
+          "reasons": {},
+          "scores": {
+            "max": 13.215925780927137,
+            "mean": 1.6831489802436008,
+            "median": 1.6557977722485873,
+            "min": 0.8365141658227652,
+            "n": 218
+          },
+          "states": {
+            "negative": 50,
+            "positive": 168
+          }
+        },
+        "R0": {
+          "abstention": 0.3256880733944954,
+          "accepted": 147,
+          "coverage": 0.6743119266055045,
+          "n": 218,
+          "perHour": 194.86565446367632,
+          "positiveRate": 0.6743119266055045,
+          "reasons": {
+            "detector_disagreement": 67,
+            "excessive_prototype_distance": 7,
+            "insufficient_evidence": 68,
+            "low_hypothesis_margin": 68
+          },
+          "scores": {
+            "max": 0.7508384470032012,
+            "mean": 0.666951082797936,
+            "median": 0.6635367042087316,
+            "min": 0.34369266708003415,
+            "n": 218
+          },
+          "states": {
+            "abstain": 71,
+            "positive": 147
+          }
+        },
+        "R2": {
+          "abstention": 0.3256880733944954,
+          "accepted": 147,
+          "coverage": 0.6743119266055045,
+          "n": 218,
+          "perHour": 194.86565446367632,
+          "positiveRate": 0.6743119266055045,
+          "reasons": {
+            "detector_disagreement": 61,
+            "excessive_prototype_distance": 7,
+            "insufficient_evidence": 68,
+            "low_hypothesis_margin": 68,
+            "no_unique_leader": 71
+          },
+          "scores": {
+            "max": 0.7508384470032012,
+            "mean": 0.666951082797936,
+            "median": 0.6635367042087316,
+            "min": 0.34369266708003415,
+            "n": 218
+          },
+          "states": {
+            "abstain": 71,
+            "positive": 147
+          }
+        },
+        "R3": {
+          "abstention": 0.3256880733944954,
+          "accepted": 147,
+          "coverage": 0.6743119266055045,
+          "n": 218,
+          "perHour": 194.86565446367632,
+          "positiveRate": 0.6743119266055045,
+          "reasons": {
+            "detector_disagreement": 61,
+            "excessive_prototype_distance": 7,
+            "insufficient_evidence": 68,
+            "low_hypothesis_margin": 68,
+            "no_unique_leader": 71
+          },
+          "scores": {
+            "max": 0.7508384470032012,
+            "mean": 0.666951082797936,
+            "median": 0.6635367042087316,
+            "min": 0.34369266708003415,
+            "n": 218
+          },
+          "states": {
+            "abstain": 71,
+            "positive": 147
+          }
+        }
+      },
+      "n": 218,
+      "outside": 213
+    }
+  },
+  "_publication": {
+    "type": "aggregate_projection",
+    "source_sha256": "229eb7734f20f96c9cb4ce8be4b64a0552a8d683d779146ee6736900f6353373",
+    "scope": "Публичная выборка сводных величин. Исходные ответы и параметры обученных моделей исключены. Для полного повторения нужен исходный архив."
+  }
+}

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1780" viewBox="0 0 1040 1780">
+<rect width="100%" height="100%" fill="#f3f6fa"/><g fill="#18354b" font-family="Arial,sans-serif" font-size="16">
+<text x="30" y="34" font-size="22">Филин · B8–B12 · синтетические данные</text>
+<text x="30" y="62">Контроль — 960 окон / 48 групп. Потери и источники — 240 окон / 12 групп. Доли от 0 до 1.</text>
+<g transform="translate(20 84)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">Распределение по группам · 158</text>
+<text x="15" y="56">pilot</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="3.544" height="13" fill="#127676"/><text x="420" y="56">0.013</text>
+<text x="15" y="81">diagnostic</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="21.266" height="13" fill="#127676"/><text x="420" y="81">0.076</text>
+<text x="15" y="106">training</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="85.063" height="13" fill="#127676"/><text x="420" y="106">0.304</text>
+<text x="15" y="131">validation</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="21.266" height="13" fill="#127676"/><text x="420" y="131">0.076</text>
+<text x="15" y="156">calibration</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="42.532" height="13" fill="#127676"/><text x="420" y="156">0.152</text>
+<text x="15" y="181">internal</text><rect x="125" y="168" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="168" width="21.266" height="13" fill="#127676"/><text x="420" y="181">0.076</text>
+<text x="15" y="206">holdout</text><rect x="125" y="193" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="193" width="85.063" height="13" fill="#127676"/><text x="420" y="206">0.304</text>
+</g>
+<g transform="translate(525 84)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">Macro-F1 · B12</text>
+<text x="15" y="56">C5-R</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="93.333" height="13" fill="#127676"/><text x="420" y="56">0.333</text>
+<text x="15" y="81">C6-R</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="93.333" height="13" fill="#127676"/><text x="420" y="81">0.333</text>
+<text x="15" y="106">C9-R</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="139.497" height="13" fill="#127676"/><text x="420" y="106">0.498</text>
+<text x="15" y="131">D2</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="210.516" height="13" fill="#127676"/><text x="420" y="131">0.752</text>
+<text x="15" y="156">D3</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="210.495" height="13" fill="#127676"/><text x="420" y="156">0.752</text>
+<text x="15" y="181">D4</text><rect x="125" y="168" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="168" width="192.256" height="13" fill="#127676"/><text x="420" y="181">0.687</text>
+<text x="15" y="206">D5</text><rect x="125" y="193" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="193" width="171.736" height="13" fill="#127676"/><text x="420" y="206">0.613</text>
+</g>
+<g transform="translate(20 354)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">D3 · решения / 960</text>
+<text x="15" y="56">TP 397</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="115.792" height="13" fill="#127676"/><text x="420" y="56">0.414</text>
+<text x="15" y="81">TN 326</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="95.083" height="13" fill="#127676"/><text x="420" y="81">0.340</text>
+<text x="15" y="106">FP 154</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="44.917" height="13" fill="#127676"/><text x="420" y="106">0.160</text>
+<text x="15" y="131">FN 83</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="24.208" height="13" fill="#127676"/><text x="420" y="131">0.086</text>
+</g>
+<g transform="translate(525 354)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">D3 · F1 по режимам</text>
+<text x="15" y="56">0</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="199.588" height="13" fill="#127676"/><text x="420" y="56">0.713</text>
+<text x="15" y="81">1</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="227.492" height="13" fill="#127676"/><text x="420" y="81">0.812</text>
+<text x="15" y="106">2</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="216.961" height="13" fill="#127676"/><text x="420" y="106">0.775</text>
+<text x="15" y="131">3</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="210.971" height="13" fill="#127676"/><text x="420" y="131">0.753</text>
+<text x="15" y="156">4</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="183.679" height="13" fill="#127676"/><text x="420" y="156">0.656</text>
+<text x="15" y="181">5</text><rect x="125" y="168" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="168" width="221.976" height="13" fill="#127676"/><text x="420" y="181">0.793</text>
+</g>
+<g transform="translate(20 624)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">F1 по генераторам</text>
+<text x="15" y="56">D2 · 0</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="205.933" height="13" fill="#127676"/><text x="420" y="56">0.735</text>
+<text x="15" y="81">D2 · 1</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="213.165" height="13" fill="#127676"/><text x="420" y="81">0.761</text>
+<text x="15" y="106">D2 · 2</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="211.464" height="13" fill="#127676"/><text x="420" y="106">0.755</text>
+<text x="15" y="131">D3 · 0</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="208.284" height="13" fill="#127676"/><text x="420" y="131">0.744</text>
+<text x="15" y="156">D3 · 1</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="210.529" height="13" fill="#127676"/><text x="420" y="156">0.752</text>
+<text x="15" y="181">D3 · 2</text><rect x="125" y="168" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="168" width="211.533" height="13" fill="#127676"/><text x="420" y="181">0.755</text>
+</g>
+<g transform="translate(525 624)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">D3 · уверенность ошибок</text>
+<text x="15" y="56">0.5–0.6</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="73.249" height="13" fill="#127676"/><text x="420" y="56">0.262</text>
+<text x="15" y="81">0.6–0.7</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="72.068" height="13" fill="#127676"/><text x="420" y="81">0.257</text>
+<text x="15" y="106">0.7–0.8</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="85.063" height="13" fill="#127676"/><text x="420" y="106">0.304</text>
+<text x="15" y="131">0.8–0.9</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="43.713" height="13" fill="#127676"/><text x="420" y="131">0.156</text>
+<text x="15" y="156">0.9–1.0</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="5.907" height="13" fill="#127676"/><text x="420" y="156">0.021</text>
+</g>
+<g transform="translate(20 894)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">Ошибка · AURC</text>
+<text x="15" y="56">R1</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="37.780" height="13" fill="#127676"/><text x="420" y="56">0.135</text>
+<text x="15" y="81">R2</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="60.978" height="13" fill="#127676"/><text x="420" y="81">0.218</text>
+<text x="15" y="106">R3</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="69.125" height="13" fill="#127676"/><text x="420" y="106">0.247</text>
+<text x="15" y="131">R4</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="63.465" height="13" fill="#127676"/><text x="420" y="131">0.227</text>
+<text x="15" y="156">R12</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="38.981" height="13" fill="#127676"/><text x="420" y="156">0.139</text>
+<text x="15" y="181">R13</text><rect x="125" y="168" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="168" width="37.780" height="13" fill="#127676"/><text x="420" y="181">0.135</text>
+<text x="15" y="206">meta</text><rect x="125" y="193" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="193" width="38.689" height="13" fill="#127676"/><text x="420" y="206">0.138</text>
+</g>
+<g transform="translate(525 894)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">Риск при 80% · B12</text>
+<text x="15" y="56">R1</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="59.427" height="13" fill="#127676"/><text x="420" y="56">0.212</text>
+<text x="15" y="81">R2</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="66.719" height="13" fill="#127676"/><text x="420" y="81">0.238</text>
+<text x="15" y="106">R3</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="69.125" height="13" fill="#127676"/><text x="420" y="106">0.247</text>
+<text x="15" y="131">R4</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="64.896" height="13" fill="#127676"/><text x="420" y="131">0.232</text>
+<text x="15" y="156">R12</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="59.792" height="13" fill="#127676"/><text x="420" y="156">0.214</text>
+<text x="15" y="181">R13</text><rect x="125" y="168" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="168" width="59.427" height="13" fill="#127676"/><text x="420" y="181">0.212</text>
+<text x="15" y="206">meta</text><rect x="125" y="193" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="193" width="60.156" height="13" fill="#127676"/><text x="420" y="206">0.215</text>
+</g>
+<g transform="translate(20 1164)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">F1 · случайная потеря</text>
+<text x="15" y="56">0%</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="222.713" height="13" fill="#127676"/><text x="420" y="56">0.795</text>
+<text x="15" y="81">10%</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="218.650" height="13" fill="#127676"/><text x="420" y="81">0.781</text>
+<text x="15" y="106">20%</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="219.741" height="13" fill="#127676"/><text x="420" y="106">0.785</text>
+<text x="15" y="131">30%</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="211.610" height="13" fill="#127676"/><text x="420" y="131">0.756</text>
+<text x="15" y="156">40%</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="206.600" height="13" fill="#127676"/><text x="420" y="156">0.738</text>
+<text x="15" y="181">50%</text><rect x="125" y="168" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="168" width="200.975" height="13" fill="#127676"/><text x="420" y="181">0.718</text>
+<text x="15" y="206">60%</text><rect x="125" y="193" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="193" width="196.135" height="13" fill="#127676"/><text x="420" y="206">0.700</text>
+<text x="15" y="231">70%</text><rect x="125" y="218" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="218" width="190.063" height="13" fill="#127676"/><text x="420" y="231">0.679</text>
+</g>
+<g transform="translate(525 1164)"><rect width="490" height="256" rx="8" fill="white"/><text x="18" y="28" font-weight="bold">F1 · состав телеметрии</text>
+<text x="15" y="56">T1</text><rect x="125" y="43" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="43" width="108.249" height="13" fill="#127676"/><text x="420" y="56">0.387</text>
+<text x="15" y="81">T2</text><rect x="125" y="68" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="68" width="206.437" height="13" fill="#127676"/><text x="420" y="81">0.737</text>
+<text x="15" y="106">T3</text><rect x="125" y="93" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="93" width="144.093" height="13" fill="#127676"/><text x="420" y="106">0.515</text>
+<text x="15" y="131">T4</text><rect x="125" y="118" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="118" width="204.811" height="13" fill="#127676"/><text x="420" y="131">0.731</text>
+<text x="15" y="156">T5</text><rect x="125" y="143" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="143" width="206.396" height="13" fill="#127676"/><text x="420" y="156">0.737</text>
+<text x="15" y="181">T6</text><rect x="125" y="168" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="168" width="220.416" height="13" fill="#127676"/><text x="420" y="181">0.787</text>
+<text x="15" y="206">T7</text><rect x="125" y="193" width="280" height="13" fill="#ecf1f3"/><rect x="125" y="193" width="222.713" height="13" fill="#127676"/><text x="420" y="206">0.795</text>
+</g>
+<g transform="translate(20 1440)"><rect width="490" height="320" rx="8" fill="white"/><text x="18" y="30">Покрытие → риск (0–1)</text><path d="M50 55V265H455" fill="none" stroke="#718493"/>
+<polyline points="131.00,252.97 212.00,242.03 293.00,229.64 333.50,223.44 374.00,220.43 414.50,218.58 434.75,215.49 455.00,213.16" fill="none" stroke="#ca5519" stroke-width="3"/>
+<circle cx="131.00" cy="252.97" r="3" fill="#ca5519"/>
+<circle cx="212.00" cy="242.03" r="3" fill="#ca5519"/>
+<circle cx="293.00" cy="229.64" r="3" fill="#ca5519"/>
+<circle cx="333.50" cy="223.44" r="3" fill="#ca5519"/>
+<circle cx="374.00" cy="220.43" r="3" fill="#ca5519"/>
+<circle cx="414.50" cy="218.58" r="3" fill="#ca5519"/>
+<circle cx="434.75" cy="215.49" r="3" fill="#ca5519"/>
+<circle cx="455.00" cy="213.16" r="3" fill="#ca5519"/>
+<polyline points="131.00,250.78 212.00,243.12 293.00,230.00 333.50,224.06 374.00,219.88 414.50,217.85 434.75,214.80 455.00,213.16" fill="none" stroke="#09696d" stroke-width="3"/>
+<circle cx="131.00" cy="250.78" r="3" fill="#09696d"/>
+<circle cx="212.00" cy="243.12" r="3" fill="#09696d"/>
+<circle cx="293.00" cy="230.00" r="3" fill="#09696d"/>
+<circle cx="333.50" cy="224.06" r="3" fill="#09696d"/>
+<circle cx="374.00" cy="219.88" r="3" fill="#09696d"/>
+<circle cx="414.50" cy="217.85" r="3" fill="#09696d"/>
+<circle cx="434.75" cy="214.80" r="3" fill="#09696d"/>
+<circle cx="455.00" cy="213.16" r="3" fill="#09696d"/>
+<text x="30" y="265">0</text><text x="30" y="62">1</text><text x="455" y="282">1</text><text x="72" y="301" fill="#ca5519">Уверенность</text><text x="230" y="301" fill="#09696d">Модель ошибки</text></g>
+<g transform="translate(525 1440)"><rect width="490" height="320" rx="8" fill="white"/><text x="18" y="30">Оценка ошибки → частота (0–1)</text><path d="M50 55V265H455" fill="none" stroke="#718493"/>
+<path d="M50 265L455 55" stroke="#718493" stroke-dasharray="4,4"/>
+<polyline points="82.87,255.00 109.72,235.79 150.60,207.29 190.20,192.63 230.90,178.20" fill="none" stroke="#ca5519" stroke-width="3"/>
+<circle cx="82.87" cy="255.00" r="3" fill="#ca5519"/>
+<circle cx="109.72" cy="235.79" r="3" fill="#ca5519"/>
+<circle cx="150.60" cy="207.29" r="3" fill="#ca5519"/>
+<circle cx="190.20" cy="192.63" r="3" fill="#ca5519"/>
+<circle cx="230.90" cy="178.20" r="3" fill="#ca5519"/>
+<polyline points="79.90,250.22 109.75,213.22 149.38,186.25 191.27,195.00 230.90,205.37 270.88,165.16 302.93,166.18" fill="none" stroke="#09696d" stroke-width="3"/>
+<circle cx="79.90" cy="250.22" r="3" fill="#09696d"/>
+<circle cx="109.75" cy="213.22" r="3" fill="#09696d"/>
+<circle cx="149.38" cy="186.25" r="3" fill="#09696d"/>
+<circle cx="191.27" cy="195.00" r="3" fill="#09696d"/>
+<circle cx="230.90" cy="205.37" r="3" fill="#09696d"/>
+<circle cx="270.88" cy="165.16" r="3" fill="#09696d"/>
+<circle cx="302.93" cy="166.18" r="3" fill="#09696d"/>
+<text x="30" y="265">0</text><text x="30" y="62">1</text><text x="455" y="282">1</text><text x="72" y="301" fill="#ca5519">Уверенность</text><text x="230" y="301" fill="#09696d">Модель ошибки</text></g>
+</g></svg>

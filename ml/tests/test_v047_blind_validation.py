@@ -50,9 +50,13 @@ def test_control_pack_is_new_runtime_only_and_labels_locked(tmp_path):
 def test_overlap_blindness_and_ordering_guards(tmp_path):
     value = service(tmp_path); state = value.create(); token = state["validation_token"]
     with pytest.raises(ValueError, match="overlap_gate_required"): value.check_blindness(token)
-    assert value.check_overlap(token)["status"] == "passed"
-    assert value.check_blindness(token)["status"] == "passed"
-    plan = value.freeze_plan(token); assert plan["frozen"] and plan["plan_sha256"]
+    check = value.check_overlap(token)
+    assert check["status"] == "not_assessable" and not check["compared_sources"]
+    assert all(row["overlap_count"] is None for row in check["checks"])
+    with pytest.raises(ValueError, match="overlap_gate_required"):
+        value.check_blindness(token)
+    with pytest.raises(ValueError, match="blindness_gate_required"):
+        value.freeze_plan(token)
     with pytest.raises(ValueError, match="prediction_commitments_required"): value.authorize_label_unlock(token)
 
 
@@ -85,9 +89,14 @@ def test_review_has_29_steps_and_persisted_resume():
     assert review["decision"]["decision"] == "failed_validation"
 
 
-def test_export_excludes_sensitive_and_runtime_payloads():
-    evidence = json.loads((ROOT / "runtime/lab_console/v0_4_7/official-evidence.json").read_text(encoding="utf-8"))
-    assert not any(evidence["export_controls"].values())
+def test_export_excludes_sensitive_and_runtime_payloads(tmp_path):
+    value = service(tmp_path)
+    state = value.create()
+    evidence = value.export(state["validation_token"])
+    serialized = json.dumps(evidence)
+    assert str(tmp_path) not in serialized and "true_class" not in serialized
+    assert "capability_token" not in serialized and "prediction_rows" not in serialized
+    assert not any(v for k, v in evidence.items() if k.endswith("_included"))
     tracked = "\n".join(path.as_posix() for path in (ROOT / "ml/reports/v0_4_7").rglob("*"))
     assert ".joblib" not in tracked and ".sqlite" not in tracked
 

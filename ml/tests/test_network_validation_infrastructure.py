@@ -487,21 +487,22 @@ def test_causal_guard_requires_integer_nonnegative_order(causal_order):
 def test_feature_adapter_uses_exact_contract_and_isolates_session_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     observed_states = []
 
-    def fake_extract(zeek_dir: Path, state, run_id: str):
+    def fake_extract(zeek_dir: Path, state, run_id: str, *, window_duration_seconds):
+        assert window_duration_seconds == 2
         observed_states.append((state, run_id))
         return {name: 0.0 for name in feature_order()}, {"contains_label": False}
 
     monkeypatch.setattr(feature_adapter, "extract", fake_extract)
     adapter = feature_adapter.SessionFeatureAdapter(history_depth=3)
-    first, provenance = adapter.extract_window(tmp_path, "session-a", 0)
-    adapter.extract_window(tmp_path, "session-a", 1)
-    adapter.extract_window(tmp_path, "session-b", 0)
+    first, provenance = adapter.extract_window(tmp_path, "session-a", 0, window_duration_seconds=2)
+    adapter.extract_window(tmp_path, "session-a", 1, window_duration_seconds=2)
+    adapter.extract_window(tmp_path, "session-b", 0, window_duration_seconds=2)
     assert list(first["features"]) == feature_order()
     assert provenance["contains_label"] is False
     assert observed_states[0][0] is observed_states[1][0]
     assert observed_states[0][0] is not observed_states[2][0]
     with pytest.raises(ContractError, match="causal order"):
-        adapter.extract_window(tmp_path, "session-a", 1)
+        adapter.extract_window(tmp_path, "session-a", 1, window_duration_seconds=2)
 
 
 def test_split_planner_enforces_family_infrastructure_target_and_session_boundaries():

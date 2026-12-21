@@ -6,6 +6,8 @@ from itertools import permutations
 
 import pytest
 
+from tools.vnext.evidence import ClockBound, snapshot
+
 from tools.vnext.contracts import ContractError, validate_json_schema_instance
 from tools.vnext.correlation import correlate, validate_correlation_result
 from tools.vnext.detection import detect
@@ -44,8 +46,8 @@ def _three_windows():
     return [row[0] for row in pairs], [row[1] for row in pairs]
 
 
-def _verified_guarantee():
-    return {"verified-clock": {"domain": "verified-clock", "scope": "event_time", "verified": True, "epsilon_seconds": 0.1}}
+def _verified_guarantee(observations):
+    return {"verified-clock": ClockBound("verified-clock", 0.1, snapshot(observations), "synthetic")}
 
 
 def _pipeline(observations, events, *, guarantee=None):
@@ -66,7 +68,7 @@ def test_all_six_permutations_have_identical_temporal_semantics():
     for order in permutations(range(3)):
         ordered_observations = [observations[index] for index in order]
         ordered_events = [events[index] for index in order]
-        graph, _, _, result = _pipeline(ordered_observations, ordered_events, guarantee=_verified_guarantee())
+        graph, _, _, result = _pipeline(ordered_observations, ordered_events, guarantee=_verified_guarantee(observations))
         graph_relations = _logical_relations([
             {"relation": "PRECEDES", "left": row["source"], "right": row["target"]}
             for row in graph["edges"] if row["edge_type"] == "PRECEDES"
@@ -91,7 +93,7 @@ def test_explicit_epsilon_does_not_bypass_missing_or_unverified_guarantee():
 def test_incompatible_clock_domains_remain_unknown_with_epsilon():
     observations, events = _three_windows()
     observations[2], events[2] = _retime(observations[2], events[2], observations[2]["window"]["start"], observations[2]["window"]["end"], "other-clock")
-    guarantees = {**_verified_guarantee(), "other-clock": {"domain": "other-clock", "scope": "event_time", "verified": True, "epsilon_seconds": 0.1}}
+    guarantees = {**_verified_guarantee(observations), "other-clock": {"domain": "other-clock", "scope": "event_time", "verified": True, "epsilon_seconds": 0.1}}
     graph = build_interaction_graph(observations, events, clock_guarantees=guarantees, clock_epsilon_seconds=0.1)
     assert not [row for row in graph["edges"] if row["edge_type"] == "PRECEDES"]
 

@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1020" viewBox="0 0 1160 1020"><rect width="100%" height="100%" fill="#edf2f6"/><g font-family="Arial,sans-serif" fill="#163043" font-size="15">
+<rect x="15" y="15" width="555" height="315" rx="12" fill="white"/>
+<text x="32" y="47" font-size="19">D1 · причины отказа, окон</text>
+<text x="32" y="80" font-size="15">Нет источника</text>
+<rect x="227" y="67" width="0.0" height="15" fill="#12756e"/>
+<text x="482" y="80" font-size="15">0</text>
+<text x="32" y="112" font-size="15">Малый отрыв</text>
+<rect x="227" y="99" width="212.2953020134228" height="15" fill="#12756e"/>
+<text x="482" y="112" font-size="15">2636</text>
+<text x="32" y="144" font-size="15">Дистанция</text>
+<rect x="227" y="131" width="0.08053691275167785" height="15" fill="#12756e"/>
+<text x="482" y="144" font-size="15">1</text>
+<text x="32" y="176" font-size="15">Конфликт</text>
+<rect x="227" y="163" width="231.46308724832213" height="15" fill="#12756e"/>
+<text x="482" y="176" font-size="15">2874</text>
+<rect x="590" y="15" width="555" height="315" rx="12" fill="white"/>
+<text x="607" y="47" font-size="19">D2 · средний вклад в logit семи ошибок</text>
+<text x="607" y="80" font-size="15">error_share</text>
+<rect x="917" y="67" width="110.0" height="15" fill="#12756e"/>
+<text x="1057" y="80" font-size="15">0.904</text>
+<text x="607" y="112" font-size="15">flow_failure</text>
+<rect x="858.8225511938415" y="99" width="58.177448806158516" height="15" fill="#bc5035"/>
+<text x="1057" y="112" font-size="15">-0.478</text>
+<text x="607" y="144" font-size="15">half_overlap</text>
+<rect x="861.7567228870627" y="131" width="55.24327711293734" height="15" fill="#bc5035"/>
+<text x="1057" y="144" font-size="15">-0.454</text>
+<text x="607" y="176" font-size="15">service_share</text>
+<rect x="917" y="163" width="39.08229500209235" height="15" fill="#12756e"/>
+<text x="1057" y="176" font-size="15">0.321</text>
+<text x="607" y="208" font-size="15">concentration</text>
+<rect x="917" y="195" width="32.73240509987161" height="15" fill="#12756e"/>
+<text x="1057" y="208" font-size="15">0.269</text>
+<text x="607" y="240" font-size="15">gap_mad_ratio</text>
+<rect x="917" y="227" width="31.27136575766535" height="15" fill="#12756e"/>
+<text x="1057" y="240" font-size="15">0.257</text>
+<text x="607" y="272" font-size="15">rate</text>
+<rect x="887.731742334966" y="259" width="29.26825766503394" height="15" fill="#bc5035"/>
+<text x="1057" y="272" font-size="15">-0.241</text>
+<rect x="15" y="350" width="555" height="315" rx="12" fill="white"/>
+<text x="32" y="382" font-size="19">HTTP против обучения · статистика KS</text>
+<text x="32" y="415" font-size="15">rate</text>
+<rect x="227" y="402" width="227.51677852348993" height="15" fill="#12756e"/>
+<text x="482" y="415" font-size="15">0.948</text>
+<text x="32" y="447" font-size="15">gap_median</text>
+<rect x="227" y="434" width="213.98657718120805" height="15" fill="#12756e"/>
+<text x="482" y="447" font-size="15">0.892</text>
+<text x="32" y="479" font-size="15">gap_mad_ratio</text>
+<rect x="227" y="466" width="211.6208053691275" height="15" fill="#12756e"/>
+<text x="482" y="479" font-size="15">0.882</text>
+<text x="32" y="511" font-size="15">byte_mad_ratio</text>
+<rect x="227" y="498" width="191.89093959731542" height="15" fill="#12756e"/>
+<text x="482" y="511" font-size="15">0.8</text>
+<text x="32" y="543" font-size="15">error_share</text>
+<rect x="227" y="530" width="170.498322147651" height="15" fill="#12756e"/>
+<text x="482" y="543" font-size="15">0.71</text>
+<text x="32" y="575" font-size="15">flow_failure</text>
+<rect x="227" y="562" width="155.25" height="15" fill="#12756e"/>
+<text x="482" y="575" font-size="15">0.647</text>
+<text x="32" y="607" font-size="15">adjacent_repeat</text>
+<rect x="227" y="594" width="142.41946308724832" height="15" fill="#12756e"/>
+<text x="482" y="607" font-size="15">0.593</text>
+<rect x="590" y="350" width="555" height="315" rx="12" fill="white"/>
+<text x="607" y="382" font-size="19">HTTP · FPR при потере событий</text>
+<text x="652.0" y="637" font-size="13">0%</text>
+<text x="764.5" y="637" font-size="13">5%</text>
+<text x="877.0" y="637" font-size="13">10%</text>
+<text x="989.5" y="637" font-size="13">25%</text>
+<text x="1102.0" y="637" font-size="13">50%</text>
+<text x="607" y="611" font-size="12">0.0%</text>
+<path d="M657 611h450" stroke="#dee6ea"/>
+<text x="607" y="569" font-size="12">1.4%</text>
+<path d="M657 569h450" stroke="#dee6ea"/>
+<text x="607" y="527" font-size="12">2.9%</text>
+<path d="M657 527h450" stroke="#dee6ea"/>
+<text x="607" y="485" font-size="12">4.3%</text>
+<path d="M657 485h450" stroke="#dee6ea"/>
+<text x="607" y="443" font-size="12">5.8%</text>
+<path d="M657 443h450" stroke="#dee6ea"/>
+<polyline points="657.0,604.1905037637522 769.5,606.1360741169658 882.0,604.1905037637522 994.5,607.1088592935727 1107.0,611.0" stroke="#17578b" stroke-width="3" fill="none"/><rect x="607" y="405" width="12" height="12" fill="#17578b"/>
+<text x="625" y="415" font-size="15">D2</text>
+<polyline points="657.0,466.0550086855819 769.5,458.27272727272725 882.0,470.9189345686161 994.5,483.56514186450494 1107.0,558.469600463231" stroke="#de6129" stroke-width="3" fill="none"/><rect x="762" y="405" width="12" height="12" fill="#de6129"/>
+<text x="780" y="415" font-size="15">D3</text>
+<rect x="15" y="685" width="555" height="315" rx="12" fill="white"/>
+<text x="32" y="717" font-size="19">B12 · риск D3 при заданном покрытии</text>
+<text x="77.0" y="972" font-size="13">50%</text>
+<text x="141.28571428571428" y="972" font-size="13">60%</text>
+<text x="205.57142857142858" y="972" font-size="13">70%</text>
+<text x="269.8571428571429" y="972" font-size="13">80%</text>
+<text x="334.14285714285717" y="972" font-size="13">90%</text>
+<text x="398.42857142857144" y="972" font-size="13">95%</text>
+<text x="462.7142857142857" y="972" font-size="13">99%</text>
+<text x="527.0" y="972" font-size="13">100%</text>
+<text x="32" y="946" font-size="12">0.0%</text>
+<path d="M82 946h450" stroke="#dee6ea"/>
+<text x="32" y="904" font-size="12">6.8%</text>
+<path d="M82 904h450" stroke="#dee6ea"/>
+<text x="32" y="862" font-size="12">13.6%</text>
+<path d="M82 862h450" stroke="#dee6ea"/>
+<text x="32" y="820" font-size="12">20.4%</text>
+<path d="M82 820h450" stroke="#dee6ea"/>
+<text x="32" y="778" font-size="12">27.2%</text>
+<path d="M82 778h450" stroke="#dee6ea"/>
+<polyline points="82.0,863.5143843498274 146.28571428571428,841.818948983506 210.57142857142858,823.560414269275 274.8571428571429,814.6996547756041 339.14285714285717,809.2399948855646 403.42857142857144,800.1578341711586 467.7142857142857,794.3337401634295 532.0,793.2727272727273" stroke="#17578b" stroke-width="3" fill="none"/><rect x="32" y="740" width="12" height="12" fill="#17578b"/>
+<text x="50" y="750" font-size="15">Уверенность</text>
+<polyline points="82.0,863.5143843498274 146.28571428571428,840.7449175297277 210.57142857142858,825.4016110471807 274.8571428571429,815.5051783659378 339.14285714285717,807.8079529471935 403.42857142857144,804.2278481012659 467.7142857142857,794.7242970557126 532.0,793.2727272727273" stroke="#de6129" stroke-width="3" fill="none"/><rect x="187" y="740" width="12" height="12" fill="#de6129"/>
+<text x="205" y="750" font-size="15">Комбинация</text>
+<polyline points="82.0,807.5085259964432 146.28571428571428,807.5085259964432 210.57142857142858,807.5085259964432 274.8571428571429,807.5085259964432 339.14285714285717,807.5085259964432 403.42857142857144,801.5145054811944 467.7142857142857,794.8544826864735 532.0,793.2727272727273" stroke="#149375" stroke-width="3" fill="none"/><rect x="342" y="740" width="12" height="12" fill="#149375"/>
+<text x="360" y="750" font-size="15">Конфликт</text>
+<rect x="590" y="685" width="555" height="315" rx="12" fill="white"/>
+<text x="607" y="717" font-size="19">D3 · AP диагностики ошибки</text>
+<text x="607" y="750" font-size="15">B12 distance</text>
+<rect x="802" y="737" width="93.24800062232187" height="15" fill="#12756e"/>
+<text x="1057" y="750" font-size="15">0.389</text>
+<text x="607" y="782" font-size="15">B12 conflict</text>
+<rect x="802" y="769" width="69.50316455696203" height="15" fill="#12756e"/>
+<text x="1057" y="782" font-size="15">0.29</text>
+<text x="607" y="814" font-size="15">B12 combined</text>
+<rect x="802" y="801" width="97.62276764294937" height="15" fill="#12756e"/>
+<text x="1057" y="814" font-size="15">0.407</text>
+<text x="607" y="846" font-size="15">HTTP distance</text>
+<rect x="802" y="833" width="148.54014637248096" height="15" fill="#12756e"/>
+<text x="1057" y="846" font-size="15">0.619</text>
+<text x="607" y="878" font-size="15">HTTP conflict</text>
+<rect x="802" y="865" width="229.23076923076925" height="15" fill="#12756e"/>
+<text x="1057" y="878" font-size="15">0.955</text>
+<text x="607" y="910" font-size="15">HTTP combined</text>
+<rect x="802" y="897" width="235.71804298633197" height="15" fill="#12756e"/>
+<text x="1057" y="910" font-size="15">0.982</text>
+</g></svg>

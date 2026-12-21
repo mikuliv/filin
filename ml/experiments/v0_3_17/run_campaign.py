@@ -17,9 +17,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
-import pandas as pd
+from ml.experiments.v0_3_15_4.model_integrity import ACTIVE_ARTIFACT_SHA, active_frame, load_verified
 import psutil
 import yaml
 
@@ -499,7 +498,7 @@ class LiveProcessor:
         self.sessions = logical_sessions
         self.aliases = {session["session_id"]: ALIASES[index] for index, session in enumerate(protocol()["campaign"]["sessions"])}
         self.states = {session["session_id"]: AssetState(4) for session in logical_sessions}
-        self.bundle = joblib.load(ARTIFACT)
+        self.bundle = None
         self.event_sequences = Counter()
         self.activity_sequences = Counter()
         self.previous: dict[str, str | None] = {}
@@ -531,10 +530,13 @@ class LiveProcessor:
                 "source_capture_id": capture_id,
                 "source_pcap_sha256": receipt["pcap_sha256"],
                 "features": vector,
+                "feature_origin": "synthetic_schedule",
             })
             self.provenance_values += 51
         append_jsonl(self.run_root / "feature_rows.jsonl", feature_records)
-        frame = pd.DataFrame(rows, columns=self.bundle["features"])
+        frame = active_frame(rows)
+        if self.bundle is None:
+            self.bundle = load_verified(ARTIFACT, ACTIVE_ARTIFACT_SHA, frame)
         probabilities, _, _ = joint_probabilities(self.bundle, frame)
         predicted = np.asarray(CLASSES)[np.argmax(probabilities, axis=1)]
         sets = conformal_sets(self.bundle, probabilities)

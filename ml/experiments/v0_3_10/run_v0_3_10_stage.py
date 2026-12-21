@@ -42,7 +42,8 @@ def main():
     leakage_audit(ordered_features(CONTROL_PROFILE),report/"leakage_audit.json")
     condition_audit(ROOT/a.training_campaign,ROOT/a.validation_campaign,report/"condition_independence_audit.json")
     (report/"activity_key_audit.json").write_text(json.dumps(activity_audit([]),ensure_ascii=False,indent=2),encoding="utf-8")
-    contamination_audit(report/"contamination_audit.json")
+    if not contamination_audit(report/"contamination_audit.json")["contamination_audit_passed"]:
+        raise RuntimeError("transition_evidence_required")
     state["audits"]="completed";save(state_path,state)
     if not (report/"training_preflight.json").exists():command(["lab/campaigns/v0_3_10_preflight.py","--campaign",a.training_campaign,"--output",str((report/"training_preflight.json").relative_to(ROOT))])
     command(["lab/campaigns/run_v0_3_10_training.py","--campaign",a.training_campaign,"--protocol",a.protocol,"--output-root",a.output_root,"--strict","--resume"])

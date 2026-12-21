@@ -31,6 +31,20 @@ class MultiRunTrainingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "нельзя включать"):
                 train_baselines(path, [], path, "label", Path(directory) / "artifacts", Path(directory) / "report.md", .3, 42, 2)
 
+    def test_external_overlap_rejected_before_model_creation(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            train, test = root / "train.csv", root / "test.csv"
+            write_dataset(train, "run-a")
+            for suffix, reason in [(b"", "SHA-256"), (b"\n", "run_id")]:
+                test.write_bytes(train.read_bytes() + suffix)
+                with patch("train_baselines.build_baseline_models") as build:
+                    with self.assertRaisesRegex(ValueError, reason):
+                        train_baselines(train, [], test, "label", root / "artifacts", root / "report.md", .3, 42, 2)
+                    build.assert_not_called()
+
     def test_additional_train_dataset_is_combined(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

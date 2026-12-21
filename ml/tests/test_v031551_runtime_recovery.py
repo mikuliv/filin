@@ -6,12 +6,11 @@ import json
 from pathlib import Path
 
 import pytest
-from jsonschema import Draft202012Validator
 
 import collectors.shadow.candidate_registry as registry_module
 from collectors.shadow.candidate_registry import ContractValidationError, ERROR_CODES, VALIDATION_ORDER, validate_registry_artifacts, validate_v2
 from collectors.shadow.event_model_v2 import generate_event
-from tools.audit.validate_v031551_bundle import validate as validate_bundle
+from tools.audit.validate_v031551_bundle import BundleError, validate as validate_bundle
 from tools.docs.validate_v031551_summary import validate as validate_docs, validate_scientific_correction
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -106,12 +105,72 @@ def test_crash_recovery(): assert json.loads((REPORT / "crash_recovery_report.js
 def test_hash_chain(): assert json.loads((REPORT / "hash_chain_report.json").read_text())["source_hash_chain_valid"]
 def test_reconciliation(): assert json.loads((REPORT / "source_sink_reconciliation_report.json").read_text())["event_sets_equal"]
 def test_raw_ack(): assert json.loads((REPORT / "raw_ack_evidence_report.json").read_text())["raw_ack_evidence_passed"]
-def test_exact_latency(): assert json.loads((REPORT / "exact_latency_report.json").read_text())["ordering_violation_count"] == 0
-def test_cpu_normalization(): assert json.loads((REPORT / "resource_report.json").read_text())["normalized_process_tree_cpu_p95_percent"] < 95
-def test_strict_resume(): assert json.loads((REPORT / "resume_integrity_report.json").read_text())["strict_resume_passed"]
-def test_corruption_rejection(): assert json.loads((REPORT / "resume_integrity_report.json").read_text())["corruption_rejected_count"] == 12
+def test_archived_latency_is_batch_interpolation():
+    saved = json.loads((REPORT / "exact_latency_report.json").read_text())
+    for q in (50, 95, 99):
+        assert saved[f"exporter_p{q}_ms"] == pytest.approx(0.6 * saved[f"capture_to_sink_p{q}_ms"])
+
+
+def test_archived_resource_count_is_not_cpu_evidence():
+    saved = json.loads((REPORT / "resource_report.json").read_text())
+    assert saved["cpu_sample_count"] > 0
+    assert "scope" not in saved  # Область измерения дерева процессов не подтверждена.
+
+
+def test_corruption_rejection(tmp_path):
+    roles = ("policy_result", "protocol", "scientific_evidence_anchor", "shadow_event_v1_integrity",
+             "shadow_event_v2_schema", "candidate_registry", "candidate_registry_commitment",
+             "candidate_runtime_lock", "campaign_manifest", "prediction_manifest", "event_set", "hash_chain",
+             "claim_evidence_ledger", "composite_promotion", "resume_integrity", "completion_marker")
+    payload = b"{}"
+    checksum = hashlib.sha256(payload).hexdigest()
+    artifacts = []
+    for role in roles:
+        path = tmp_path / (role + ".json")
+        path.write_bytes(payload)
+        artifacts.append({"role": role, "path": path.name, "size": len(payload),
+                          "sha256": checksum, "git_inclusion_permitted": True})
+    manifest, detached = tmp_path / "manifest.yaml", tmp_path / "manifest.sha256"
+    anchors = ("scientific_evidence_anchor", "shadow_event_v2", "candidate_registry",
+               "candidate_registry_commitment_artifact", "candidate_runtime_lock", "prediction_manifest",
+               "claim_evidence_ledger")
+    template = {"schema_version": "v031551_bundle_manifest_v1", "artifacts": artifacts,
+                "integrity_anchors": {name + "_sha256": checksum for name in anchors}}
+
+    def check(value):
+        manifest.write_bytes(json.dumps(value).encode("utf-8"))
+        detached.write_text(hashlib.sha256(manifest.read_bytes()).hexdigest(), encoding="ascii")
+        return validate_bundle(manifest, detached, tmp_path)
+
+    assert check(template)["bundle_validator_passed"]
+    for role in ("shadow_event_v2_schema", "candidate_registry", "candidate_registry_commitment",
+                 "candidate_runtime_lock", "prediction_manifest", "event_set", "hash_chain"):
+        target = tmp_path / (role + ".json")
+        target.write_bytes(b"[]")
+        with pytest.raises(BundleError, match="^artifact_hash_mismatch$"):
+            check(template)
+        target.write_bytes(payload)
+
+    with pytest.raises(BundleError, match="^unknown_schema_version$"):
+        check({**template, "schema_version": "unknown"})
+    with pytest.raises(BundleError, match="^duplicate_path$"):
+        check({**template, "artifacts": [*artifacts, artifacts[0]]})
+    with pytest.raises(BundleError, match="^path_traversal$"):
+        check({**template, "artifacts": [{**artifacts[0], "path": "../escape"}, *artifacts[1:]]})
+    with pytest.raises(BundleError, match="^integrity_anchor_mismatch$"):
+        check({**template, "integrity_anchors": {}})
+    (tmp_path / "event_set.json").unlink()
+    with pytest.raises(BundleError, match="^missing_artifact$"):
+        check(template)
+
+
 def test_identity_composition(): assert json.loads((REPORT / "composite_promotion_decision.json").read_text())["scientific_runtime_candidate_identity_equal"]
-def test_promotion_policy(): assert json.loads((REPORT / "v0_3_15_5_1_policy_result.json").read_text())["candidate_v03154_promoted"]
+def test_archival_promotion_is_not_a_current_authorization():
+    from ml.experiments.v0_3_15_5_1.finalize_stage import reports
+
+    result = reports()
+    assert result["historical_promotion"] is True
+    assert result["composite_promotion_evidence_passed"] is False
 
 
 def test_readiness_limits():

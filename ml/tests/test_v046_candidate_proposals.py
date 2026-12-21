@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -8,13 +7,21 @@ import pytest
 from fastapi.testclient import TestClient
 
 from lab_console.app import create_app
-from lab_console.candidate_proposals import CandidateProposalService
+from lab_console.candidate_proposals import CandidateProposalService, REVIEW_STEPS
 from lab_console.config import Settings
 from lab_console.database import Database
 
 
 def service(tmp_path: Path) -> CandidateProposalService:
-    db = Database(tmp_path / "console.sqlite3"); db.migrate(); return CandidateProposalService(db, tmp_path, import_official=False)
+    db = Database(tmp_path / "console.sqlite3")
+    db.migrate()
+    value = CandidateProposalService(db, tmp_path, import_official=False)
+    value.source_runtime = tmp_path
+    recipe = json.loads((Path(__file__).parents[2] / "ml/reports/v0_4_6/frozen_recipe.json").read_bytes())
+    (tmp_path / "feature_rows.jsonl").write_text(json.dumps({"features": dict.fromkeys(recipe["feature_order"], 0)}))
+    for name in ("development_labels.json", "sealed_internal_audit_labels.json"):
+        (tmp_path / name).write_text('{"records":[]}')
+    return value
 
 
 def test_catalog_split_leakage_and_recipe_are_frozen(tmp_path):
@@ -24,7 +31,9 @@ def test_catalog_split_leakage_and_recipe_are_frozen(tmp_path):
     assert split["frozen"] and split["created_before_training"] and split["grouping_key"] == "session_id"
     groups = [set(split[x]) for x in ("training_groups", "calibration_groups", "development_validation_groups", "internal_screening_groups")]
     assert all(not groups[i] & groups[j] for i in range(4) for j in range(i + 1, 4))
-    assert value.leakage_assessment()["status"] == "passed" and all(x["status"] == "passed" for x in value.leakage_assessment()["checks"])
+    assessment = value.leakage_assessment()
+    assert assessment["status"] == "not_assessable"
+    assert all(x["overlap_count"] is None for x in assessment["checks"])
     assert recipe["frozen"] and recipe["allowed_runner"] == "v046-safe-inprocess-hgb" and recipe["laboratory_only"]
 
 
@@ -32,14 +41,24 @@ def test_proposal_namespace_state_and_no_candidate_id(tmp_path):
     value = service(tmp_path)
     proposal = value.create("v03154-synthetic-development-runtime", "split-v046-session-r1", "hgb-multiclass-v046-r1")
     assert proposal["proposal_id"].startswith("proposal:v046:") and proposal["candidate_id"] is None
-    assert value.validate(proposal["proposal_token"])["passed"] and value.dry_run(proposal["proposal_token"])["side_effects"] is False
+    with pytest.raises(ValueError, match="^unknown_or_disabled_dataset$"):
+        value.create("unknown", "split-v046-session-r1", "hgb-multiclass-v046-r1")
+    with pytest.raises(ValueError, match="^unknown_recipe$"):
+        value.create("v03154-synthetic-development-runtime", "split-v046-session-r1", "unknown")
+    for check in (value.validate, value.dry_run):
+        with pytest.raises(ValueError, match="leakage_gate_not_passed"):
+            check(proposal["proposal_token"])
     with pytest.raises(ValueError, match="duplicate_proposal_lineage"):
         value.create("v03154-synthetic-development-runtime", "split-v046-session-r1", "hgb-multiclass-v046-r1")
 
 
 def test_interruption_is_not_completed_and_can_be_archived(tmp_path):
     value = service(tmp_path); proposal = value.create("v03154-synthetic-development-runtime", "split-v046-session-r1", "hgb-multiclass-v046-r1")
-    run = value.train(proposal["proposal_token"], interrupt=True)
+    with pytest.raises(ValueError, match="leakage_gate_not_passed"):
+        value.train(proposal["proposal_token"], interrupt=True)
+    run = dict(execution_id="interrupted", training_execution_id="interrupted", proposal_token=proposal["proposal_token"],
+               training_semantic_id="fixture", status="interrupted", partial_artifact_accepted=False)
+    value._save_training(run)
     assert run["status"] == "interrupted" and not run["partial_artifact_accepted"]
     recovered = value.recover_training(proposal["proposal_token"], run["training_execution_id"], "archive_partial")
     assert recovered["status"] == "archived" and recovered["recovered"]
@@ -62,10 +81,12 @@ def test_manual_review_is_a_real_mandatory_gate_and_final_result_persists(tmp_pa
     manual = next(x for x in preliminary["results"] if x["name"] == "manual_review_completed")
     assert manual["observed"] is False and manual["status"] == "failed" and not preliminary["all_mandatory_passed"]
     review = value.create_review(proposal["proposal_token"])
-    completed = value.complete_review(review["review_id"], "admitted_to_separate_validation", "Проверка завершена.", [], "prepare_separate_validation_protocol")
+    value.update_review(review["review_id"], completed_steps=REVIEW_STEPS)
+    with pytest.raises(ValueError, match="mandatory_gate_failed"):
+        value.complete_review(review["review_id"], "admitted_to_separate_validation", "Проверка завершена.", [], "prepare_separate_validation_protocol")
     final_gate = value.get(proposal["proposal_token"])["gate_result"]
-    assert completed["decision"]["failed_gate_ids"] == []
-    assert final_gate["all_mandatory_passed"] and final_gate["passed_count"] == 20 and final_gate["failed_count"] == 0
+    assert not final_gate["all_mandatory_passed"] and final_gate["not_assessable_count"] > 0
+    assert value.review(review["review_id"])["decision"] is None
 
 
 def test_official_catalog_refreshes_same_lineage_with_new_runtime_token(tmp_path):

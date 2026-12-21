@@ -27,7 +27,9 @@ def _ratio(a: float, b: float) -> float:
     return float(a / b) if b else 0.0
 
 
-def extract(zeek_dir: Path, state: AssetState, run_id: str) -> tuple[dict, dict]:
+def extract(zeek_dir: Path, state: AssetState, run_id: str, *, window_duration_seconds: float) -> tuple[dict, dict]:
+    if not math.isfinite(window_duration_seconds) or window_duration_seconds <= 0:
+        raise ValueError("invalid_window_duration")
     conn = _rows(zeek_dir / "conn.log")
     http = _rows(zeek_dir / "http.log")
     dns = _rows(zeek_dir / "dns.log")
@@ -47,12 +49,12 @@ def extract(zeek_dir: Path, state: AssetState, run_id: str) -> tuple[dict, dict]
     methods = [str(row.get("method", "")) for row in http if row.get("method")]
     duration = max([float(row.get("duration", 0) or 0) for row in conn] or [0.0])
     raw = {
-        "run_id": run_id, "window_duration_seconds": 1.0,
+        "run_id": run_id, "window_duration_seconds": window_duration_seconds,
         "flow_count": flow_count, "window_event_count": flow_count + len(http) + len(dns),
         "total_bytes": orig_bytes + resp_bytes, "total_packets": orig_packets + resp_packets,
         "orig_bytes_total": orig_bytes, "resp_bytes_total": resp_bytes,
         "orig_packets_total": orig_packets, "resp_packets_total": resp_packets,
-        "failed_connection_count": failed, "udp_flow_count": udp, "tcp_flow_count": flow_count - udp,
+        "failed_connection_count": failed, "udp_flow_count": udp, "tcp_flow_count": sum(row.get("proto") == "tcp" for row in conn),
         "http_request_count": len(http), "dns_query_count": len(dns),
         "unique_destination_ip_count": len({row.get("id.resp_h") for row in conn}),
         "unique_service_count": len({(row.get("proto"), row.get("id.resp_p")) for row in conn}),
@@ -73,4 +75,9 @@ def extract(zeek_dir: Path, state: AssetState, run_id: str) -> tuple[dict, dict]
     direct = {"failed_connection_rate", "udp_flow_share", "tcp_flow_share", "http_requests_per_flow", "dns_requests_per_flow", "events_per_second", "flows_per_second", "bytes_per_flow", "packets_per_flow", "orig_bytes_per_flow", "resp_bytes_per_flow", "failed_connections_per_second", "unique_destinations_per_flow", "unique_services_per_flow", "response_bytes_share", "orig_packet_share", "request_spacing_cv", "long_lived_flow_share", "http_method_diversity", "http_response_status_entropy"}
     provenance = {name: ("direct_observation" if name in direct else "deterministic_derivation") for name in FEATURES}
     sidecar = {"schema_version": "network_feature_provenance_v2", "feature_count": 51, "provenance": provenance, "contains_label": False, "contains_raw_payload": False, "model_input": False}
+    sidecar["window_duration_seconds"] = window_duration_seconds
+    sidecar["sources"] = {
+        name: "OBSERVED" if rows else "NO_EVENTS" if (zeek_dir / f"{name}.log").is_file() else "MISSING_SOURCE"
+        for name, rows in (("conn", conn), ("http", http), ("dns", dns))
+    }
     return vector, sidecar

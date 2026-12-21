@@ -109,10 +109,10 @@ def train_baselines(
             split_warnings.append("В external test dataset меньше 50 строк.")
         test_hash = calculate_file_sha256(external_test_dataset_path)
         if test_hash in source_hashes.values():
-            split_warnings.append("SHA-256 external test dataset совпадает с одним из train datasets.")
+            raise ValueError("SHA-256 external test dataset совпадает с одним из train datasets.")
         overlapping_run_ids = dataset_run_ids(df) & dataset_run_ids(test_df)
         if overlapping_run_ids:
-            split_warnings.append("Train и test содержат совпадающие run_id: " + ", ".join(sorted(overlapping_run_ids)))
+            raise ValueError("Train и test содержат совпадающие run_id: " + ", ".join(sorted(overlapping_run_ids)))
         compatibility_warnings = validate_external_dataset_compatibility(df, test_df, feature_columns, target)
         split_warnings.extend(compatibility_warnings)
         extra_columns = sorted(set(test_df.columns) - set(feature_columns) - {target})
@@ -139,7 +139,11 @@ def train_baselines(
     metrics_by_model: dict[str, dict[str, Any]] = {}
     trained_models: dict[str, Any] = {}
     model_errors: dict[str, str] = {}
-    for model_name, model in build_baseline_models(random_state).items():
+    models = build_baseline_models(random_state)
+    # На внешнем контроле допускается только заранее заданная опорная модель.
+    if external_test_dataset_path:
+        models = {MODEL_PRIORITY[0]: models[MODEL_PRIORITY[0]]}
+    for model_name, model in models.items():
         try:
             model.fit(X_train, y_train)
             y_pred = model.predict(X_test)
@@ -148,7 +152,9 @@ def train_baselines(
         except Exception as error:
             model_errors[model_name] = str(error)
 
-    best_model_name = select_best_model(metrics_by_model)
+    if external_test_dataset_path and not trained_models:
+        raise RuntimeError(model_errors)
+    best_model_name = MODEL_PRIORITY[0] if external_test_dataset_path else select_best_model(metrics_by_model)
     best_model = trained_models[best_model_name]
     output_dir.mkdir(parents=True, exist_ok=True)
     model_path = output_dir / "best_model.joblib"
@@ -165,6 +171,7 @@ def train_baselines(
         "feature_columns": feature_columns,
         "excluded_columns": excluded_columns,
         "model_name": best_model_name,
+        "selection": "predeclared_baseline" if external_test_dataset_path else "internal_validation",
         "metrics": metrics_by_model[best_model_name],
         "created_at": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "limitations": LIMITATIONS,
@@ -172,7 +179,7 @@ def train_baselines(
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
 
     split_info = {
-        "evaluation_mode": "external test dataset" if external_test_dataset_path else "single dataset split",
+        "evaluation_mode": "external test dataset" if external_test_dataset_path else "internal validation split",
         "test_size": None if external_test_dataset_path else test_size,
         "random_state": random_state,
         "method": split_method,

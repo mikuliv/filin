@@ -73,7 +73,7 @@ def test_missing_telemetry_is_not_silently_zero(samples):
 
 
 def test_temporal_features_have_exact_order_and_expected_regular_intervals(samples):
-    sample = samples["scenario_periodic_beacon"]; events = [event for event in sample["events"] if event["event_type"] == "http.request"]
+    sample = samples["scenario_periodic_beacon"]; events = [deepcopy(event) for event in sample["events"] if event["event_type"] == "http.request"]
     for index,event in enumerate(events):
         event["temporal"]["event_timestamp"] = f"2026-01-01T00:00:0{index}Z"; events[index] = with_digest({k:v for k,v in event.items() if k!="canonical_digest"})
     group = temporal_features(sample["observation_bundle"], events)
@@ -203,3 +203,25 @@ def test_engineering_corpus_is_explicitly_non_scientific_and_held_out():
     assert corpus["scientific_evidence"] is False and corpus["held_out_cases"]
     assert not set(corpus["known_cases"]) & set(corpus["held_out_cases"])
     assert corpus["canonical_digest"] == canonical_digest(corpus, excluded_fields=("canonical_digest",))
+
+
+def test_prototype_tie_does_not_assign_a_single_witness(samples):
+    from tools.vnext.detection import PrototypeDistanceDetector
+
+    response = PrototypeDistanceDetector().evaluate(_bundle(samples["scenario_periodic_beacon"]))
+    tied = {"benign.operations.monitoring", "malicious.command_and_control.beaconing"}
+    assert {node for node, score in response["scores"].items() if score == max(response["scores"].values())} == tied
+    assert {item["linked_hypothesis"] for item in response["evidence"]} == tied
+
+
+def test_observability_requires_an_implemented_output():
+    from tools.vnext.detection import build_observability_matrix, with_digest
+
+    matrix = build_observability_matrix()
+    assert matrix == load_json(CONTRACT_ROOT / "behavior_observability_matrix_v1.json")
+    unavailable = [r for r in matrix["rows"] if r["taxonomy_node_id"].endswith(("port_scanning", "dns_c2"))]
+    assert len(unavailable) == 2 and all(r["detectors"] == [] for r in unavailable)
+    unavailable[0]["detectors"].append(HeuristicDetector.detector_id)
+    matrix.pop("canonical_digest")
+    with pytest.raises(ContractError, match="observability matrix"):
+        validate_observability_matrix(with_digest(matrix))

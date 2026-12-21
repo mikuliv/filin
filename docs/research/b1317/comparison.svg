@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="470" viewBox="0 0 800 470">
+<rect width="800" height="470" fill="#f3f6fa"/>
+<g font-family="Arial,sans-serif" fill="#132e45" font-size="16">
+<text x="22" y="32">Доля ложных тревог на отрицательных окнах</text>
+<text x="22" y="239">Риск ошибки D3 при согласии и конфликте</text>
+<text x="22" y="66">D2 · B12</text>
+<rect x="200" y="51" width="159.38" height="17" rx="3" fill="#35628d"/>
+<text x="710" y="66">31.9%</text>
+<text x="22" y="162">D3 · B12</text>
+<rect x="200" y="147" width="160.42" height="17" rx="3" fill="#35628d"/>
+<text x="710" y="162">32.1%</text>
+<text x="22" y="272">Согласие · B12</text>
+<rect x="200" y="257" width="111.93" height="17" rx="3" fill="#35628d"/>
+<text x="710" y="272">22.4%</text>
+<text x="22" y="368">Конфликт · B12</text>
+<rect x="200" y="353" width="250.00" height="17" rx="3" fill="#35628d"/>
+<text x="710" y="368">50.0%</text>
+<text x="22" y="100">D2 · Стенд</text>
+<rect x="200" y="85" width="1.17" height="17" rx="3" fill="#008276"/>
+<text x="710" y="100">0.2%</text>
+<text x="22" y="196">D3 · Стенд</text>
+<rect x="200" y="181" width="25.00" height="17" rx="3" fill="#008276"/>
+<text x="710" y="196">5.0%</text>
+<text x="22" y="306">Согласие · Стенд</text>
+<rect x="200" y="291" width="0.00" height="17" rx="3" fill="#008276"/>
+<text x="710" y="306">0.0%</text>
+<text x="22" y="402">Конфликт · Стенд</text>
+<rect x="200" y="387" width="477.56" height="17" rx="3" fill="#008276"/>
+<text x="710" y="402">95.5%</text>
+<text x="200" y="454">Шкала от 0 до 100%. Исходные числа приведены в таблицах.</text>
+</g></svg>

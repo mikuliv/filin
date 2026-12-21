@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1530" viewBox="0 0 1160 1530">
+<rect width="100%" height="100%" fill="#f3f6fa"/>
+<g font-family="Arial,sans-serif" fill="#152e48" font-size="16">
+<text x="32" y="40" font-weight="bold" font-size="23">Филин · B4–B7 / Доли на шкале от 0 до 1</text>
+<text x="32" y="69">Валидация — 34 окна, 3 запуска. Контроль B7 — 144 окна, 12 запусков. Риск — порог / покрытие.</text>
+<g transform="translate(24 90)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">Распределение доли разных путей · B7</text>
+<text x="18" y="60">0–0,2</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="75.028" height="13" fill="#137572"/>
+<text x="463" y="60">0.257</text>
+<text x="18" y="86">0,2–0,4</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="154.111" height="13" fill="#137572"/>
+<text x="463" y="86">0.528</text>
+<text x="18" y="112">0,4–0,6</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="28.389" height="13" fill="#137572"/>
+<text x="463" y="112">0.097</text>
+<text x="18" y="138">0,6–0,8</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="16.222" height="13" fill="#137572"/>
+<text x="463" y="138">0.056</text>
+<text x="18" y="164">0,8–1</text>
+<rect x="154" y="151" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="151" width="18.250" height="13" fill="#137572"/>
+<text x="463" y="164">0.062</text>
+</g>
+<g transform="translate(594 90)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">C2 · FPR по длине и паузе · B7</text>
+<text x="18" y="60">4 × 10 мс</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="243.333" height="13" fill="#bc5429"/>
+<text x="463" y="60">0.833</text>
+<text x="18" y="86">4 × 90 мс</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="267.667" height="13" fill="#bc5429"/>
+<text x="463" y="86">0.917</text>
+<text x="18" y="112">12 × 10 мс</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="292.000" height="13" fill="#bc5429"/>
+<text x="463" y="112">1.000</text>
+<text x="18" y="138">12 × 90 мс</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="292.000" height="13" fill="#bc5429"/>
+<text x="463" y="138">1.000</text>
+</g>
+<g transform="translate(24 376)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">FPR по режиму соединений · B7</text>
+<text x="18" y="60">C2 новое</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="273.750" height="13" fill="#bc5429"/>
+<text x="463" y="60">0.938</text>
+<text x="18" y="86">C2 общее</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="273.750" height="13" fill="#bc5429"/>
+<text x="463" y="86">0.938</text>
+<text x="18" y="112">C3 новое</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="249.417" height="13" fill="#bc5429"/>
+<text x="463" y="112">0.854</text>
+<text x="18" y="138">C3 общее</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="267.667" height="13" fill="#bc5429"/>
+<text x="463" y="138">0.917</text>
+<text x="18" y="164">C6 новое</text>
+<rect x="154" y="151" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="151" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="164">0.000</text>
+<text x="18" y="190">C6 общее</text>
+<rect x="154" y="177" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="177" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="190">0.000</text>
+</g>
+<g transform="translate(594 376)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">C2 · уверенность ложных тревог · B7</text>
+<text x="18" y="60">0,5–0,6</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="4.294" height="13" fill="#bc5429"/>
+<text x="463" y="60">0.015</text>
+<text x="18" y="86">0,6–0,7</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="2.147" height="13" fill="#bc5429"/>
+<text x="463" y="86">0.007</text>
+<text x="18" y="112">0,7–0,8</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="2.147" height="13" fill="#bc5429"/>
+<text x="463" y="112">0.007</text>
+<text x="18" y="138">0,8–0,9</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="4.294" height="13" fill="#bc5429"/>
+<text x="463" y="138">0.015</text>
+<text x="18" y="164">0,9–1</text>
+<rect x="154" y="151" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="151" width="279.118" height="13" fill="#bc5429"/>
+<text x="463" y="164">0.956</text>
+</g>
+<g transform="translate(24 662)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">Macro-F1 · валидация</text>
+<text x="18" y="60">C2</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="135.242" height="13" fill="#137572"/>
+<text x="463" y="60">0.463</text>
+<text x="18" y="86">C3</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="157.474" height="13" fill="#137572"/>
+<text x="463" y="86">0.539</text>
+<text x="18" y="112">C4</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="276.166" height="13" fill="#137572"/>
+<text x="463" y="112">0.946</text>
+<text x="18" y="138">C5</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="292.000" height="13" fill="#137572"/>
+<text x="463" y="138">1.000</text>
+<text x="18" y="164">C6</text>
+<rect x="154" y="151" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="151" width="244.498" height="13" fill="#137572"/>
+<text x="463" y="164">0.837</text>
+<text x="18" y="190">C7</text>
+<rect x="154" y="177" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="177" width="257.766" height="13" fill="#137572"/>
+<text x="463" y="190">0.883</text>
+<text x="18" y="216">C8</text>
+<rect x="154" y="203" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="203" width="189.297" height="13" fill="#137572"/>
+<text x="463" y="216">0.648</text>
+<text x="18" y="242">C9</text>
+<rect x="154" y="229" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="229" width="257.766" height="13" fill="#137572"/>
+<text x="463" y="242">0.883</text>
+</g>
+<g transform="translate(594 662)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">C6 · матрица решений / 34</text>
+<text x="18" y="60">TN · 27</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="231.882" height="13" fill="#137572"/>
+<text x="463" y="60">0.794</text>
+<text x="18" y="86">FP · 1</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="8.588" height="13" fill="#137572"/>
+<text x="463" y="86">0.029</text>
+<text x="18" y="112">FN · 2</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="17.176" height="13" fill="#137572"/>
+<text x="463" y="112">0.059</text>
+<text x="18" y="138">TP · 4</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="34.353" height="13" fill="#137572"/>
+<text x="463" y="138">0.118</text>
+</g>
+<g transform="translate(24 948)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">C6 · Macro-F1 без группы</text>
+<text x="18" y="60">all</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="244.498" height="13" fill="#137572"/>
+<text x="463" y="60">0.837</text>
+<text x="18" y="86">no_relative</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="235.910" height="13" fill="#137572"/>
+<text x="463" y="86">0.808</text>
+<text x="18" y="112">no_robust</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="223.531" height="13" fill="#137572"/>
+<text x="463" y="112">0.766</text>
+<text x="18" y="138">no_behavior</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="244.498" height="13" fill="#137572"/>
+<text x="463" y="138">0.837</text>
+<text x="18" y="164">no_context</text>
+<rect x="154" y="151" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="151" width="209.267" height="13" fill="#137572"/>
+<text x="463" y="164">0.717</text>
+</g>
+<g transform="translate(594 948)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">C6 · риск при покрытии · валидация</text>
+<text x="18" y="60">0.50 / 1.00</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="25.765" height="13" fill="#bc5429"/>
+<text x="463" y="60">0.088</text>
+<text x="18" y="86">0.60 / 0.91</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="9.419" height="13" fill="#bc5429"/>
+<text x="463" y="86">0.032</text>
+<text x="18" y="112">0.70 / 0.88</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="112">0.000</text>
+<text x="18" y="138">0.80 / 0.82</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="138">0.000</text>
+<text x="18" y="164">0.90 / 0.82</text>
+<rect x="154" y="151" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="151" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="164">0.000</text>
+<text x="18" y="190">0.95 / 0.71</text>
+<rect x="154" y="177" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="177" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="190">0.000</text>
+<text x="18" y="216">0.99 / 0.41</text>
+<rect x="154" y="203" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="203" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="216">0.000</text>
+<text x="18" y="242">1.00 / 0.00</text>
+<text x="463" y="242">N/A</text>
+</g>
+<g transform="translate(24 1234)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">C6 · Macro-F1 при случайной потере</text>
+<text x="18" y="60">0%</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="244.498" height="13" fill="#137572"/>
+<text x="463" y="60">0.837</text>
+<text x="18" y="86">5%</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="244.498" height="13" fill="#137572"/>
+<text x="463" y="86">0.837</text>
+<text x="18" y="112">10%</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="244.498" height="13" fill="#137572"/>
+<text x="463" y="112">0.837</text>
+<text x="18" y="138">20%</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="232.905" height="13" fill="#137572"/>
+<text x="463" y="138">0.798</text>
+<text x="18" y="164">30%</text>
+<rect x="154" y="151" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="151" width="212.829" height="13" fill="#137572"/>
+<text x="463" y="164">0.729</text>
+<text x="18" y="190">50%</text>
+<rect x="154" y="177" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="177" width="223.531" height="13" fill="#137572"/>
+<text x="463" y="190">0.766</text>
+<text x="18" y="216">70%</text>
+<rect x="154" y="203" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="203" width="196.538" height="13" fill="#137572"/>
+<text x="463" y="216">0.673</text>
+</g>
+<g transform="translate(594 1234)"><rect width="542" height="270" rx="9" fill="white"/>
+<text x="18" y="31" font-size="18" font-weight="bold">FPR по конфигурациям · B7</text>
+<text x="18" y="60">C2 · 0</text>
+<rect x="154" y="47" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="47" width="243.333" height="13" fill="#bc5429"/>
+<text x="463" y="60">0.833</text>
+<text x="18" y="86">C2 · 1</text>
+<rect x="154" y="73" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="73" width="275.778" height="13" fill="#bc5429"/>
+<text x="463" y="86">0.944</text>
+<text x="18" y="112">C2 · 2</text>
+<rect x="154" y="99" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="99" width="292.000" height="13" fill="#bc5429"/>
+<text x="463" y="112">1.000</text>
+<text x="18" y="138">C2 · 3</text>
+<rect x="154" y="125" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="125" width="292.000" height="13" fill="#bc5429"/>
+<text x="463" y="138">1.000</text>
+<text x="18" y="164">C6 · 0</text>
+<rect x="154" y="151" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="151" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="164">0.000</text>
+<text x="18" y="190">C6 · 1</text>
+<rect x="154" y="177" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="177" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="190">0.000</text>
+<text x="18" y="216">C6 · 2</text>
+<rect x="154" y="203" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="203" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="216">0.000</text>
+<text x="18" y="242">C6 · 3</text>
+<rect x="154" y="229" width="292" height="13" fill="#eef2f6"/>
+<rect x="154" y="229" width="0.000" height="13" fill="#bc5429"/>
+<text x="463" y="242">0.000</text>
+</g>
+</g></svg>

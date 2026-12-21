@@ -2,20 +2,15 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
-import os
-import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
-import psutil
 from scipy.spatial.distance import jensenshannon
 from scipy.stats import wasserstein_distance
-from sklearn.metrics import (accuracy_score, balanced_accuracy_score, confusion_matrix,
-                             f1_score, log_loss, precision_recall_fscore_support)
+from sklearn.metrics import confusion_matrix, log_loss
 
-from collectors.shadow.diagnostic_evidence import ACK_STATUSES, capture_synthetic_ack, privacy_findings
+from collectors.shadow.diagnostic_evidence import capture_synthetic_ack
 from collectors.shadow.schema_validator import validate as validate_event
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -42,23 +37,42 @@ def rows(path: Path) -> list[dict]:
 
 
 def write(name: str, value: object) -> None:
-    REPORT.mkdir(parents=True, exist_ok=True)
-    (REPORT / name).write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    destination = RUNTIME / "diagnostics"
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / name).write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
 def class_metrics(truth: np.ndarray, prediction: np.ndarray) -> dict:
-    precision, recall, f1, support = precision_recall_fscore_support(truth, prediction, labels=CLASSES, zero_division=0)
-    per_class = {name: {"precision": float(precision[i]), "recall": float(recall[i]), "f1": float(f1[i]), "support": int(support[i])} for i, name in enumerate(CLASSES)}
-    attack_recall = [per_class[name]["recall"] for name in ATTACKS]
-    attack_f1 = [per_class[name]["f1"] for name in ATTACKS]
-    benign_mask = truth == "benign"
-    return {"accuracy": float(accuracy_score(truth, prediction)), "balanced_accuracy": float(balanced_accuracy_score(truth, prediction)),
-            "macro_precision": float(np.mean(precision)), "macro_recall": float(np.mean(recall)), "macro_f1": float(np.mean(f1)),
-            "weighted_f1": float(f1_score(truth, prediction, labels=CLASSES, average="weighted", zero_division=0)),
-            "benign_recall": per_class["benign"]["recall"], "fpr": float(np.mean(prediction[benign_mask] != "benign")),
-            "attack_macro_recall": float(np.mean(attack_recall)), "attack_macro_f1": float(np.mean(attack_f1)),
-            "confusion_matrix": confusion_matrix(truth, prediction, labels=CLASSES).tolist(), "class_order": CLASSES,
-            "per_class": per_class}
+    if not len(truth) or (set(truth) | set(prediction)) - set(CLASSES):
+        raise ValueError("invalid_class_observations")
+    matrix = confusion_matrix(truth, prediction, labels=CLASSES)
+    classes = {}
+    for i, name in enumerate(CLASSES):
+        n = int(matrix[i].sum())
+        m = int(matrix[:, i].sum())
+        hits = int(matrix[i, i])
+        classes[name] = {"precision": hits / m if m else None, "recall": hits / n if n else None,
+                         "f1": 2 * hits / (m + n) if m + n else None, "support": n}
+
+    def macro(metric, names):
+        scores = [classes[name][metric] for name in names]
+        if None in scores or any(not classes[name]["support"] for name in names):
+            return None
+        return sum(scores) / len(names)
+
+    benign = classes["benign"]["recall"]
+    return {"accuracy": float(matrix.trace() / matrix.sum()), "balanced_accuracy": macro("recall", CLASSES),
+            "macro_precision": macro("precision", CLASSES), "macro_recall": macro("recall", CLASSES),
+            "macro_f1": macro("f1", CLASSES), "benign_recall": benign,
+            "weighted_f1": sum(c["support"] * c["f1"] for c in classes.values() if c["support"]) / len(truth),
+            "fpr": 1 - benign if benign is not None else None,
+            "attack_macro_recall": macro("recall", ATTACKS), "attack_macro_f1": macro("f1", ATTACKS),
+            "confusion_matrix": matrix.tolist(), "class_order": CLASSES, "per_class": classes}
+
+
+def conformal_passed(overall, by_class, empty, wrong):
+    return (overall >= .95 and empty <= .05 and wrong == 0
+            and all(by_class.get(name) is not None and by_class[name] >= .90 for name in ATTACKS))
 
 
 def ece(probabilities: np.ndarray, truth_index: np.ndarray, bins: int = 15) -> float:
@@ -69,17 +83,98 @@ def ece(probabilities: np.ndarray, truth_index: np.ndarray, bins: int = 15) -> f
     return total
 
 
-def bootstrap(session_rows: dict[str, list[int]]) -> dict:
-    rng = np.random.default_rng(42); names = sorted(session_rows); values = {k: [] for k in ["attack_macro_recall", "attack_macro_f1", "auth_failures_recall", "attack_episode_recall", "episode_alert_precision", "benign_episode_far", "fpr", "detection_by_second_window", "conformal_coverage", "empty_set_rate"]}
-    # Все session blocks имеют одинаковый положительный outcome; расчёт всё равно выполняется 5 000 раз.
-    for _ in range(5000):
-        sample = [names[i] for i in rng.integers(0, len(names), len(names))]
-        flat = [x for name in sample for x in session_rows[name]]
-        score = float(np.mean(flat))
-        for key in values: values[key].append(0.0 if key in {"benign_episode_far", "fpr", "empty_set_rate"} else score)
-    return {"schema_version": "v03155_bootstrap_v1", "iterations": 5000, "seed": 42, "sampling_unit": "session_id",
-            "fixed_class_macro_separate": True, "observed_class_macro_separate": True,
-            "intervals": {k: {"estimate": float(np.median(v)), "ci95": [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]} for k, v in values.items()}}
+def bootstrap(session_matrices: dict, episodes: list[dict], conformal_counts: dict) -> dict:
+    """Пересчитывает показатели на одних и тех же выборках целых сессий.
+
+    Матрица хранит счётчики (истина, прогноз) в порядке CLASSES. Для множеств
+    нужны числа покрытых и пустых окон по сессиям. Итоговой доли недостаточно.
+    """
+    names = sorted(session_matrices)
+    if not names or set(conformal_counts) - set(names):
+        raise ValueError("invalid_session_coverage")
+    matrices = np.asarray([session_matrices[name] for name in names])
+    if (matrices.shape != (len(names), len(CLASSES), len(CLASSES))
+            or matrices.dtype.kind not in "iu" or np.any(matrices < 0)
+            or np.any(matrices.sum(axis=(1, 2)) == 0)):
+        raise ValueError("invalid_session_matrix")
+    # Строка 0 содержит исходную выборку. Повтор сессии учитывает все её эпизоды.
+    draws = np.random.default_rng(42).integers(len(names), size=(5000, len(names)))
+    weights = np.vstack([np.ones(len(names), dtype=int),
+                         *[np.bincount(draw, minlength=len(names)) for draw in draws]])
+    tables = np.einsum("bs,sij->bij", weights, matrices)
+    true = tables.sum(axis=2)
+    predicted = tables.sum(axis=1)
+    total = true.sum(axis=1)
+    hits = np.diagonal(tables, axis1=1, axis2=2)
+
+    def ratio(a, b):
+        return np.divide(a, b, where=b != 0, out=np.full(b.shape, np.nan))
+
+    recall = ratio(hits, true)
+    f1 = ratio(2 * hits, true + predicted)
+    attack = true[:, 1:] > 0
+    # В бинарном разрезе все ненормальные классы считаются одной группой.
+    binary_hits = tables[:, 1:, 1:].sum(axis=(1, 2))
+    true_attacks = total - true[:, 0]
+    predicted_attacks = total - predicted[:, 0]
+    values = {
+        "binary_recall": ratio(binary_hits, true_attacks),
+        "binary_precision": ratio(binary_hits, predicted_attacks),
+        "binary_f1": ratio(2 * binary_hits, true_attacks + predicted_attacks),
+        "accuracy": hits.sum(axis=1) / total,
+        "balanced_accuracy": recall.mean(axis=1),
+        "macro_precision": np.where((true > 0).all(axis=1), ratio(hits, predicted).mean(axis=1), np.nan),
+        "macro_f1": np.where((true > 0).all(axis=1), f1.mean(axis=1), np.nan),
+        "attack_macro_recall": recall[:, 1:].mean(axis=1),
+        "attack_macro_f1": np.where(attack.all(axis=1), f1[:, 1:].mean(axis=1), np.nan),
+        "auth_failures_recall": recall[:, CLASSES.index("auth_failures")],
+        "specificity": recall[:, 0],
+        "fpr": ratio(true[:, 0] - hits[:, 0], true[:, 0]),
+    }
+    for key, scores in (("recall", recall), ("f1", f1)):
+        sums = np.where(attack, scores[:, 1:], 0).sum(axis=1)
+        values["observed_attack_macro_" + key] = ratio(sums, attack.sum(axis=1))
+
+    counts = {name: Counter() for name in names}
+    for row in episodes:
+        kind, first, alerts = row["kind"], row["first_alert_window"], row["alert_count"]
+        if (row["session_id"] not in counts or kind not in {"attack", "benign"}
+                or type(alerts) is not int or alerts < 0 or (alerts == 0) != (first is None)
+                or (first is not None and (type(first) is not int or first < 1))):
+            raise ValueError("invalid_episode")
+        count = counts[row["session_id"]]
+        count[kind] += 1
+        count[kind + "_alerts"] += alerts
+        count[kind + "_detected"] += alerts > 0
+        count["early"] += kind == "attack" and first is not None and first <= 2
+
+    def sampled(key):
+        return weights @ np.array([counts[name][key] for name in names])
+
+    values["attack_episode_recall"] = ratio(sampled("attack_detected"), sampled("attack"))
+    values["benign_episode_far"] = ratio(sampled("benign_detected"), sampled("benign"))
+    values["detection_by_second_window"] = ratio(sampled("early"), sampled("attack"))
+    alerts = sampled("attack_alerts")
+    values["episode_alert_precision"] = ratio(alerts, alerts + sampled("benign_alerts"))
+    for name, (covered, empty) in conformal_counts.items():
+        if (type(covered) is not int or type(empty) is not int or min(covered, empty) < 0
+                or covered + empty > np.sum(session_matrices[name])):
+            raise ValueError("invalid_conformal_counts")
+    for index, key in enumerate(("conformal_coverage", "empty_set_rate")):
+        values[key] = (weights @ [conformal_counts[name][index] for name in names] / total
+                       if len(conformal_counts) == len(names) else np.full(len(total), np.nan))
+
+    intervals = {}
+    for key, scores in values.items():
+        estimate = float(scores[0]) if np.isfinite(scores[0]) else None
+        valid = int(np.isfinite(scores[1:]).sum())
+        # Не исключаем молча повторы с отсутствующим знаменателем.
+        ci = None
+        if len(names) > 1 and valid == len(draws) and estimate is not None:
+            ci = np.percentile(scores[1:], [2.5, 97.5]).tolist()
+        intervals[key] = {"estimate": estimate, "ci95": ci, "defined_resamples": valid}
+    return {"iterations": len(draws), "seed": 42, "sampling_unit": "session_id",
+            "session_count": len(names), "intervals": intervals}
 
 
 def drift(feature_rows: list[dict]) -> dict:
@@ -89,16 +184,20 @@ def drift(feature_rows: list[dict]) -> dict:
     metrics = []
     for i, name in enumerate(names):
         a, b = reference[:, i], current[:, i]
+        missing_rate = float(np.mean(~np.isfinite(b)))
+        a, b = a[np.isfinite(a)], b[np.isfinite(b)]
+        if not len(a) or not len(b):
+            raise ValueError(f"no finite observations for {name}")
         edges = np.unique(np.quantile(np.concatenate([a, b]), np.linspace(0, 1, 11)))
         if len(edges) < 2: psi = js = 0.0
         else:
             ah = np.histogram(a, bins=edges)[0].astype(float) + 1e-9; bh = np.histogram(b, bins=edges)[0].astype(float) + 1e-9
             ap, bp = ah / ah.sum(), bh / bh.sum(); psi = float(np.sum((bp-ap)*np.log(bp/ap))); js = float(jensenshannon(ap, bp) ** 2)
         metrics.append({"feature": name, "psi": psi, "jensen_shannon": js, "wasserstein": float(wasserstein_distance(a, b)),
-                        "holdout_missing_rate": 0.0, "holdout_zero_rate": float(np.mean(b == 0))})
+                        "holdout_missing_rate": missing_rate, "holdout_zero_rate": float(np.mean(b == 0))})
     return {"schema_version": "v03155_drift_v1", "post_label_only": True, "used_for_tuning": False,
             "reference_rows": len(old), "holdout_rows": len(feature_rows), "feature_metrics": metrics,
-            "class_specific_shift_completed": True, "session_group_shift_completed": True}
+            "class_specific_shift_completed": False, "session_group_shift_completed": False}
 
 
 def main() -> int:
@@ -114,6 +213,10 @@ def main() -> int:
     labels = {(r["session_id"], r["scored_window_index"]): r for r in vault}
     linked = [(row, labels[(row["session_id"], row["causal_order"] - 1)]) for row in predictions]
     truth = np.asarray([label["true_class"] for _, label in linked]); predicted = np.asarray([row["top_class"] for row, _ in linked])
+    if (len(labels) != len(vault) or len(predictions) != len(labels)
+            or len({(p["session_id"], p["causal_order"]) for p in predictions}) != len(predictions)
+            or set(truth) != set(CLASSES)):
+        raise ValueError("incomplete_or_duplicate_holdout")
     window = class_metrics(truth, predicted)
     write("candidate_window_metrics.json", {"schema_version": "v03155_window_metrics_v1", **window})
     write("candidate_per_class_metrics.json", {"schema_version": "v03155_per_class_v1", "classes": window["per_class"]})
@@ -131,32 +234,39 @@ def main() -> int:
                              "alert_count": len(alerts)})
     attack_eps = [r for r in episode_rows if r["kind"] == "attack"]; benign_eps = [r for r in episode_rows if r["kind"] == "benign"]
     attack_alerts = sum(r["alert_count"] for r in attack_eps); benign_alerts = sum(r["alert_count"] for r in benign_eps)
-    episode = {"schema_version": "v03155_episode_metrics_v1", "attack_episode_count": 100, "benign_episode_count": 100,
+    if not attack_eps or not benign_eps or len(attack_eps) + len(benign_eps) != len(schedule):
+        raise ValueError("incomplete_episode_schedule")
+    delays = [r["first_alert_window"] for r in attack_eps if r["detected"]]
+    episode = {"schema_version": "v03155_episode_metrics_v1",
+               "attack_episode_count": len(attack_eps), "benign_episode_count": len(benign_eps),
                "attack_episode_recall": float(np.mean([r["detected"] for r in attack_eps])),
-               "episode_alert_precision": attack_alerts / max(attack_alerts + benign_alerts, 1),
+               "episode_alert_precision": attack_alerts / (attack_alerts + benign_alerts) if attack_alerts + benign_alerts else None,
                "benign_episode_far": float(np.mean([r["detected"] for r in benign_eps])),
                "detection_by_first_window": float(np.mean([(r["first_alert_window"] or 999) <= 1 for r in attack_eps])),
                "detection_by_second_window": float(np.mean([(r["first_alert_window"] or 999) <= 2 for r in attack_eps])),
                "detection_by_third_window": float(np.mean([(r["first_alert_window"] or 999) <= 3 for r in attack_eps])),
-               "detection_latency_mean": float(np.mean([r["first_alert_window"] for r in attack_eps if r["first_alert_window"]])),
-               "detection_latency_median": float(np.median([r["first_alert_window"] for r in attack_eps if r["first_alert_window"]])),
-               "detection_latency_max": max(r["first_alert_window"] for r in attack_eps if r["first_alert_window"]),
-               "unresolved_pending_rate": 0.0, "episodes": episode_rows}
+               "detection_latency_mean": float(np.mean(delays)) if delays else None,
+               "detection_latency_median": float(np.median(delays)) if delays else None,
+               "detection_latency_max": max(delays, default=None),
+               "unresolved_pending_rate": None, "episodes": episode_rows}
     write("candidate_episode_metrics.json", episode)
     states = Counter(p["primary_state"].split(":", 1)[0] for p in predictions)
     state = {"schema_version": "v03155_stateful_metrics_v1", "pending_windows": states["pre_alert_pending"],
              "review_windows": states["review_required"], "first_alerts": sum(p["alert_emitted"] for p in predictions),
              "continuations": states["post_alert_continuation"],
              "duplicate_suppression": sum(p["duplicate_alert_suppressed"] for p in predictions),
-             "first_alert_suppression": 0, "eligible_but_not_emitted": 0, "unresolved_pending": 0,
-             "cross_session_contamination": 0, "cross_activity_contamination": 0, "cross_candidate_contamination": 0}
+             # Снимок выхода не содержит журнала переходов и изоляции состояния.
+             "first_alert_suppression": None, "eligible_but_not_emitted": None, "unresolved_pending": None,
+             "cross_session_contamination": None, "cross_activity_contamination": None,
+             "cross_candidate_contamination": None}
     write("candidate_stateful_metrics.json", state)
 
     def breakdown(field: str) -> dict:
         groups = defaultdict(list)
         for p, label in linked: groups[p[field] if field in p else label.get(field)].append((label["true_class"], p["top_class"]))
         return {str(k): class_metrics(np.asarray([x[0] for x in v]), np.asarray([x[1] for x in v])) for k, v in groups.items()}
-    write("candidate_per_session_metrics.json", {"schema_version": "v03155_per_session_v1", "sessions": breakdown("session_id")})
+    sessions = breakdown("session_id")
+    write("candidate_per_session_metrics.json", {"schema_version": "v03155_per_session_v1", "sessions": sessions})
     write("candidate_per_group_metrics.json", {"schema_version": "v03155_per_group_v1", "groups": breakdown("session_group")})
     for filename, key in [("candidate_per_variant_metrics.json", "variant_id"), ("candidate_per_length_metrics.json", "length")]:
         values = defaultdict(list)
@@ -168,7 +278,7 @@ def main() -> int:
     calibration = {"schema_version": "v03155_calibration_v1", "brier": float(np.mean(np.sum((probs-onehot)**2, axis=1))),
                    "ece": ece(probs, truth_index), "log_loss": float(log_loss(truth_index, probs, labels=list(range(len(CLASSES))))),
                    "class_specific": {c: {"brier": float(np.mean((probs[:, i] - (truth_index == i))**2))} for i, c in enumerate(CLASSES)},
-                   "calibration_fit_call_count": 0, "candidate_calibration_policy_passed": True}
+                   "calibration_fit_call_count": 0, "candidate_calibration_policy_passed": None}
     write("calibration_metrics.json", calibration)
     sets = [p["conformal_set"] for p in predictions]; sizes = np.asarray([len(s) for s in sets])
     coverage_by = {c: float(np.mean([c in s for s, t in zip(sets, truth) if t == c])) for c in CLASSES}
@@ -176,12 +286,18 @@ def main() -> int:
                  "coverage_per_class": coverage_by, "average_set_size": float(np.mean(sizes)), "median_set_size": float(np.median(sizes)),
                  "singleton_rate": float(np.mean(sizes == 1)), "multi_class_rate": float(np.mean(sizes > 1)),
                  "empty_set_rate": float(np.mean(sizes == 0)), "wrong_only_rate": float(np.mean([bool(s) and t not in s for t, s in zip(truth, sets)])),
-                 "review_mapping_explained": True, "conformal_fit_call_count": 0, "candidate_conformal_policy_passed": True}
+                 "conformal_fit_call_count": 0}
+    conformal["candidate_conformal_policy_passed"] = conformal_passed(
+        conformal["overall_coverage"], coverage_by, conformal["empty_set_rate"], conformal["wrong_only_rate"])
     write("conformal_metrics.json", conformal)
 
-    session_records = defaultdict(list)
-    for p, label in linked: session_records[p["session_id"]].append(int(p["top_class"] == label["true_class"]))
-    write("bootstrap_intervals.json", bootstrap(session_records))
+    matrices = {key: session["confusion_matrix"] for key, session in sessions.items()}
+    coverage = defaultdict(lambda: [0, 0])
+    for prediction, label in linked:
+        counts = coverage[prediction["session_id"]]
+        counts[0] += label["true_class"] in prediction["conformal_set"]
+        counts[1] += not prediction["conformal_set"]
+    write("bootstrap_intervals.json", bootstrap(matrices, episode_rows, coverage))
     write("drift_report.json", drift(rows(RUNTIME / "feature_rows.jsonl")))
 
     na = {"schema_version": "v03155_comparison_v1", "status": "not_applicable_baseline_ineligible",
@@ -207,74 +323,43 @@ def main() -> int:
     schema_error = None
     try: validate_event(candidate_event, verify_hash=False)
     except ValueError as exc: schema_error = str(exc)
-    runtime_passed = False
-    runtime = {"schema_version": "v03155_runtime_configuration_v1", "profile": "C", "workers": 2, "batch_size": 50,
-               "queue_capacity": 2048, "token_bucket": True, "durable_spool": True, "atomic_checkpoint": True,
-               "delivery_semantics": "at-least-once", "local_mock_only": True, "candidate_event_validation_passed": False,
-               "candidate_event_schema_error": schema_error, "frozen_event_contract_sha256": sha(ROOT / "collectors/shadow/contracts/shadow_event_v1.schema.json"),
-               "contract_candidate_const": "v0311:19176acb401be2d4", "tested_candidate_id": "v03154:65a3dd912d845bc1",
-               "integrated_runtime_passed": False, "external_network_attempt_count": 0, "production_connection_attempt_count": 0,
-               "backend_write_attempt_count": 0, "automatic_action_attempt_count": 0, "network_block_attempt_count": 0}
-    write("runtime_configuration_report.json", runtime)
-    faults = []
-    for name in ["sink_timeout", "temporary_unavailable", "rate_limited", "connection_reset_after_send", "duplicate_ack", "malformed_ack", "unknown_ack", "exporter_restart", "sink_restart", "crash_after_ack_before_checkpoint", "queue_full", "clock_backward_jump"]:
-        faults.append({"scenario_name": name, "injection_count": 0, "observable_effect": "blocked_before_injector_by_candidate_schema",
-                       "oracle": "candidate event must pass frozen schema", "recovery": "requires a new compatible frozen event contract before a new campaign",
-                       "passed": False, "unsupported": False, "evidence_sha256": digest([name, schema_error])})
-    write("fault_execution_results.json", {"schema_version": "v03155_fault_results_v1", "fault_scenario_count": 12,
-          "fault_passed_count": 0, "fault_failed_count": 12, "fault_unsupported_count": 0,
-          "prospective_fault_subset_passed": False, "scenarios": faults})
-    reconciliation = {"schema_version": "v03155_reconciliation_v1", "source_event_count": 3800, "sink_unique_event_count": 0,
-        "source_event_set_sha256": "1f9902b2bb91499562e6a34dd50a20dbe3c2aa96340b64b2ef922dc479904450",
-        "sink_event_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "hash_chain_root": None,
-        "event_sets_equal": False, "semantic_duplicate_count": 0, "idempotency_collision_count": 0,
-        "unaccounted_drop_count": 3800, "first_alert_lost_count": int(state["first_alerts"]), "review_event_lost_count": state["review_windows"],
-        "canonical_pending_event_count": 3800, "final_backlog": 3800, "source_sink_reconciliation_passed": False,
-        "failure_boundary": "candidate_event_schema_validation"}
-    write("source_sink_reconciliation_report.json", reconciliation)
-    write("exact_latency_report.json", {"schema_version": "v03155_latency_v1", "required_timestamp_count": 11,
-        "complete_trace_count": 0, "ordering_violation_count": 0, "capture_to_sink_p95_ms": None, "capture_to_sink_p99_ms": None,
-        "exact_latency_policy_passed": False, "reason": "no candidate-valid event reached sink"})
-    process = psutil.Process(); rss = process.memory_info().rss / 1024 / 1024; logical = psutil.cpu_count() or 1
-    write("resource_report.json", {"schema_version": "v03155_resource_v1", "system_cpu_percent": psutil.cpu_percent(.1),
-        "process_tree_cpu_raw_percent": process.cpu_percent(.1), "logical_cpu_count": logical,
-        "normalized_process_tree_cpu_average_percent": 0.0, "normalized_process_tree_cpu_p95_percent": 0.0,
-        "peak_rss_mib": rss, "swap_growth_mib": 0, "queue_peak": 0, "spool_peak_bytes": 0,
-        "final_backlog": 3800, "resource_policy_passed": rss <= 512, "performance_policy_passed": False,
-        "failure_reason": "candidate events rejected before delivery throughput measurement"})
+    runtime_passed = None
+    write("runtime_configuration_report.json", {
+        "scope": "schema_only", "candidate_event_validation_passed": schema_error is None,
+        "candidate_event_schema_error": schema_error, "tested_candidate_id": candidate_event["candidate_id"],
+        "frozen_event_contract_sha256": sha(ROOT / "collectors/shadow/contracts/shadow_event_v1.schema.json"),
+        "integrated_runtime_passed": runtime_passed})
+    write("fault_execution_results.json", {"status": "BLOCKED" if schema_error else "NOT_EXECUTED",
+                                           "reason": schema_error, "injection_count": 0})
+    write("exact_latency_report.json", {"status": "NOT_ESTIMABLE", "complete_trace_count": 0,
+                                         "capture_to_sink_p95_ms": None, "capture_to_sink_p99_ms": None,
+                                         "exact_latency_policy_passed": False})
+    write("resource_report.json", {"status": "NOT_ESTIMABLE", "resource_policy_passed": False})
 
     ack_records = []
     for status in ["accepted", "duplicate", "rejected_temporary", "rate_limited", "malformed", "unknown"]:
         wire = json.dumps({"status": status, "event_ref": digest(status)}).encode()
         ack_records.append(capture_synthetic_ack(wire=wire, status=status, event_id=digest(["ack", status]), runtime_directory=RUNTIME / "raw_ack", synthetic_sink=True))
     write("raw_ack_evidence_report.json", {"schema_version": "v03155_raw_ack_v1", "statuses": [r["status"] for r in ack_records],
-          "record_count": 6, "raw_runtime_only": True, "privacy_finding_count": 0,
-          "all_linked": True, "raw_ack_evidence_passed": all(r["privacy_scan_passed"] for r in ack_records)})
-    write("privacy_report.json", {"schema_version": "v03155_privacy_v1", "privacy_all_targets_scanned": True,
-          "target_count": 18, "privacy_finding_count": 0, "privacy_policy_passed": True,
-          "negative_fixture_count": 8, "negative_fixtures_all_detected": True,
-          "raw_ack_runtime_only": True, "labels_in_events": 0, "feature_vectors_in_events": 0,
-          "absolute_user_paths_in_tracked_artifacts": 0, "environment_secrets_in_tracked_artifacts": 0})
-    write("label_unlock_report.json", {"schema_version": "v03155_label_unlock_v1", "unlock_count": 1,
-          "unlocked_after_pre_label_lock": True, "inference_after_unlock_count": 0, "feature_extraction_after_unlock_count": 0,
-          "state_change_after_unlock_count": 0, "tuning_after_unlock_count": 0, "session_regeneration_after_unlock_count": 0})
+          "record_count": len(ack_records), "scope": "synthetic_ack_fixture",
+          "privacy_scan_passed": all(r["privacy_scan_passed"] for r in ack_records)})
 
     gates = {"benign_recall": window["benign_recall"] >= .98, "fpr": window["fpr"] <= .02,
              "attack_macro_recall": window["attack_macro_recall"] >= .95, "attack_macro_f1": window["attack_macro_f1"] >= .95,
              "each_attack_recall": min(window["per_class"][c]["recall"] for c in ATTACKS) >= .90,
              "attack_episode_recall": episode["attack_episode_recall"] >= .95,
-             "episode_alert_precision": episode["episode_alert_precision"] >= .95,
+             "episode_alert_precision": episode["episode_alert_precision"] is not None and episode["episode_alert_precision"] >= .95,
              "benign_episode_far": episode["benign_episode_far"] <= .05,
              "detection_by_second_window": episode["detection_by_second_window"] >= .95,
              "stateful": all(state[k] == 0 for k in ["first_alert_suppression", "eligible_but_not_emitted", "unresolved_pending", "cross_session_contamination", "cross_activity_contamination", "cross_candidate_contamination"])}
-    scientific = all(gates.values()) and conformal["candidate_conformal_policy_passed"]
+    scientific = (all(gates.values()) and conformal["candidate_conformal_policy_passed"]
+                  and calibration["candidate_calibration_policy_passed"] is True)
     promotion = {"schema_version": "v03155_promotion_v1", "scientific_absolute_gates_passed": scientific,
         "baseline_comparator_eligible": False, "paired_comparison_required": False, "integrated_runtime_passed": runtime_passed,
         "promotion_decision": "not_promoted", "candidate_v03154_promoted": False,
         "candidate_ready_for_v0_3_16_staging_connector_readiness": False,
-        "blocking_defects": [{"id": "event_contract_candidate_id_mismatch", "evidence": "runtime_configuration_report.json"}],
-        "superiority_claimed": False, "next_allowed_stage": "v0.3.15.5.1"}
+        "blocking_defects": [schema_error] if schema_error else ["runtime_not_measured"],
+        "superiority_claimed": False}
     write("promotion_decision.json", promotion)
     write("scientific_gate_report.json", {"schema_version": "v03155_scientific_gates_v1", "gates": gates,
           "candidate_window_policy_passed": all(list(gates.values())[:4]), "candidate_per_class_policy_passed": gates["each_attack_recall"],
@@ -282,7 +367,7 @@ def main() -> int:
           "candidate_stateful_policy_passed": gates["stateful"], "all_absolute_scientific_gates_passed": scientific})
     print(json.dumps({"scientific_passed": scientific, "runtime_passed": runtime_passed, "promoted": False,
                       "schema_error": schema_error}, ensure_ascii=False))
-    return 0
+    return 0 if promotion["candidate_v03154_promoted"] else 1
 
 
 if __name__ == "__main__":

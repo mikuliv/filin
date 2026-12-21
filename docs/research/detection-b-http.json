@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "filin": {
+      "accepted": 0,
+      "alarms": 0,
+      "by_profile": {
+        "browse": 0,
+        "monitor": 0,
+        "poll": 0
+      },
+      "pairs": {
+        "reuse_minus_fresh": {
+          "effects": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "flips": 0,
+          "signal": false
+        },
+        "slow_minus_fast": {
+          "effects": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "flips": 0,
+          "signal": false
+        }
+      },
+      "selective_errors": 0
+    },
+    "forest": {
+      "accepted": 3,
+      "alarms": 25,
+      "by_profile": {
+        "browse": 3,
+        "monitor": 10,
+        "poll": 12
+      },
+      "pairs": {
+        "reuse_minus_fresh": {
+          "effects": [
+            0.3333333333333333,
+            0.16666666666666666,
+            0.3333333333333333
+          ],
+          "flips": 5,
+          "signal": false
+        },
+        "slow_minus_fast": {
+          "effects": [
+            0.0,
+            -0.16666666666666666,
+            0.0
+          ],
+          "flips": 5,
+          "signal": false
+        }
+      },
+      "selective_errors": 3
+    },
+    "logit": {
+      "accepted": 36,
+      "alarms": 36,
+      "by_profile": {
+        "browse": 12,
+        "monitor": 12,
+        "poll": 12
+      },
+      "pairs": {
+        "reuse_minus_fresh": {
+          "effects": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "flips": 0,
+          "signal": false
+        },
+        "slow_minus_fast": {
+          "effects": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "flips": 0,
+          "signal": false
+        }
+      },
+      "selective_errors": 36
+    },
+    "median_interval_ms": {
+      "120": 123.7325,
+      "20": 24.994
+    },
+    "short": {
+      "accepted": 23,
+      "alarms": 24,
+      "by_profile": {
+        "browse": 0,
+        "monitor": 12,
+        "poll": 12
+      },
+      "pairs": {
+        "reuse_minus_fresh": {
+          "effects": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "flips": 0,
+          "signal": false
+        },
+        "slow_minus_fast": {
+          "effects": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "flips": 0,
+          "signal": false
+        }
+      },
+      "selective_errors": 14
+    }
+  },
+  "models": {
+    "forest": "a83fd246391d2ba8844623836b02a6150c90dedd773ca204b3a2857aeaa0a134",
+    "logit": "351a1cb0df22523c7e17b2e29110826df9fd4b019160c45ae978a260bcba1c61",
+    "short": "7be12db2e6235b4a9a3e9417bc8f10de6412c7a88f8fe5293f51788892b76fb1"
+  },
+  "_publication": {
+    "type": "aggregate_projection",
+    "source_sha256": "b29535d27ff2125e5e068368a275780ad4f363ee713b1a9f50447786152335ec",
+    "scope": "Публичная выборка сводных величин. Исходные ответы и параметры обученных моделей исключены. Для полного повторения нужен исходный архив."
+  }
+}

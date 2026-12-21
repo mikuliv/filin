@@ -109,7 +109,7 @@ def feature_phase() -> dict:
     vectors, sidecars = [], []
     provenance_counts = Counter()
     for capture in sorted(captures, key=lambda x: (x["session_id"], x["capture_index"])):
-        vector, sidecar = base.extract(RUNTIME / "sessions" / capture["session_id"] / "zeek" / f"window_{capture['capture_index']:03d}", states[capture["session_id"]], capture["session_id"])
+        vector, sidecar = base.extract(RUNTIME / "sessions" / capture["session_id"] / "zeek" / f"window_{capture['capture_index']:03d}", states[capture["session_id"]], capture["session_id"], window_duration_seconds=base.WINDOW_SECONDS)
         if capture["scored_window_index"] is None:
             continue
         row_id = hashlib.sha256(f"{capture['capture_id']}:{capture['capture_sha256']}".encode()).hexdigest()

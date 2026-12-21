@@ -59,5 +59,20 @@ def test_real_docker_pcap_zeek_pipeline() -> None:
             sequence_case_dir = ARTIFACT_ROOT / "runs" / sequence["sequence_run_id"]
             _assert_raw_record_provenance(sequence_case_dir / "window-001")
             _assert_raw_record_provenance(sequence_case_dir / "window-002")
+            graph = json.loads((sequence_case_dir / "correlation/interaction-graph.json").read_bytes())
+            result = json.loads((sequence_case_dir / "correlation/correlation-result.json").read_bytes())
+            edges = [e for e in graph["edges"] if e["edge_type"] == "PRECEDES"]
+            assert result["temporal_policy"]["clock_epsilon_seconds"] is None
+            if (sequence_case_dir / "window-001/raw/auth.jsonl").exists():
+                assert not edges and not result["temporal_relations"]
+                assert any(u["kind"] == "lateral_temporal_order_unproven" for u in result["unknowns"])
+            else:
+                assert len(edges) == len(result["temporal_relations"]) == 1
+                basis = edges[0]["basis"]
+                assert basis == result["temporal_relations"][0]["basis"]
+                assert basis["basis_kind"] == "capture_barrier"
+                a, b = basis["captures"]
+                assert a["stop_ns"] < b["start_ns"]
+                assert [a["pcap_sha256"], b["pcap_sha256"]] == sequence["pcap_sha256"]
     finally:
         down()

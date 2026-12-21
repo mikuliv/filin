@@ -26,6 +26,10 @@ def main():
  p=argparse.ArgumentParser(description="Выполнить единый этап v0.3.9")
  for name in ("training-campaign","validation-campaign","protocol","data-policy","selection-policy","validation-policy","output-root","report-dir","artifact-dir"):p.add_argument(f"--{name}",required=True)
  p.add_argument("--strict",action="store_true");p.add_argument("--resume",action="store_true");a=p.parse_args();report=ROOT/a.report_dir;artifact=ROOT/a.artifact_dir;output=ROOT/a.output_root;report.mkdir(parents=True,exist_ok=True);artifact.mkdir(parents=True,exist_ok=True);state_path=report/"stage_state.json";state=json.loads(state_path.read_text(encoding="utf-8")) if a.resume and state_path.exists() else {}
+ # В старой квитанции нет ни переходов состояний, ни привязки к их источнику.
+ # Пока сбор таких доказательств не реализован, возобновление после аудита закрыто.
+ if state.get("training_audits"):
+  raise RuntimeError("transition_evidence_required")
  def done(name,value=True):state[name]=value;write_json(state_path,state)
  if not state.get("worktree_audit"):done("worktree_audit",{"initial_HEAD":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),"v038_commit_present":subprocess.run(["git","merge-base","--is-ancestor","baf3555","HEAD"],cwd=ROOT).returncode==0,"backend_changed":False,"license_present":(ROOT/"LICENSE").exists()})
  if not state.get("protocol_freeze"):protocol_audit(ROOT/a.protocol,report/"protocol_freeze_audit.json");done("protocol_freeze")
@@ -34,7 +38,10 @@ def main():
  if not state.get("training_preflight"):command(["lab/campaigns/v0_3_9_preflight.py","--campaign",a.training_campaign,"--output",f"{a.report_dir}/training_preflight.json"]);done("training_preflight")
  if not state.get("training_campaign"):command(["lab/campaigns/run_v0_3_9_training.py","--campaign",a.training_campaign,"--protocol",a.protocol,"--output-root",a.output_root,"--strict","--resume"]);done("training_campaign")
  if not state.get("training_integrity"):integrity(ROOT/a.training_campaign,output,report/"training_campaign_integrity.json");done("training_integrity")
- if not state.get("training_audits"):causal_audit(report/"causal_feature_audit.json",report/"causal_decision_audit.json");leakage_audit(ordered_features(CONTROL_PROFILE),report/"leakage_audit.json");contamination_audit(report/"contamination_audit.json");done("training_audits")
+ if not state.get("training_audits"):
+  causal_audit(report/"causal_feature_audit.json",report/"causal_decision_audit.json");leakage_audit(ordered_features(CONTROL_PROFILE),report/"leakage_audit.json")
+  if not contamination_audit(report/"contamination_audit.json")["contamination_audit_passed"]:raise RuntimeError("transition_evidence_required")
+  done("training_audits")
  if not state.get("grouped_oof"):command(["ml/experiments/v0_3_9/build_grouped_oof_predictions.py","--training-campaign",a.training_campaign,"--data-policy",a.data_policy,"--output-root",a.output_root,"--report-dir",a.report_dir,"--artifact-dir",a.artifact_dir,"--resume"]);done("grouped_oof")
  if not state.get("decision_selection"):command(["ml/experiments/v0_3_9/select_decision_policy.py","--training-campaign",a.training_campaign,"--protocol",a.protocol,"--data-policy",a.data_policy,"--model-selection-policy",a.selection_policy,"--output-root",a.output_root,"--report-dir",a.report_dir,"--artifact-dir",a.artifact_dir,"--resume"]);done("decision_selection")
  freeze="ml/experiments/v0_3_9/frozen_candidate_manifest.yaml"

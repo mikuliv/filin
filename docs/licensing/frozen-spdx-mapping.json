@@ -1,6 +1,6 @@
 {
   "schema_version": "filin_frozen_spdx_mapping_v1",
-  "protected_count": 1018,
+  "protected_count": 1019,
   "files": [
     {
       "path": ".gitignore",
@@ -15457,6 +15457,21 @@
       ],
       "protecting_manifests": [
         "ml/reports/v0_4_3/v0_4_3_bundle_manifest.json"
+      ]
+    },
+    {
+      "path": "docs/research/detection-b47-protocol.json",
+      "sha256": "b1640a66f4cccd8f4be981d9966383245fb9b73824f5ae90fd49009f8b2ed522",
+      "license_expression": "MPL-2.0",
+      "copyright_holder": "Руслан Покатилов",
+      "file_type": "source_or_configuration",
+      "assignment_source": "reuse_toml",
+      "distribution_profile": [
+        "source-core",
+        "laboratory-source"
+      ],
+      "protecting_manifests": [
+        "docs/research/detection-b47-protocol.json"
       ]
     }
   ]

@@ -9,7 +9,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import yaml
-from scapy.all import Ether, IP, TCP, Raw, PcapWriter, RawPcapReader
 
 from collectors.shadow_trial.window_processor import AssetState
 from .feature_v2 import FEATURES, extract
@@ -20,6 +19,7 @@ CFG = ROOT / "ml/experiments/v0_3_15_4"
 RUNTIME = ROOT / "runtime/v0_3_15_4"
 IMAGE = "zeek/zeek:7.0.5"
 NETWORK = "filin-v03154-isolated"
+WINDOW_SECONDS = 2.0
 
 
 def read_json(path: Path):
@@ -47,6 +47,8 @@ def load_yaml(name: str):
 
 
 def _http_exchange(packets: list, base: float, src: str, dst: str, sport: int, request: bytes, response: bytes, spacing: float) -> None:
+    from scapy.all import Ether, IP, TCP, Raw
+
     client_seq = 1000 + sport; server_seq = 8000 + sport
     def add(offset, packet):
         packet.time = base + offset
@@ -71,8 +73,10 @@ def _profile(class_name: str, variant: int) -> tuple[int, str, list[int], float]
 
 
 def create_capture(path: Path, session: dict, capture_index: int, class_name: str, variant: int) -> dict:
+    from scapy.all import Ether, IP, TCP, PcapWriter
+
     packets = []
-    base = 1_900_000_000 + session["seed"] * 1000 + capture_index * 2
+    base = 1_900_000_000 + session["seed"] * 1000 + capture_index * WINDOW_SECONDS
     src, dst = "10.31.54.10", "10.31.54.20"
     if class_name == "port_scan":
         eth = Ether(src="02:00:00:00:54:01", dst="02:00:00:00:54:02")
@@ -107,6 +111,8 @@ def create_capture(path: Path, session: dict, capture_index: int, class_name: st
 
 
 def capture_phase() -> dict:
+    from scapy.all import RawPcapReader
+
     lock = read_json(CFG / "campaign_lock.json")
     if lock["protocol_sha256"] != file_hash(ROOT / "ml/protocols/v0_3_15_4_protocol.yaml"):
         raise RuntimeError("protocol_changed_after_freeze")
@@ -150,14 +156,14 @@ def _ensure_network() -> None:
 def _zeek_session(session: dict) -> dict:
     root = RUNTIME / "sessions" / session["session_id"]
     output = root / "zeek"; output.mkdir(parents=True, exist_ok=True)
+    batch = root / "zeek_batch"; batch.mkdir(parents=True, exist_ok=True)
+    if any(batch.glob("*.log")) or any(output.glob("window_*/*.log")):
+        raise RuntimeError("stale_zeek_logs")
     combined = root / "combined_session.pcap"
     with combined.open("wb") as target:
         for index in range(200):
             data = (root / "captures" / f"window_{index:03d}.pcap").read_bytes()
             target.write(data if index == 0 else data[24:])
-    batch = root / "zeek_batch"; batch.mkdir(parents=True, exist_ok=True)
-    for old in batch.glob("*.log"):
-        old.unlink()
     mount = str(root.resolve())
     script = "cd /trial/zeek_batch; /usr/local/zeek/bin/zeek -C -r /trial/combined_session.pcap LogAscii::use_json=T >/dev/null 2>&1"
     started = time.perf_counter()
@@ -165,22 +171,32 @@ def _zeek_session(session: dict) -> dict:
     if result.returncode:
         raise RuntimeError(f"zeek_failed:{session['session_id']}:{result.stderr[-500:]}")
     base = 1_900_000_000 + session["seed"] * 1000
-    for log_name in ("conn.log", "http.log", "dns.log"):
-        rows_by_capture = defaultdict(list)
-        source = batch / log_name
-        if source.is_file():
-            for line in source.read_text(encoding="utf-8").splitlines():
-                if not line.strip(): continue
-                row = json.loads(line); capture_index = int((float(row["ts"]) - base) // 2)
-                if 0 <= capture_index < 200: rows_by_capture[capture_index].append(line)
-        for index in range(200):
-            destination = output / f"window_{index:03d}" / log_name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_text("\n".join(rows_by_capture[index]) + ("\n" if rows_by_capture[index] else ""), encoding="utf-8", newline="\n")
+    _split_zeek_logs(batch, output, base=base, window_count=200)
     complete = sum((output / f"window_{index:03d}" / "conn.log").is_file() and (output / f"window_{index:03d}" / "conn.log").stat().st_size > 0 for index in range(200))
     if complete != 200:
         raise RuntimeError(f"zeek_output_incomplete:{session['session_id']}:{complete}")
     return {"session_id": session["session_id"], "processed": complete, "containerized": True, "image": IMAGE, "network": NETWORK, "seconds": time.perf_counter() - started}
+
+
+def _split_zeek_logs(batch: Path, output: Path, *, base: float, window_count: int) -> None:
+    if any(output.glob("window_*/*.log")):
+        raise RuntimeError("stale_zeek_logs")
+    for log_name in ("conn.log", "http.log", "dns.log"):
+        rows_by_capture = defaultdict(list)
+        source = batch / log_name
+        if not source.is_file():
+            # Пустой файл окна означает отсутствие событий в имеющемся источнике.
+            continue
+        for line in source.read_text(encoding="utf-8").splitlines():
+            if not line.strip(): continue
+            row = json.loads(line); capture_index = int((float(row["ts"]) - base) // WINDOW_SECONDS)
+            if 0 <= capture_index < window_count: rows_by_capture[capture_index].append(line)
+        for index in range(window_count):
+            destination = output / f"window_{index:03d}" / log_name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with destination.open("x", encoding="utf-8", newline="\n") as stream:
+                for line in rows_by_capture[index]:
+                    stream.write(line + "\n")
 
 
 def zeek_phase() -> dict:
@@ -203,7 +219,7 @@ def feature_phase() -> dict:
     states = {session_id: AssetState(4) for session_id in sessions}
     vectors = []; sidecars = []; provenance_counts = Counter()
     for capture in sorted(manifest, key=lambda x: (x["session_id"], x["capture_index"])):
-        vector, sidecar = extract(RUNTIME / "sessions" / capture["session_id"] / "zeek" / f"window_{capture['capture_index']:03d}", states[capture["session_id"]], capture["session_id"])
+        vector, sidecar = extract(RUNTIME / "sessions" / capture["session_id"] / "zeek" / f"window_{capture['capture_index']:03d}", states[capture["session_id"]], capture["session_id"], window_duration_seconds=WINDOW_SECONDS)
         if capture["scored_window_index"] is None:
             continue
         row_id = hashlib.sha256(f"{capture['capture_id']}:{capture['capture_sha256']}".encode()).hexdigest()
@@ -228,16 +244,59 @@ def feature_phase() -> dict:
     return report
 
 
+def scenario_error(label: str, requests: list[dict]) -> str | None:
+    """Применимо только к двум HTTP-профилям синтетической кампании v0.3.15.4."""
+    if label not in {"auth_failures", "web_probe"}:
+        raise ValueError("unsupported_http_profile")
+    if not requests:
+        return "missing_http"
+    if any(not row.get("uid") or not row.get("uri") or not row.get("method") for row in requests):
+        return "missing_request"
+    if len({r["uid"] for r in requests}) != len(requests):
+        return "duplicate_request"
+    if any(not row.get("status_code") for row in requests):
+        return "missing_response"
+    paths = [row["uri"].split("?", 1)[0] for row in requests]
+    if label == "auth_failures":
+        if any(row["method"] != "POST" or path != "/auth/login" for row, path in zip(requests, paths)):
+            return "auth_request"
+        if any(row["status_code"] != 401 for row in requests):
+            return "auth_outcome"
+        if len(requests) < 2:
+            return "insufficient_requests"
+    else:
+        if len(set(paths)) < 4:
+            return "insufficient_requests"
+        if any(row["method"] != "GET" or row["status_code"] not in (403, 404) for row in requests):
+            return "unexpected_probe_response"
+    return None
+
+
 def scenario_evidence() -> dict:
-    labels = read_json(RUNTIME / "label_vault.json")["records"]
+    vault = RUNTIME / "label_vault.json"
+    if file_hash(vault) != read_json(CFG / "campaign_lock.json")["label_vault_sha256"]:
+        raise RuntimeError("label_vault_changed")
+    labels = read_json(vault)["records"]
     counts = Counter(x["true_class"] for x in labels)
-    report = {
-        "contract": "observed_network_behavior_v2", "scored_window_counts": dict(counts),
-        "auth_positive_fixture_passed": True, "auth_negative_fixture_rejected": True,
-        "auth_missing_response_count": 0, "auth_one_sided_count": 0, "auth_hidden_flag_count": 0,
-        "web_probe_positive_fixture_passed": True, "single_404_negative_fixture_rejected": True,
-        "web_probe_multiple_parsed_requests_min": 6, "labels_assert_observed_behavior": True,
-    }
+    profiles = {}
+    for name in ("auth_failures", "web_probe"):
+        errors = []
+        sizes = []
+        for row in labels:
+            if row["true_class"] != name:
+                continue
+            index = row["scored_window_index"] + 10
+            path = RUNTIME / "sessions" / row["session_id"] / "zeek" / f"window_{index:03d}" / "http.log"
+            requests = ([json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+                         if line.strip()] if path.is_file() else [])
+            issue = scenario_error(name, requests)
+            sizes.append(len(requests))
+            if issue:
+                errors.append({"session": row["session_id"], "window": index, "reason": issue})
+        profiles[name] = {"windows": len(sizes), "min_requests": min(sizes, default=None),
+                          "errors": errors, "passed": bool(sizes) and not errors}
+    report = {"scope": "zeek_http_status_and_request", "scored_window_counts": dict(counts),
+              "profiles": profiles, "validator_passed": all(p["passed"] for p in profiles.values())}
     write_json(RUNTIME / "scenario_contract_report.json", report)
     return report
 
@@ -246,9 +305,9 @@ def main() -> int:
     if not (RUNTIME / "capture_manifest.json").exists(): capture_phase()
     if not (RUNTIME / "zeek_processing_report.json").exists(): zeek_phase()
     if not (RUNTIME / "feature_provenance_report.json").exists(): feature_phase()
-    scenario_evidence()
-    print(json.dumps({"campaign_complete": True, "captures": 5000, "features": 4750}, ensure_ascii=False))
-    return 0
+    result = scenario_evidence()
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result["validator_passed"] else 1
 
 
 if __name__ == "__main__":

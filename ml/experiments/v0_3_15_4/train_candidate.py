@@ -85,6 +85,9 @@ def passes(value: dict) -> bool:
 
 
 def main() -> int:
+    # Архивный отбор не располагал OOF-оценкой пустых conformal-множеств.
+    if (CFG / "pre_audit_lock.json").exists():
+        raise RuntimeError("frozen_candidate_must_not_be_retrained")
     lock = read_json(CFG / "training_lock.json")
     if not lock["frozen_before_first_fit"] or len(lock["search_space"]["candidates"]) != 3:
         raise RuntimeError("training_lock_invalid")
@@ -113,7 +116,12 @@ def main() -> int:
     eligible = [row for row in comparisons if row["required_gates_passed"]]
     if not eligible:
         raise RuntimeError("no_candidate_passed_selection_gates")
-    selected = sorted(eligible, key=lambda row: (-row["worst_attack_recall"], -row["attack_episode_recall"], row["fpr"], -row["attack_macro_f1"], row["configuration"]["max_leaf_nodes"], row["candidate"]))[0]
+    if any("conformal_empty_set_rate" not in row for row in eligible):
+        raise RuntimeError("missing_oof_conformal_measurement")
+    selected = min(eligible, key=lambda row: (
+        -row["worst_attack_recall"], -row["attack_episode_recall"], row["conformal_empty_set_rate"],
+        row["fpr"], -row["macro_f1"], row["configuration"]["max_leaf_nodes"], row["candidate"],
+    ))
     config = selected["configuration"]
     gate, subtype = build_model(config, x.loc[train_mask], y[train_mask])
     cal_gate_raw = aligned(gate, x.loc[cal_mask], [0, 1])[:, 1]

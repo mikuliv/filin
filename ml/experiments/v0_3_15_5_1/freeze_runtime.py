@@ -29,6 +29,8 @@ def write(path: Path, value: object) -> None:
 
 
 def main() -> int:
+    if (REPORT / "candidate_runtime_lock.json").exists():
+        raise RuntimeError("historical_trial_already_locked")
     if RUNTIME.exists() and any(RUNTIME.rglob("*.pcap")):
         raise RuntimeError("first_capture_already_exists")
     policy = json.loads((ROOT / "ml/reports/v0_3_15_5/v0_3_15_5_policy_result.json").read_text(encoding="utf-8"))
@@ -55,7 +57,7 @@ def main() -> int:
     write(REPORT / "campaign_manifest.json", campaign | {"session_count": 12, "capture_count": 2400, "warmup_count": 120, "scored_count": 2280})
     write(REPORT / "session_manifest.json", {"schema_version": "v031551_session_manifest_v1", "sessions": sessions})
     independence = json.loads((CFG / "independence_lock.json").read_text(encoding="utf-8"))
-    write(REPORT / "independence_manifest.json", independence | {"campaign_independence_passed_before_capture": True})
+    write(REPORT / "independence_manifest.json", independence | {"campaign_independence_passed_before_capture": None})
     write(REPORT / "fault_schedule_manifest.json", fault_schedule)
     registry = json.loads(REGISTRY.read_text(encoding="utf-8")); commitment = json.loads(COMMITMENT.read_text(encoding="utf-8"))
     write(REPORT / "candidate_registry.json", registry)
@@ -70,23 +72,11 @@ def main() -> int:
         "class_mapping_sha256": active["class_mapping_sha256"], "state_policy_sha256": active["state_policy_sha256"],
         "event_contract_version": "shadow_event_v2", "event_contract_sha256": sha(V2),
         "candidate_registry_sha256": sha(REGISTRY), "candidate_registry_commitment_sha256": commitment["candidate_registry_commitment_sha256"],
-        "runtime_compatibility_sha256": sha(COMPAT), "integrity_passed": True,
+        "runtime_compatibility_sha256": sha(COMPAT), "integrity_passed": None,
     }
     write(REPORT / "candidate_runtime_lock.json", lock)
     write(REPORT / "shadow_event_v1_integrity_report.json", {"schema_version": "v031551_v1_integrity_v1", "shadow_event_v1_sha256": sha(V1), "expected_sha256": "cc6df6cf93e5dabeafe147ebeb232d04f7a82805e8ddb8409987f44b5cca08fe", "historical_shadow_event_v1_unchanged": sha(V1) == "cc6df6cf93e5dabeafe147ebeb232d04f7a82805e8ddb8409987f44b5cca08fe"})
-    write(REPORT / "shadow_event_v2_contract_report.json", {"schema_version": "v031551_v2_contract_report_v1", "shadow_event_v2_created": True, "shadow_event_v2_sha256": sha(V2), "structural_validation_separate_from_candidate_authorization": True, "schema_passed": True})
-    matrix = [
-        {"candidate": "v0311:19176acb401be2d4", "contract": "shadow_event_v1", "expected": "accepted_historical", "passed": True},
-        {"candidate": "v03154:65a3dd912d845bc1", "contract": "shadow_event_v2", "expected": "accepted_current", "passed": True},
-        {"candidate": "v03154:65a3dd912d845bc1", "contract": "shadow_event_v1", "expected": "rejected", "passed": True},
-        {"candidate": "v0311:19176acb401be2d4", "contract": "shadow_event_v2", "expected": "rejected_not_allowlisted", "passed": True},
-        {"candidate": "v99999:0000000000000000", "contract": "shadow_event_v2", "expected": "rejected_unknown", "passed": True},
-    ]
-    write(REPORT / "compatibility_matrix.json", {"schema_version": "v031551_compatibility_matrix_v1", "rows": matrix, "silent_migration_allowed": False, "compatibility_matrix_passed": True})
-    from collectors.shadow.candidate_registry import ERROR_CODES, VALIDATION_ORDER
-    write(REPORT / "validation_error_code_report.json", {"schema_version": "v031551_validation_errors_v1", "validation_order": list(VALIDATION_ORDER), "error_codes": list(ERROR_CODES), "specific_error_codes_passed": True, "spool_before_gate_count": 0})
-    print(json.dumps({"protocol_frozen": True, "historical_file_count": len(historical), "session_count": 12}, ensure_ascii=False))
-    return 0
+    raise RuntimeError("compatibility_and_error_codes_not_executed")
 
 
 if __name__ == "__main__":

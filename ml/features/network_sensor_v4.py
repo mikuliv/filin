@@ -13,7 +13,10 @@ from typing import Any
 
 import numpy as np
 
-from schema import NETWORK_SENSOR_V0_4
+if __package__:
+    from .schema import NETWORK_SENSOR_V0_4
+else:
+    from schema import NETWORK_SENSOR_V0_4
 
 
 SUCCESS_STATES = {"SF", "S1", "S2", "S3"}
@@ -53,11 +56,12 @@ def aggregate_network_sensor_v4(events: list[dict[str, Any]]) -> dict[str, float
     states = [str(raw.get("conn_state")) for raw in conn if raw.get("conn_state") not in (None, "", "-")]
     timestamps = sorted(n for e in conn if (n := _number(e.get("ts"))) is not None)
     interarrival = [b - a for a, b in zip(timestamps, timestamps[1:])]
+    mean_gap = sum(interarrival) / len(interarrival) if interarrival else math.nan
     flow_count = len(conn)
     orig_total, resp_total = sum(orig_bytes), sum(resp_bytes)
     orig_pkt_total, resp_pkt_total = sum(orig_pkts), sum(resp_pkts)
     http_statuses = [_number(raw.get("status_code")) for raw in http]
-    dns_errors = [str(raw.get("rcode_name") or raw.get("rcode") or "").upper() for raw in dns]
+    dns_errors = [str(raw.get("rcode_name") or (raw.get("rcode") if raw.get("rcode") is not None else "")).upper() for raw in dns]
     success_dns = sum(code in {"NOERROR", "0"} for code in dns_errors)
     error_dns = sum(code not in {"", "NOERROR", "0"} for code in dns_errors)
     result: dict[str, float] = {
@@ -99,10 +103,10 @@ def aggregate_network_sensor_v4(events: list[dict[str, Any]]) -> dict[str, float
         "unique_dns_query_count": float(len({raw.get("query") for raw in dns if raw.get("query")})),
         "unique_dns_answer_count": float(len({answer for raw in dns for answer in (raw.get("answers") or []) if answer})),
         "dns_error_rate": _ratio(error_dns, len(dns)),
-        "flow_interarrival_mean": float(sum(interarrival) / len(interarrival)) if interarrival else math.nan,
+        "flow_interarrival_mean": mean_gap,
         "flow_interarrival_std": float(pstdev(interarrival)) if len(interarrival) > 1 else math.nan,
         "flow_periodicity_score": _ratio(1.0, 1.0 + pstdev(interarrival)) if len(interarrival) > 1 else math.nan,
-        "flow_burst_score": _ratio(sum(1 for value in interarrival if value <= (sum(interarrival) / len(interarrival))), len(interarrival)) if interarrival else math.nan,
+        "flow_burst_score": _ratio(sum(1 for value in interarrival if value <= mean_gap), len(interarrival)) if interarrival else math.nan,
     }
     if list(result) != NETWORK_SENSOR_V0_4:
         raise RuntimeError("network_sensor_v0_4 aggregation does not match its declared schema")

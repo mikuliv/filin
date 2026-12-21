@@ -427,6 +427,7 @@ def test_no_published_ports_in_compose() -> None:
     assert all("ports" not in service for service in compose["services"].values())
 
 
+@pytest.mark.historical
 def test_batch_processor_exceeds_average_run_rate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, protocol: dict) -> None:
     monkeypatch.setattr(campaign_module, "RUNTIME", tmp_path)
     run = protocol["campaign"]["runs"][0]

@@ -4,6 +4,8 @@ from copy import deepcopy
 
 import pytest
 
+from tools.vnext.evidence import ClockBound, snapshot
+
 from tools.vnext.context import build_stable_entity, resolve_entity_references
 from tools.vnext.contracts import ContractError, canonical_digest
 from tools.vnext.correlation import correlate, validate_correlation_result
@@ -17,14 +19,7 @@ from tools.vnext.telemetry import validate_observation_bundle, with_digest
 
 
 DOMAIN = "wave1-loopback"
-GUARANTEE = {
-    DOMAIN: {
-        "domain": DOMAIN,
-        "scope": "event_time",
-        "verified": True,
-        "epsilon_seconds": 0.0,
-    }
-}
+GUARANTEE = object()
 
 
 @pytest.fixture(scope="module")
@@ -92,6 +87,8 @@ def _pipeline(sample, events, *, domains=(DOMAIN, DOMAIN), guarantee=GUARANTEE):
         _single_event_observation(sample, event, domain=domain)
         for event, domain in zip(events, domains)
     ]
+    if guarantee is GUARANTEE:
+        guarantee = {DOMAIN: ClockBound(DOMAIN, 0.0, snapshot(observations), "synthetic")}
     windows = [[event] for event in events]
     graph = build_interaction_graph(observations, windows, clock_guarantees=guarantee)
     features = [
@@ -252,7 +249,7 @@ def test_exact_identity_without_verified_clock_stays_unknown(credential_sample):
 def test_different_clock_domains_stay_unknown(credential_sample):
     auth, access = _ordered_auth_and_access(credential_sample)
     guarantees = {
-        **GUARANTEE,
+        DOMAIN: {"verified": True, "scope": "event_time", "epsilon_seconds": 0.0},
         "other-clock": {
             "domain": "other-clock", "scope": "event_time",
             "verified": True, "epsilon_seconds": 0.0,
@@ -440,4 +437,4 @@ def test_repeated_observation_delivery_is_rejected(credential_sample):
     auth, _ = _ordered_auth_and_access(credential_sample)
     observation = _single_event_observation(credential_sample, auth)
     with pytest.raises(ContractError, match="unique observations"):
-        build_interaction_graph([observation, observation], [[auth], [auth]], clock_guarantees=GUARANTEE)
+        build_interaction_graph([observation, observation], [[auth], [auth]], clock_guarantees=None)

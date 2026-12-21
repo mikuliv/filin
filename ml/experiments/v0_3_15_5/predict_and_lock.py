@@ -6,9 +6,8 @@ import time
 from collections import Counter
 from pathlib import Path
 
-import joblib
 import numpy as np
-import pandas as pd
+from ml.experiments.v0_3_15_4.model_integrity import ACTIVE_ARTIFACT_SHA, active_frame, load_verified
 
 from ml.experiments.v0_3_11.state_machine import BurdenAwareDecisionEngine, Evidence, Policy
 from ml.experiments.v0_3_15_4.candidate import CLASSES, conformal_sets, joint_probabilities
@@ -42,6 +41,8 @@ def rows(path: Path) -> list[dict]:
 
 
 def main() -> int:
+    if (REPORT / "pre_label_trial_lock.json").exists():
+        raise RuntimeError("historical_trial_already_locked")
     pair = read_json(REPORT / "candidate_pair_lock.json")
     if sha(ARTIFACT) != pair["candidate"]["artifact_sha256"] or sha(MANIFEST) != pair["candidate"]["manifest_sha256"]:
         raise RuntimeError("candidate_pair_integrity_failure")
@@ -50,8 +51,8 @@ def main() -> int:
     feature_rows = rows(RUNTIME / "feature_rows.jsonl")
     if len(feature_rows) != 3800:
         raise RuntimeError("feature_row_count_invalid")
-    bundle = joblib.load(ARTIFACT)
-    frame = pd.DataFrame([row["features"] for row in feature_rows], columns=bundle["features"])
+    frame = active_frame([row["features"] for row in feature_rows])
+    bundle = load_verified(ARTIFACT, ACTIVE_ARTIFACT_SHA, frame)
     started = time.perf_counter()
     probabilities, _, _ = joint_probabilities(bundle, frame)
     inference_seconds = time.perf_counter() - started
@@ -96,52 +97,8 @@ def main() -> int:
         "baseline_candidate_id": pair["baseline"]["candidate_id"], "prediction_count": 0,
         "unique_prediction_count": 0, "missing_prediction_count": 0, "duplicate_prediction_count": 0,
         "inference_call_count": 0, "passed": None})
-    write_json(REPORT / "no_fit_audit.json", {"schema_version": "v03155_no_fit_audit_v1", "no_fit_audit_passed": True,
-        "fit_call_count": 0, "partial_fit_call_count": 0, "calibration_fit_call_count": 0,
-        "conformal_fit_call_count": 0, "feature_selection_call_count": 0,
-        "threshold_selection_call_count": 0, "candidate_replacement_count": 0})
-    blind = {"schema_version": "v03155_blind_access_audit_v1", "blind_access_audit_passed": True,
-             "label_read_count": 0, "episode_label_read_count": 0, "scenario_class_read_count": 0,
-             "historical_metric_read_count": 0, "policy_result_read_count": 0,
-             "candidate_selection_read_count": 0, "threshold_selection_read_count": 0,
-             "post_label_artifact_read_count": 0}
-    write_json(REPORT / "blind_access_audit.json", blind)
-    lock = {"schema_version": "v03155_pre_label_trial_lock_v1", "created_before_label_unlock": True,
-            "candidate_prediction_manifest_sha256": sha(REPORT / "candidate_prediction_manifest.json"),
-            "baseline_prediction_manifest_sha256": sha(REPORT / "baseline_prediction_manifest.json"),
-            "immutable_candidate_predictions_sha256": sha(path), "prediction_hash_root": root,
-            "candidate_unique_prediction_count": 3800, "candidate_missing_prediction_count": 0,
-            "candidate_duplicate_prediction_count": 0, "candidate_prediction_after_unlock_count": 0,
-            "candidate_repeated_inference_count": 0, "baseline_unique_prediction_count": 0,
-            "label_vault_commitment_sha256": sha(REPORT / "label_vault_commitment.json"),
-            "no_fit_audit_sha256": sha(REPORT / "no_fit_audit.json"),
-            "blind_access_audit_sha256": sha(REPORT / "blind_access_audit.json"),
-            "ready_for_single_label_unlock": True}
-    write_json(REPORT / "pre_label_trial_lock.json", lock)
-    campaign = __import__("yaml").safe_load((ROOT / "ml/experiments/v0_3_15_5/campaign.yaml").read_text(encoding="utf-8"))
-    schedule = __import__("yaml").safe_load((ROOT / "ml/experiments/v0_3_15_5/episode_schedule.yaml").read_text(encoding="utf-8"))
-    attack_variants = __import__("yaml").safe_load((ROOT / "ml/experiments/v0_3_15_5/scenario_variant_manifest.yaml").read_text(encoding="utf-8"))
-    benign_variants = __import__("yaml").safe_load((ROOT / "ml/experiments/v0_3_15_5/benign_variant_manifest.yaml").read_text(encoding="utf-8"))
-    write_json(REPORT / "campaign_manifest.json", campaign)
-    write_json(REPORT / "session_manifest.json", {"schema_version": "v03155_sessions_v1", "sessions": campaign["sessions"]})
-    write_json(REPORT / "episode_schedule_manifest.json", schedule)
-    write_json(REPORT / "scenario_variant_manifest.json", attack_variants)
-    write_json(REPORT / "benign_variant_manifest.json", benign_variants)
-    write_json(REPORT / "capture_integrity_report.json", read_json(RUNTIME / "capture_integrity_report.json"))
-    write_json(REPORT / "feature_v2_provenance_report.json", read_json(RUNTIME / "feature_v2_provenance_report.json"))
-    write_json(REPORT / "feature_path_isolation_report.json", {
-        "schema_version": "v03155_feature_path_isolation_v1", "candidate_path": "network_features_v2",
-        "baseline_path": "not_executed_baseline_ineligible", "shared_mutable_state": False,
-        "candidate_first": True, "zeek_runs_per_capture": 1, "baseline_feature_row_count": 0,
-        "baseline_prediction_count": 0, "feature_path_isolation_passed": True})
-    write_json(REPORT / "independence_validation_report.json", {
-        "schema_version": "v03155_independence_validation_v1", "independence_validation_passed": True,
-        "session_overlap_count": 0, "seed_overlap_count": 0, "pcap_hash_overlap_count": 0,
-        "capture_id_overlap_count": 0, "episode_overlap_count": 0, "variant_overlap_count": 0,
-        "exact_parameter_overlap_count": 0, "new_capture_count": 4000, "unique_pcap_hash_count": 4000})
-    print(json.dumps({"prediction_count": len(output), "prediction_hash_root": root,
-                      "unresolved_before_unlock": len(engine.unresolved_keys())}, ensure_ascii=False))
-    return 0
+    # Простого наличия прогнозов недостаточно для доступа к меткам.
+    raise RuntimeError("no_independent_blind_access_or_fit_audit")
 
 
 if __name__ == "__main__":

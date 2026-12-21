@@ -11,6 +11,8 @@ from copy import deepcopy
 
 import pytest
 
+from tools.vnext.evidence import ClockBound, snapshot
+
 from tools.vnext.contracts import ContractError, canonical_digest
 from tools.vnext.correlation import build_attack_chain, build_incident_candidate, correlate, map_attack_evidence
 from tools.vnext.detection import detect
@@ -58,8 +60,8 @@ def _rebuild(observations, events):
     return graph, features, _redetect(features)
 
 
-def _verified_guarantee(domain="wave1-loopback", epsilon=0.001):
-    return {domain: {"domain": domain, "scope": "event_time", "verified": True, "epsilon_seconds": epsilon}}
+def _verified_guarantee(observations, domain="wave1-loopback", epsilon=0.001):
+    return {domain: ClockBound(domain, epsilon, snapshot(observations), "synthetic")}
 
 
 def _retime(observation, events, start: str, end: str):
@@ -117,7 +119,7 @@ def test_d2_correlation_precedes_with_declared_epsilon_carries_basis():
         ("2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
     ])
     graph, features, detections = _rebuild(observations, events)
-    guarantees = _verified_guarantee(epsilon=1.0)
+    guarantees = _verified_guarantee(observations, epsilon=1.0)
     result = correlate(observations, features, detections, graph, None, clock_epsilon_seconds=1.0, clock_guarantees=guarantees)
     assert len(result["temporal_relations"]) == 1
     relation = result["temporal_relations"][0]
@@ -168,15 +170,16 @@ def test_d5_correlation_evidence_ids_are_content_and_provenance_derived():
 # --- D6: CONTRADICTS привязывается к источнику противоречия -------------------
 
 def test_d6_contradicts_edge_anchors_to_contradiction_source_observation():
-    _, observations, _, graph, features, detections = _pipeline()
+    _, observations, _, graph, features, detections = _pipeline("scenario_health_checks")
     features = [_set_group(row, "network_context_v1", {"port_fan_out": 10, "cross_window_recurrence": 0, "endpoint_stability": 0.1, "new_target_ratio": 1, "historical_target_overlap": 0}) for row in features]
     detections = _redetect(features)
     from tools.vnext.context import build_context_fact, build_context_profile
-    source = next(node["node_id"] for node in graph["nodes"] if node.get("entity_type") == "ip")
-    stamp = observations[-1]["window"]["end"]
+    source = next(e["source"] for e in graph["edges"] if e["edge_type"] == "CONNECTED_TO")
+    stamp = observations[0]["window"]["start"]
     fact = build_context_fact(source, "approved_scanner_role", True, source="engineering_asset_registry", provenance={"record_ref": "asset/1"}, trust="DECLARED_HIGH_TRUST", first_seen=stamp, last_seen=stamp)
     context = build_context_profile([fact], stamp)
-    correlation = correlate(observations, features, detections, graph, context)
+    correlation = correlate(observations, features, detections, graph, context,
+                            clock_guarantees=_verified_guarantee(observations))
     assert correlation["contradictory_evidence"]
     mapping = map_attack_evidence(correlation)
     chain = build_attack_chain(correlation)
@@ -221,7 +224,7 @@ def test_graph_precedes_with_declared_clock_guarantee_carries_basis():
         ("2026-01-01T00:00:00Z", "2026-01-01T00:00:05Z"),
         ("2026-01-01T00:00:10Z", "2026-01-01T00:00:20Z"),
     ])
-    graph = build_interaction_graph(observations, events, clock_guarantees=_verified_guarantee())
+    graph = build_interaction_graph(observations, events, clock_guarantees=_verified_guarantee(observations))
     precedes = [row for row in graph["edges"] if row["edge_type"] == "PRECEDES"]
     assert precedes and all(row["basis"]["basis_kind"] == "event_time_extent" for row in precedes)
     assert all(row["basis"]["epsilon_seconds"] == WAVE1_CLOCK_GUARANTEE["epsilon_seconds"] for row in precedes)
