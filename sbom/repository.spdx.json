@@ -51,12 +51,31 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./.gitattributes",
+      "SPDXID": "SPDXRef-File-618cd5b83d62060b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cf40a38a4af4b96577a9c1454a9d1f3662f04cbbf002e30756cec43f970fddc5"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./.github/workflows/ci.yml",
       "SPDXID": "SPDXRef-File-b803fcb7f17ed923",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "742e222f64fc947f11e9df19afe7d1dd57123126a27c162bef42e984f05bb6de"
+          "checksumValue": "08c1a82768821b62d7cfb22bf9efc61bb63d52a17d79a0a99d8365b3a0ae13c1"
         }
       ],
       "fileTypes": [
@@ -75,7 +94,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "fed8fa859124802931c28d5dd30b6c42f244490223d42de6584ad48fb9a6fe99"
+          "checksumValue": "ba0f11b576508222214df981f36edec32f3866cfde04b549dd58ed89479fb1e3"
         }
       ],
       "fileTypes": [
@@ -94,7 +113,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "938e615b05284d72b311d9414a546c679b60800c323de875f1a9f4d4c5d552d9"
+          "checksumValue": "04869b4dbe15c4eb602793266f7ce7553f7898667d66311c1ab1691b2a1f47a0"
         }
       ],
       "fileTypes": [
@@ -284,7 +303,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b23cc9fef5fa11d6966a603993799ab31c31fe8f0075aa12059501bec4b72c64"
+          "checksumValue": "960a014b3830748d1ff9415637b0baa11b914678d5b6d3cf98caa79cd3be993b"
         }
       ],
       "fileTypes": [
@@ -303,7 +322,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "09222594d697f06c8591a3d8b6a01698c78a901354a5b93c8c6de80c9f37937b"
+          "checksumValue": "d56cc837560d96bc42256aa43fe66d4da414b6d47cf86881ba32de846e8d6d4f"
         }
       ],
       "fileTypes": [
@@ -322,7 +341,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "25d20374ef6545900cfea038da8592d37479d8adc270cdc592569de9b41f2677"
+          "checksumValue": "7a68fc6e2502ee5e4757e1a800b1e094f5a23fc86a9d1876c35ecac898fb0471"
         }
       ],
       "fileTypes": [
@@ -379,7 +398,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "93e38c703287965613cd4b1b990b8c2c57125920cd14311e49c8f9dbc63de9fe"
+          "checksumValue": "1bb6b705f8211fcfaa00fbb6c3ac655e751de82d919f1c3674a32946017ab95f"
         }
       ],
       "fileTypes": [
@@ -455,7 +474,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3f069ad4e2ec4e4f071dbc7b76367bb9a81b00bf3c48e87e19ec970136dd1215"
+          "checksumValue": "22bcc7274b8cee6b6bc61b28b9c0cf5bfad853f7033c047f66e1ddc95f1c60a5"
         }
       ],
       "fileTypes": [
@@ -507,31 +526,12 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./backend/app/incidents/risk.py",
-      "SPDXID": "SPDXRef-File-9e001cebd0999f8f",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "6029f126395e4ce7b54ee15f3ea0dba2b63dd6a61d30f287e52393af1837caa8"
-        }
-      ],
-      "fileTypes": [
-        "SOURCE"
-      ],
-      "licenseConcluded": "MPL-2.0",
-      "licenseInfoInFiles": [
-        "MPL-2.0"
-      ],
-      "copyrightText": "Руслан Покатилов",
-      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
-    },
-    {
       "fileName": "./backend/app/incidents/service.py",
       "SPDXID": "SPDXRef-File-94477e43539a650e",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "14e370a5d8b4c0211cb1eebf5b368b6f5d909a7d0abe03c835594b743fe37ccc"
+          "checksumValue": "62156547eaa1f46e5a2e9aa318ffc32a619d1c6b1125189aec88601433763664"
         }
       ],
       "fileTypes": [
@@ -702,7 +702,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "187d1654cb367fa03fab99166daae4e4c04f62110a778877ad59f537b469c2a7"
+          "checksumValue": "0a7c5c3346987841cd1c3639664c31eab6a4ce146ea3742c7fab7b6d321ef753"
         }
       ],
       "fileTypes": [
@@ -740,7 +740,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d72ab16d886e98c0aba3ce515fdd5bc79f509ecf67db18119d39b432fea03dd4"
+          "checksumValue": "a40d414925a9b519bedab96a1d242235fd373a1f92322402fef93b08ce47065f"
         }
       ],
       "fileTypes": [
@@ -811,6 +811,253 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./backend/app/studies/__init__.py",
+      "SPDXID": "SPDXRef-File-7099e35df709417c",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "06b50c231909aa515366bd068b197b5c92c213499267997e8bc3a165a34543ba"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/analysis.py",
+      "SPDXID": "SPDXRef-File-6687c8cf55473531",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c9ebeb029eb8e1e635a8972672c7fc422ced9c45dc440086adb785ad19b0524c"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/api.py",
+      "SPDXID": "SPDXRef-File-1a20495611e37e97",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "16a04f70ed5465770040f2001740e77408a24483159ebfd16dc7898ec790b347"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/intake.py",
+      "SPDXID": "SPDXRef-File-9f414922a26cbb78",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "adef9559e838f8a4818ffefc666d60659d7860a422f5f9939aab789813bc0e59"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/observations.py",
+      "SPDXID": "SPDXRef-File-7fc1c92a5099c23b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4dd3dea1f5579ae3effc6ca7d673b4d4508d1d61b6d6a05f450ce3f03c0a6fed"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/static/app.js",
+      "SPDXID": "SPDXRef-File-3605cd264db7548f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4d4bef474f7c881e0a181d21f04198603bab27653b1c5d64d5297eed0f9425ab"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/static/index.html",
+      "SPDXID": "SPDXRef-File-e78880c016e82e4c",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7ee2053cb4a6f6b4194c9e731f02b2e7f70f1730c789dcc8fa8d621038c94e9a"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/static/owl.svg",
+      "SPDXID": "SPDXRef-File-f8b4cb93730b7fbe",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "09974a6ed939b0e6e894ee64f06a3ce8daa2912e5f766418b86edab7978d3f2b"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/static/style.css",
+      "SPDXID": "SPDXRef-File-6c1ad096bda52af0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e1815a89d08104e9dedceb9056ae84c37ffb55f84d6ca38963080662639c7a01"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/storage.py",
+      "SPDXID": "SPDXRef-File-d71efdcfd1ed0b9a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a74e83eef515ed3466165ab1a9053cb575c4500699f317162d02661eec4b85dd"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/workflow.py",
+      "SPDXID": "SPDXRef-File-944c0d3a9f6f2c5a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5bfcf7fccbb17be40cd383d8f428854e83e12c52d2b08903b626d257269e1dc0"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/app/studies/zeek.py",
+      "SPDXID": "SPDXRef-File-39b2ebe10e69089d",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9dcc2c105388d79a46ad9d35c80d6ea8e295684e295c750825c27ce3b4ff4cf7"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/requirements-product.txt",
+      "SPDXID": "SPDXRef-File-8c8217e3810c5d78",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ec16313e532d8eee0c3691b729f782395bbb5ee67bc7c1e0263caafd36cb2b96"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./backend/requirements-v0_3_4.txt",
       "SPDXID": "SPDXRef-File-a58ae9f3117f83c6",
       "checksums": [
@@ -836,6 +1083,82 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "9c122de7ba652111685c4e01415b41135cfcc983679f2fbbdf3a48963641ac15"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/tests/test_incident_integrity.py",
+      "SPDXID": "SPDXRef-File-9ff3d62daabe53c8",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "619adcca2924c4fa7b2fe44026d8602002d6122a4bf5c7af9a0102b173a526e1"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/tests/test_product_analysis.py",
+      "SPDXID": "SPDXRef-File-ea214cc2ac5b1f3d",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "66be45309dcee615f42b0b92a3aba0d6eafa17dce1570e7e2d46ee901d194f4a"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/tests/test_product_workflow.py",
+      "SPDXID": "SPDXRef-File-e44cda5f4d168008",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b8579d5353c51417fd969a49303a2fe34be88e6d9e300935b166b71b4d0fe200"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./backend/tests/test_product_zeek.py",
+      "SPDXID": "SPDXRef-File-d6a375c1411b6e62",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4435d0741513ddca65aa062c474113be57585e760c05b798ce3c6f667e5e7cb7"
         }
       ],
       "fileTypes": [
@@ -949,7 +1272,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "cd47cd0cb06ed6be002868ac36ea0b53202cbeb49de2d3d197d7bfd93343cae6"
+          "checksumValue": "2243b196b8864a70650d6ce3fa7f9b83630d091b48798e0f61da3ff6496a007c"
         }
       ],
       "fileTypes": [
@@ -1139,7 +1462,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "64e88a801f44625144d11b4de11059423d8c3790c38fb788a54bdc315db4b647"
+          "checksumValue": "7b24f1e4cbff18b061f5104d5f4c057eb710ece4ddfb428ffe93676e7e1bc1a6"
         }
       ],
       "fileTypes": [
@@ -1253,7 +1576,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9d32cc83a1ea173637238cb5a2308c9d0120953261e19072cef7176731b926c3"
+          "checksumValue": "cfc329128b4414302943b1a0f6b2cd7299d3c0eee20c9815fe6e9f3cf2e787ad"
         }
       ],
       "fileTypes": [
@@ -1538,7 +1861,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7103f1f004efa4e87d3021ed88e52e4172147bafdc3740b0cf9bb03797040ddd"
+          "checksumValue": "d01d453e1d94ecad40c0c8813329009cfe92c002cb33cfe446fa9f3111f74a31"
         }
       ],
       "fileTypes": [
@@ -1557,7 +1880,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f079a852dce173292aac1e09d618cf63aad57eef172b98c53375b67d03ea7c09"
+          "checksumValue": "837c4c1cbe99d6b6b0da5040ad0c5ee5211c7e84e6c8953b895601cc06bee9a5"
         }
       ],
       "fileTypes": [
@@ -1576,7 +1899,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "102bd8b0d3f487f4920caa193d0e2dbaf076cec57490dea506ceba335aa6f411"
+          "checksumValue": "3c79af2b58e3400890fccdae8cb4e21a667fdd1117b52a096155d84e8e544e9d"
         }
       ],
       "fileTypes": [
@@ -1595,7 +1918,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "792e8b016c6caa8bba641e323189e1cddb602f8dc06aca4a5e31690a807447c8"
+          "checksumValue": "73f38a3a9c189916fbc34379562755b69d701e4145fffb5d4f95cf853b9170a4"
         }
       ],
       "fileTypes": [
@@ -1614,7 +1937,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8e3bf1d6373126d0007b29344890e842edd275c266ebdaebd508703ed634cb51"
+          "checksumValue": "78425e202e8cfc4eb15c4a29b47977de4066d9276112945b204375774142c9d9"
         }
       ],
       "fileTypes": [
@@ -1633,7 +1956,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "802eb33a5ee5a64ab03aa1f53a58b67ff01d6fd2e3bbf44c54aa7ad016a4e7c1"
+          "checksumValue": "00d04cd2543a9a7ba56ecaa173c7e1fa1321f30d76df4e614eef4dc2efb25c92"
         }
       ],
       "fileTypes": [
@@ -1652,7 +1975,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a96a10519044a7ee837dbd6b1decd175c06dab6a0203b1acc551432853d26f4e"
+          "checksumValue": "8ea7f9e020a46fd5bffeafedc6485928352eba9228dba7185b21e47f83be17bd"
         }
       ],
       "fileTypes": [
@@ -1671,7 +1994,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "af50fda94a4e1397ffc952e916163536d7a1814f750137fd961bb489732ecb1c"
+          "checksumValue": "f4fd397c00222b6fc714ad9ca0a6d66d23f34dc7c2356887d12deaa967693165"
         }
       ],
       "fileTypes": [
@@ -1690,7 +2013,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e2fda21017953cdfcb13caeaff4653c8ba0561f29d42da4e2655e910f1967f3e"
+          "checksumValue": "bbe7980757e1d02303b17cd17cde5a937578901c279b083ca9e3e2d02523a216"
         }
       ],
       "fileTypes": [
@@ -1709,7 +2032,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0f80bb931554a6bccf4e1cd66c55ff7d2039bcc15964efdc4fdf32f74605138f"
+          "checksumValue": "affbc7d2975db9e0c7bf88095ffd8b55aa0160b2aa303c20db396a9293e1196c"
         }
       ],
       "fileTypes": [
@@ -1728,7 +2051,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b125cde572661c67031a55dba507510d591b9ec5b8320eb3dea560d24c250804"
+          "checksumValue": "518ca92b52f6071890d7f086d2d8f1bafc5dabcab945794b81797cb43e8ec726"
         }
       ],
       "fileTypes": [
@@ -1747,7 +2070,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ea66fce9eebe8dadc624527ceaa6d5eb2b463a472cbc27880a0eb47f8c3dfd07"
+          "checksumValue": "3e380275538c960284d52d200f90b7ea446c12ff3778d3cd13f4485f7ad98ecb"
         }
       ],
       "fileTypes": [
@@ -1766,7 +2089,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5f6320e3cebb558cc7f30c14bebafeff6713d6ff419fda9587922fa2b7c39924"
+          "checksumValue": "ff0015de335076b60c6b6db5e88ddceaf7c153aed8378096012222fd76e4ffee"
         }
       ],
       "fileTypes": [
@@ -1785,7 +2108,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ee6939fe70be2ed08610632c123b5189d5009306f36e219ef62cd158357946fd"
+          "checksumValue": "5d4dc933d214693879dcdfa6c3ec79bd274a3f50d6255022eaf9efb5c91e06ca"
         }
       ],
       "fileTypes": [
@@ -1804,7 +2127,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "37fb14e4d41cc1e78b584b06eadae6d952213fc8e390d7475fc65b327bd7f2a5"
+          "checksumValue": "054ad30411fc319c6127d64e28be5c7a7d773b25d8bad4a648634e2b6239348d"
         }
       ],
       "fileTypes": [
@@ -1823,7 +2146,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a9ceb6f0eff1f325b9ac3cc48cf95fc4f1a347cf614cb3ffbb0cc9ddbca35d62"
+          "checksumValue": "e213ce7309b328df74b4b90dd53d6d3cc665381f9d29929ea83b5e08f78f6837"
         }
       ],
       "fileTypes": [
@@ -1842,7 +2165,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4949c169e052c778beaa20950a62d7e175f90b19273f208dd82ae058a8113190"
+          "checksumValue": "63c1982ff1a162697d796c4075762b09731451cafecb876e58ad12a25d4f6498"
         }
       ],
       "fileTypes": [
@@ -1861,7 +2184,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d307adf437c09d8c6a400c12f2396d51435c78ae328e2cf76616ec689f803f39"
+          "checksumValue": "0acdeb135117531f6655a159edb958509af618fa5871e803510203d8a7cb6ee0"
         }
       ],
       "fileTypes": [
@@ -1880,7 +2203,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "51d0aab76a004b008ac633e09446dccbdf3ad4c3118a173d2d85ab77c8a667a6"
+          "checksumValue": "2f215212eac1c85cb8e319eaf3317facf6f83f2bbbec6d2b77f0dec41a07384d"
         }
       ],
       "fileTypes": [
@@ -1899,7 +2222,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3e8e3faa8017c0f9533a625ae48ecb5b23ff3515d02027fe69edc95a36e2e57d"
+          "checksumValue": "f6ebac404d35a77d8db326159c758b0f2e77964bf20c6351ef57f926a8bbc666"
         }
       ],
       "fileTypes": [
@@ -1918,7 +2241,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "cfa0de6fda4225fb0b30108f4ccf57133e1093c54dd6db1e73dcf3f34cc22b7b"
+          "checksumValue": "dfaf9c7244be2b0d14249c310cb0a054c8f624ffeac731a9d24786652db69fef"
         }
       ],
       "fileTypes": [
@@ -1937,7 +2260,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9f007306edf9b9d5d7e0981ae51281e32b1b019ea2229220fb22ea9bff577362"
+          "checksumValue": "c0d557b7c7a1de9c593e1b5bfce44265de904421b3834bdd2dbe8b49c7e86654"
         }
       ],
       "fileTypes": [
@@ -1956,7 +2279,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d344bd6df07b70ca7ce7db595ae08f9bcf1c7c32aac22d5d9641fb471d0ff685"
+          "checksumValue": "4e9fead1ac3a779bac5df1a50e2549cc14ecb496bc3892ca36a5bcfcbf321111"
         }
       ],
       "fileTypes": [
@@ -1975,7 +2298,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3ac5b5ad9b095767437eef018b626bce701690ced82c215396cf9efe85403af0"
+          "checksumValue": "e15709408fc47f97abaa00b2fd0c9b544e211d33ddeddbb0e48e2508de6817c2"
         }
       ],
       "fileTypes": [
@@ -1994,7 +2317,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "26dd37fe8d2613f5c2d6929ef3bd8e50bdfde0cae76015623b6da9887daf15a7"
+          "checksumValue": "524ac8d399360844b933166070019f7327acb7123c976625f3325936bd66cad2"
         }
       ],
       "fileTypes": [
@@ -2013,7 +2336,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5a48195953f76bafc58c46db43990c69a46417eb4bb24724cd9da50cacc399eb"
+          "checksumValue": "e1ece0995dedc8c1b9774e5882ae12f4a49c6bcbb241638f3febddcb5e2ab25d"
         }
       ],
       "fileTypes": [
@@ -2032,7 +2355,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f8ea962db054c5d6bd25e4eddbed95b8c1fedcd77b7ec14f816f88bfe5e73100"
+          "checksumValue": "f5cb76d38792dfdee9f4920d380756db1941b7c5e30d7b9750c8067b584537ac"
         }
       ],
       "fileTypes": [
@@ -2051,7 +2374,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "002e04fa3f24888d8acd83351f89ec020f198f8a39173a8ae93eb6285ee3ed37"
+          "checksumValue": "9478d0825bf81565ff728e150861d4e7dcf27742c1566ba141a2e857b06fb477"
         }
       ],
       "fileTypes": [
@@ -2089,7 +2412,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "74fe4c7d0f75556fbe2a01491075be8e65dd20bd5d497506ae80f02a3785c840"
+          "checksumValue": "7a50b01f455cc20ad10402964ecfd9677cf04c2ba3ec4ec26bfc40f81a6a45b6"
         }
       ],
       "fileTypes": [
@@ -2127,7 +2450,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0595aa9c18dc67d85418f0bf3c87848da96956bd63830374e1b99cdb7261563d"
+          "checksumValue": "df06f09d253883d3f6f4f6eeddd0a0b4390552b64eb48b51c5c309b9babf555e"
         }
       ],
       "fileTypes": [
@@ -2279,7 +2602,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "43d18b52bbba62b12ce68c40de84724110f319019ae0d69c481395db9f5e87a1"
+          "checksumValue": "ebf5bf1656077d31d0b2a0b778dba3205777f99503de6953b544624b73013919"
         }
       ],
       "fileTypes": [
@@ -3780,7 +4103,45 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9e6bfa692d61a2106cb036f3717beee091b79faeb176a46085d16bd13e0b25d6"
+          "checksumValue": "200f579903d2fefcef0342a555f873ae70c3cfb423439d3a9bc65fb45fd243a2"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./contracts/incident_intelligence/analytical_result_v1.schema.json",
+      "SPDXID": "SPDXRef-File-58070a12ad1cbc68",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0141a46a61441e3219741cbec403e68fc93f8e29bbd90e785bbadbc21b2c59e9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./contracts/incident_intelligence/intelligence_v1.schema.json",
+      "SPDXID": "SPDXRef-File-d76e433008f0a730",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9acb78159fff9101980a309cc1e2ff6b904563f72799d98874ced5ae76a426a9"
         }
       ],
       "fileTypes": [
@@ -3799,7 +4160,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "185a305c484b5ff6a5a0b2248658b1470e4bb12e6b164f47dc54d6648ea145d9"
+          "checksumValue": "fd337b64946ae84eb81f643cd99a69702f436c2d674952b51539fb8ef5387fd9"
         }
       ],
       "fileTypes": [
@@ -3913,7 +4274,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c83e8bc74fcd095c564b11356ebf40f611a130b61b4bd8df6f9e4ab95706ddda"
+          "checksumValue": "0a8ae7460964e2313b3b0f37475a727d5b40a198ff8f1b9401f2941b39618470"
         }
       ],
       "fileTypes": [
@@ -4844,7 +5205,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9e7606791f52d1e213b4bae8060e9614d0906794bc086a79c9570e25d518bf64"
+          "checksumValue": "28e33ff6c2ef2f70376c1c549d86a63a6793b4877d2e022df9e1ec0be7ceb4f5"
         }
       ],
       "fileTypes": [
@@ -5148,7 +5509,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b8cac4350fc62ccb393399ad795a539dd18120d3d9b440679053e8905b6c4c9f"
+          "checksumValue": "287f5aa547e7a738a01e04c06c5c8a73ee6c5d8147ce4dd4383efe4ef36d94e2"
         }
       ],
       "fileTypes": [
@@ -5167,7 +5528,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7a2522e323cfd8e01ee42d5fc976bf888abefdb016c3e05f98cdf13ecc6c78a9"
+          "checksumValue": "f0ce0f41766f826d4259e7ee6599542528817ada8fddd69f38e081e0f55cb491"
         }
       ],
       "fileTypes": [
@@ -5352,12 +5713,31 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/architecture/filin-vnext-capture-order.md",
+      "SPDXID": "SPDXRef-File-5b22891749f1bdb9",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "709a5c7cb9cb8df799ac61d5033d60e9bedd8b2c01725dfbd7beb7d79053166a"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/architecture/filin-vnext-correlation-and-incident-architecture.md",
       "SPDXID": "SPDXRef-File-8daf2349356da98d",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "bbc9bdc2020b37033f85db207fcad2fef3cf05eed6f6c65ec555941089994b03"
+          "checksumValue": "5c3da985e099b1fd5c9ea254d4385cb77d3b86f73455a194c5680cd2291770f4"
         }
       ],
       "fileTypes": [
@@ -5466,6 +5846,158 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/architecture/incident-intelligence/README.md",
+      "SPDXID": "SPDXRef-File-9789d45d403ea6b3",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "904c4b015f67549c779e556abc87cdbf82684b792c902b55e0e8290c75f77957"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/architecture/incident-intelligence/analytical-integration.md",
+      "SPDXID": "SPDXRef-File-3620365f49e776d2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "84f39668b0438e7bdf72b373b2f25f5a408903efab2a818121668313edeb8204"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/architecture/incident-intelligence/c5-prime.json",
+      "SPDXID": "SPDXRef-File-22395e5a3ac32e08",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "04d0ace6173d05f99a504bf70fe448cba5b13028be1f18c609053af8162506a9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/architecture/incident-intelligence/c5-prime.md",
+      "SPDXID": "SPDXRef-File-656fb46224aec44e",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "03a0b1143d92f9bbd1d6d593c3e6448422ef236cb1d1a389a78e6b1fb13fad81"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/architecture/incident-intelligence/filin-lab-integration.md",
+      "SPDXID": "SPDXRef-File-27586b87ce70a9b5",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0d30a1d9e9728df8bc5f074d5eb55ab28c6040d9c6dc092e3c65518d8fbe23ab"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/architecture/incident-intelligence/integration-requirements.md",
+      "SPDXID": "SPDXRef-File-591464a83a7bdb62",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7b6a6d71e90af6caf8a3c921497e2554dd8377b561e293a8ffb49a4a68c508ec"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/architecture/incident-intelligence/session-correction.md",
+      "SPDXID": "SPDXRef-File-2897f29dadf7cbd1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a58f021ff1efcddbd9a88a1a761c61c5681b352f0e4cea782755f107bbd8504f"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/architecture/incident-intelligence/verification.md",
+      "SPDXID": "SPDXRef-File-358feb922fd6fe9b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5a158dd946aecdb83c5faaad54cc9b3bb026679665f469e933a55f6aa1a4a865"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/architecture/index.md",
       "SPDXID": "SPDXRef-File-71a87b35224a82a8",
       "checksums": [
@@ -5523,12 +6055,31 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/architecture/local-studies.md",
+      "SPDXID": "SPDXRef-File-95bc211526f17e99",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "45aea77fbb02adf5c439c7ab8318de1a50e8580b2b871d8c0d4e84f3fd60c622"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/architecture/overview.md",
       "SPDXID": "SPDXRef-File-e5a5102f18de6b16",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "765e7e95059bfa7349cc300bcd1e4fb96933abc4244f2dca9d667d51a42b2370"
+          "checksumValue": "a1e20500828137b64ab35101c7ff3cde02964b29992ff5c05087d7248f715285"
         }
       ],
       "fileTypes": [
@@ -5756,7 +6307,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f84fc4826c0927fad53c425d996d94213e43e71465e9ac35486ce834f141b900"
+          "checksumValue": "7431cc5422dc9c75ad5856f3699c98786f1a7c0b0e507d4445db41cb8b40c78b"
         }
       ],
       "fileTypes": [
@@ -7257,7 +7808,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ba34fda98b88923a6f26ae85f3fc841f8557da8bb91f7efd7cd004f8cb74a300"
+          "checksumValue": "a0b4018f7c7ec18946c9ad24c05d32738db850704e6a8713bbaf62a5cd188f2d"
         }
       ],
       "fileTypes": [
@@ -7314,7 +7865,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2fb424ad68b94f765071c8a804ee809202f8433a01df7eb46c0a1dfbaba1f0d5"
+          "checksumValue": "a1e5df19457c5287ddf0488fddfc7df344b32014591d083cf48d52ee0d3ea113"
         }
       ],
       "fileTypes": [
@@ -7333,7 +7884,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a556f96998bb598f72f4fe4b3ad71e6100701830f1af776ff8f19eef2aa92a32"
+          "checksumValue": "033eebf550f1cc81554ee04854c4ffacba5feeba62b3bff78ee3b52b42c78b4b"
         }
       ],
       "fileTypes": [
@@ -7561,7 +8112,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "423ec60ab067b6206d6b8fa927b1e566a7e9a9d46c2c7930efcdc8c268057dfd"
+          "checksumValue": "a0528c5b3090c588e86e644cbbb21cc73d59727f89e26d219dd7828c9b1cf880"
         }
       ],
       "fileTypes": [
@@ -8126,6 +8677,82 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/images/case.png",
+      "SPDXID": "SPDXRef-File-371ffd66e9676d3b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "72d549f5f129c93b62624c7ebd86abc3fb595c2b1b894743fa9be1f0323bbbb4"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/images/events.png",
+      "SPDXID": "SPDXRef-File-12306cb251f2e4bc",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a71f9153a6c37a112d8cae19463d4b0fbb497505723e939d935f0f6741c3e116"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/images/history.png",
+      "SPDXID": "SPDXRef-File-935bda16cf193d44",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3b875748a50b6cd58285525014f56a88b5ae8f3a166608f41cd2c7f9a0c3bd06"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/images/study.png",
+      "SPDXID": "SPDXRef-File-f31f82473bc62596",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a6e2df94a71c9d8534afd74a5a252b6686f2108519b35a7ab54efd9a93c19317"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/incident-workflow.md",
       "SPDXID": "SPDXRef-File-8dd3dced501be2c6",
       "checksums": [
@@ -8150,7 +8777,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "35e98e731feb4cdea7cba798e2a86b7810e3ff22307c2f6c31e3749693986546"
+          "checksumValue": "1666b68d14830fdbc9880da7c73a543a7163ef7b0a4fc135a77a75f5a1b65a87"
         }
       ],
       "fileTypes": [
@@ -8701,7 +9328,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d12a405613851f5629842dde6c05847234eaa3b1c94c207653f84f585458d710"
+          "checksumValue": "3d9cb6a82b425489e255cb583fe56d68cd801f5a85e33dbd07987ef687fecfa4"
         }
       ],
       "fileTypes": [
@@ -8801,6 +9428,633 @@
       ],
       "fileTypes": [
         "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/audit.json",
+      "SPDXID": "SPDXRef-File-11f28e60799e549a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0141b2ef5296b8a90e71086347f7faaec86531f3b964952307c3bb1104838688"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/audit.md",
+      "SPDXID": "SPDXRef-File-cd16c99d60aa5d53",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "32f2fe87982b4e23090c1cdbdfd93ee0ebc9943d827ba3201bb90583f46806cd"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/comparison.svg",
+      "SPDXID": "SPDXRef-File-95ebfd1d3ae716d4",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0eae8856c5be8b77564e3a8e255a6adacc3ef7c0a09e6517cf7b87c0a5fc0cc0"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/integration-requirements.md",
+      "SPDXID": "SPDXRef-File-1fe3c06071048ac2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0fcfb65b677f8864393323a5f8fb90aae2b39922e7142e62e381ca912a993b9e"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/protocol.json",
+      "SPDXID": "SPDXRef-File-3d6b681110882b9f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dc2b8dc7bda5f536a8fd6df12378e970c4d90815d6a7a715092e28fcf212364b"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/report.md",
+      "SPDXID": "SPDXRef-File-8e984eb5378960cb",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "68f04630e3babb129f39718b420a36ff72ba8cc248086b1c718f89254d8a65c6"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/results.json",
+      "SPDXID": "SPDXRef-File-060e2954049417b5",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ae115ac601c0777add1c3b9cedab2af0e2ae07a44a74b6baee98e0c6c29c0ee6"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/sources.md",
+      "SPDXID": "SPDXRef-File-fe578a9199a93e39",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c81ee03cdca0497a8a9cb8da25eaf973775b830eb0a49a77c5b52fcea6f03445"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1317/tables.md",
+      "SPDXID": "SPDXRef-File-6f01b5adcabe955a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7ffa17b21556ace2a5da822f06ccb86d423a29fc24c900899b97f038b6f9d8f1"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/abstention-analysis.md",
+      "SPDXID": "SPDXRef-File-918e9078e4ab147f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "80e2ac053dabbcaf3cf2c5479488a4d8f23ab95f545db1f32549420bebbc9e8b"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/error-analysis.md",
+      "SPDXID": "SPDXRef-File-e257587c4060bbb9",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7de7048b3cb87203b2dd27a15ee9dfa76b43713da8a8f5b72713d4e8a0f7d5fa"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/filin-lab-protocol.md",
+      "SPDXID": "SPDXRef-File-f7466deb90f462c6",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "26771fa79fc89173fd0aa189a6ce56065ecee2f62b46ea9543fdc948d06e1aaa"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/integration-requirements.md",
+      "SPDXID": "SPDXRef-File-19329ba16b55091a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "68e1344acca5972d9c9d9705ef7b43430a50cd658d75b1702ba6cdb2275d1ad6"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/protocol.json",
+      "SPDXID": "SPDXRef-File-cd73f66921a2b1e7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6da7f07afec74e074dd26d1ff41241428d0c5e633536031874a5c414ea50669c"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/reliability.md",
+      "SPDXID": "SPDXRef-File-fab3bb5ec1f487b7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9bbe34661be6c0d9729dcd12b5a06ae3b5b8dbce5d38b6f8fe66d0d3f9401623"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/report.md",
+      "SPDXID": "SPDXRef-File-aa94f827f7154aba",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6bb419553ca17af7c6deb8b4c76ec7913e0f6ce370c073b5eb8fdcf905ba305f"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/results.json",
+      "SPDXID": "SPDXRef-File-9361909832edc953",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dd9215afb255aa2cce5ffb36b2c0f4d25b2019cf26e93db62979112c2a619800"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/summary.svg",
+      "SPDXID": "SPDXRef-File-e1355027f973edaa",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8dfa69338115ca404132fbeb001dd9b784bb1df3c23b3ec6ef2f098a4adbfaa9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b1822/tables.md",
+      "SPDXID": "SPDXRef-File-64bd9c4fd0e35214",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c04c4ac1da3de0981681083178cdf5bc413a7c8f3a7fb4daed5ab7fb5edfcedf"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b2327/integration-requirements.md",
+      "SPDXID": "SPDXRef-File-fadaf3e78773f3c1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "971942d1a6ed4e9708bd15269b53980fd99ebb2222564966c2d48e702317f19e"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b2327/protocol.json",
+      "SPDXID": "SPDXRef-File-62f90491ea6697e1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "eaafe3779d55afaf719d1807da1a5c02a30d4d69c88195a363c972ffe8bea84c"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b2327/report.md",
+      "SPDXID": "SPDXRef-File-974e32e33fcb633a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "17319801d417c15ba198869038168f41fd5fc67c2be59c415f6b6328c25ba24f"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b2327/results.json",
+      "SPDXID": "SPDXRef-File-499a36edfbe6f6e1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "81b3454f394aaf5d52dfd9c7faae72585734c48c8e5e899ba10a6f22651eae1a"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b2832/integration-requirements.md",
+      "SPDXID": "SPDXRef-File-e930dd03446c84ff",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a5462ed7a5e1e29625774aeddee7611b73f1eea18e8e358b1024708c9bd7d047"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b2832/protocol.json",
+      "SPDXID": "SPDXRef-File-b2a494e19818902c",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "34550932fb8233f489706960d5046d981a271646706a4e10c3b89d0c530f68a9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b2832/report.md",
+      "SPDXID": "SPDXRef-File-b214f31de9f5b071",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d50a54f297843694e8aeab006b6ce563c0d9858bf0db8b3e52a647824621cc18"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b2832/results.json",
+      "SPDXID": "SPDXRef-File-1d471dfa32df8d11",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f6f7d0a90a61c83ef0bcc5343cde7e06c7d75ee4d7a19f38779979bfbab303c8"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b812-design-v1.1.json",
+      "SPDXID": "SPDXRef-File-16d4a66327fbde5e",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "be12181c4ee92f663dc4e4b2b4d3e18f8e683ea3ef3266b7cbd8507ab8cdb2d9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b812-design.json",
+      "SPDXID": "SPDXRef-File-9b72c2dc692be387",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "57cf8e4cddd98769bd14dfb3afb3d40263cff15fac880e7d6f035304af20955d"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b812-lock-v1.json",
+      "SPDXID": "SPDXRef-File-853400c48f86e578",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "69c2c3156c15f285240426162f50c10c82213c03da9e761147d7c1477b4f2ad9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b812-lock.json",
+      "SPDXID": "SPDXRef-File-1d2a07ef39c9cd20",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a513531c3ce142d0e28a48c62a4bd82c7b490698cf5f1af9b052321a34de648c"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b812-results.json",
+      "SPDXID": "SPDXRef-File-e867a5328787ea19",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0a379e7c4f23b43ba84b82e59a01e913334e693c84a37da3f27daef7319448cf"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/b812-summary.svg",
+      "SPDXID": "SPDXRef-File-6012d43c5384a3c0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5a47da2f0204944673253fd423a59139ad5a53f2337f9680fa2e78be12480add"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
       ],
       "licenseConcluded": "CC-BY-4.0",
       "licenseInfoInFiles": [
@@ -8962,6 +10216,158 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/research/detection-b-http.json",
+      "SPDXID": "SPDXRef-File-6af9a6f19ef60e6f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4515b9d60e79d9237a1d6e91de9160bf9f8553019c0ddbbacd6f1247b87c3ca0"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/detection-b-length.json",
+      "SPDXID": "SPDXRef-File-98ee99db3c5608f9",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0a0696d3d88d9c21d8854df297f4a267f6f0928c89c63e89a646fdf7316b0868"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/detection-b-results.json",
+      "SPDXID": "SPDXRef-File-9518fe19e8213997",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "090123d79a6bcd47f23959886c1e081dc047872942673146001ca3bc8c9b4be7"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/detection-b47-freeze.json",
+      "SPDXID": "SPDXRef-File-031acd444ad882d5",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7f7fa46b816668a1b7adacfa623b7b7fcecdba46f949d50339a104e09373acbd"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/detection-b47-lock.json",
+      "SPDXID": "SPDXRef-File-15aa3f4517bcaa2e",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9fe40ff5b8f594faf470aff69eca6a652e95ce02fb7a1c50dd5db35ed5bd6582"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/detection-b47-protocol.json",
+      "SPDXID": "SPDXRef-File-a6402414a502bd54",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b1640a66f4cccd8f4be981d9966383245fb9b73824f5ae90fd49009f8b2ed522"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/detection-b47-results.json",
+      "SPDXID": "SPDXRef-File-e0ba90c4080fd287",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "71b88c544b75e60cad1f96b6c357f03e9d1b9a0818b378d3c533308799517f42"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/detection-b47.svg",
+      "SPDXID": "SPDXRef-File-c9cf93560a5fb0f0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7a40400aee006246ff9ec2837d6ee3257819cbce171b56970650e81e0347af8b"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/research/evaluation-principles.md",
       "SPDXID": "SPDXRef-File-6e4ffadfb437f471",
       "checksums": [
@@ -8981,12 +10387,88 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/research/evidence-corrections.md",
+      "SPDXID": "SPDXRef-File-9b971e5f37e63eab",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "05e08a24b8cbfe77890d980b52bfba701a549bbcd875d461d7cd54536a03804b"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/research/failed-validation-root-cause-analysis.md",
       "SPDXID": "SPDXRef-File-2eb0572d47967877",
       "checksums": [
         {
           "algorithm": "SHA256",
           "checksumValue": "a8a7669f03f07a5f8d27c255f181bc5b62381eea18897cd5ebc9d78ecf9d4c2c"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/filin-detection-intelligence-b.md",
+      "SPDXID": "SPDXRef-File-d6f9033b9792b5f6",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "411a3014387c74a80b2d2e9d5b23ee678aac5a280c2c81c2648ab47052b5982c"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/filin-detection-robustness-b47.md",
+      "SPDXID": "SPDXRef-File-23bf77251f569a98",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5b17481b56201d171980da8918263a48a85257f4434ba8d8eb8f576e20a4266b"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/filin-generalization-reliability-b812.md",
+      "SPDXID": "SPDXRef-File-a18635498149e17f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7d0b739d1071743bb7e4368dbdb0171f71bd743ee1dd46ec579fcc7fafbf7bbd"
         }
       ],
       "fileTypes": [
@@ -9076,6 +10558,82 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/research/i15/integration-requirements.md",
+      "SPDXID": "SPDXRef-File-a9e5067c7d89d9dc",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "85ab64adafb3436a61cd861b4902aa62c76f2a248f0cbcdce204d9716c8ed3b9"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/i15/protocol.json",
+      "SPDXID": "SPDXRef-File-b1fa2c0fedc2a01a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6e2d67247ba6f6846ff235f4ca202d6dac91ad5c8e378b1642a73d2492f4a786"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/i15/report.md",
+      "SPDXID": "SPDXRef-File-2b1c8a486c26d22e",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6817954fff08387856e6f114445c0bf576f0f2eb203a1df0a9dc0e24a83496bf"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/i15/results.json",
+      "SPDXID": "SPDXRef-File-d85408d3664378fb",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "52a7f70a45a5e5a998202b9dd887eaa7b2aaf5d1457287ede51edfdeefc083fa"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/research/incident-reconstruction.md",
       "SPDXID": "SPDXRef-File-c596198521edc169",
       "checksums": [
@@ -9100,7 +10658,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b4a54d7752c4a4cda1f004a2d1d11beb5a0ef6a22bc33fa0ae2057ff9ce6036b"
+          "checksumValue": "dca30a5a3cc92b425b078983b4b075c7591dc16a56b9f499a757110d2532130b"
         }
       ],
       "fileTypes": [
@@ -9342,6 +10900,25 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./docs/research/overview.md",
+      "SPDXID": "SPDXRef-File-8b59b7437308eb1e",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4edcf6c849730c9a28819b36f43246992e4db5b7d388045157e27b25baba6b7c"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./docs/research/phase1-acceptance-criteria.md",
       "SPDXID": "SPDXRef-File-b72e59612f8265f4",
       "checksums": [
@@ -9461,7 +11038,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "51ab55230ee8f18bfbf600ffd393fd84b4a1c1f63b335170cf1e68b52651bc5a"
+          "checksumValue": "ecfd80b78eb2e3b245b1d13a38e970d404e51b488f39681b84e5f608c560dec6"
         }
       ],
       "fileTypes": [
@@ -9500,6 +11077,25 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "8b2d805c7549349cd0b59db44972e7c023ee3795bc684f000f1b8ad3f002d2c8"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./docs/research/thesis.md",
+      "SPDXID": "SPDXRef-File-cf5b1d72ab5e9f32",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "097a5b67df103d61a4d2a196e63f1f0e661033e8c450f7491f2569ebc6158ed4"
         }
       ],
       "fileTypes": [
@@ -9613,7 +11209,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ef3abd21d1d25a82879c827216ba4fd3afec7c44d39bfefc022b74c8d02dfb14"
+          "checksumValue": "e2c07d25d90e8c6de4242191b0085396690c72fae00d4e6f67ba101422365e18"
         }
       ],
       "fileTypes": [
@@ -9727,7 +11323,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7f0b7199c3c64b2755bebe9c4483c233f10e14a47efafdc0c6fac8f34f1313ad"
+          "checksumValue": "11905d79baf77e63f30a2361671a7c7b66bc6bc2355b80af0dbaf10c9421e35f"
         }
       ],
       "fileTypes": [
@@ -9784,7 +11380,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a5822fcc6c3c8ed0909aa8b425e395ca639ab011897ee9b2c8545b60fa13a820"
+          "checksumValue": "ad0711e50823223cafa7119d0d3a2de57fed0a0b2477e5c6eb4eff05d64a300c"
         }
       ],
       "fileTypes": [
@@ -9860,7 +11456,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "51a90c1b7033e54ab202e9e5ad17ba1a6854acf4b42387535251971a538b6e94"
+          "checksumValue": "b7c1785e66d4635250de7d18b624b7eb2164875d93ea55e9ff268013a7dbcf06"
         }
       ],
       "fileTypes": [
@@ -9898,7 +11494,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4838f71f15b15dad241b5824fae10b36d71f6c766c00e16d572b42d76783c6b2"
+          "checksumValue": "6a15b3749dda71dcfb77827cacdb59ca54c01ae05bb8f0ccbdd4738efb7888e7"
         }
       ],
       "fileTypes": [
@@ -10026,6 +11622,253 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./examples/incident_intelligence/S10.html",
+      "SPDXID": "SPDXRef-File-40aa6b573cfd3ac7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "90d94d6a0015947b001f27eb8b458f9f2b843f532ff49a4584a9e5654db75783"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S10.input.json",
+      "SPDXID": "SPDXRef-File-8739ff83dc8710ba",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f316b4d801a67ca2922b6b4435c7305f89e896f8f8acd5cf1c76f4633df390b0"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S10.json",
+      "SPDXID": "SPDXRef-File-2ea5756c631491e4",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6bea9e8076c68241281377bd8ceea1f427c779a82fa435daaa70122e0fe70973"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S10.md",
+      "SPDXID": "SPDXRef-File-68eb19b97b78da06",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b8d6d58bce63d77d92f817e2fa8c895798a6dd981d308dc267ad69d219efd96c"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S13.html",
+      "SPDXID": "SPDXRef-File-14a9689a131af139",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7f29414013a46b789d66dc01014594cf184de65f6c80670e4f6b351bb82f3423"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S13.input.json",
+      "SPDXID": "SPDXRef-File-1ae7dabe7c223c60",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "570e739c54e5680c466d5eff74d86b2485d4f7c2628094b94a4ca87ed9ea1911"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S13.json",
+      "SPDXID": "SPDXRef-File-1931fbc871d885a9",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6744ddcacc2519b573b960c01c5a21f2d33de66070da4a33f0a688db24ce5bc7"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S13.md",
+      "SPDXID": "SPDXRef-File-c253b4adac177c45",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "04c6769900067b6a3ab009868e49f131fb51d35d3660446c0479839c8c55af30"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S20.html",
+      "SPDXID": "SPDXRef-File-3b9326e44bd07864",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cb467cb7f224b1179aff623708d142ab3abce956931203644a5e7c78b8838248"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S20.input.json",
+      "SPDXID": "SPDXRef-File-8f15536d28df0637",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dd71d45eaf739af193a81ee8ccf4e7eb1cf93f2e3ce2e184d7ae7835df872962"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S20.json",
+      "SPDXID": "SPDXRef-File-89eed8d0336ba7c1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0192ed1617d5397dc3ea596e3b0e699ab36ce98c866828e179d23629c41cca52"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/S20.md",
+      "SPDXID": "SPDXRef-File-81a1f1671ee6045c",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f648237b613d7e9978ddd5c127d6b6a2ce4954eca99ce8de7523da3c19609a8c"
+        }
+      ],
+      "fileTypes": [
+        "TEXT"
+      ],
+      "licenseConcluded": "CC-BY-4.0",
+      "licenseInfoInFiles": [
+        "CC-BY-4.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/incident_intelligence/checks.json",
+      "SPDXID": "SPDXRef-File-a60ab78e70c5b611",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bb73f645cc36e183d78320c56f5937d08690e88d27ab295ed9715d5fb467f20a"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./examples/sample_event.json",
       "SPDXID": "SPDXRef-File-4334d7b6ea84282a",
       "checksums": [
@@ -10070,6 +11913,63 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "0a057e08562df99697d6e7560876e750f1b3e3ca8a8ef5a2f51ac6cc69025089"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/zeek/conn.log",
+      "SPDXID": "SPDXRef-File-0af9fd8f10221f67",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cf6e05034e28bc3e343a366cef9ff8c1b8bf1682eaf225b8d39e10c270efbf65"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/zeek/dns.log",
+      "SPDXID": "SPDXRef-File-60bc806d773909d3",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d48b08f5c12734d6d87b054aa4c7840d9a99fdd7855c0b88e2ab2d1d75a6696f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./examples/zeek/http.log",
+      "SPDXID": "SPDXRef-File-b989541ddf6b31c8",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4fb4bacb4b539c92ef1dc49104867faad79d4504d06058aa546174678ed92c96"
         }
       ],
       "fileTypes": [
@@ -14344,7 +16244,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a5a5c3de984e67c112c97bd94e1fd4781c0117d467f53b5cca033b8cf4bb5941"
+          "checksumValue": "26d12636ef7ffac4b3c7f57ab633441b62a1df1a7c99505fb6338c5b1cf832ab"
         }
       ],
       "fileTypes": [
@@ -14572,7 +16472,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "44480670b0bd8c8932479f4193d1598ca1e05d11c070001c62de85febe9baf78"
+          "checksumValue": "aab8d6667dca92a67657a69fab8da9699b5becbc6ecc1ef7e20b914ee6e7126a"
         }
       ],
       "fileTypes": [
@@ -14629,7 +16529,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f473dc86b715a76b72156649ea937c53bdf7d0e22a0ccce4460f474ff95a1f95"
+          "checksumValue": "053f75d0cb6bf51d8a9db62b3f303353bce2bb9766e63b8a9a433214aaba9221"
         }
       ],
       "fileTypes": [
@@ -14820,6 +16720,63 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "ffef1311fcba94542508b9ec6bce640f27c01870f0d473901ac24cbae805efc5"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./lab/research/b1317/compose.yaml",
+      "SPDXID": "SPDXRef-File-a42a5f5da09fa20f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d0a0372d3443ed09f19af887333eb50fef0108fc807a27f122ca36b7ab1ca30f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./lab/research/b1317/runner.py",
+      "SPDXID": "SPDXRef-File-62885ee7bb1e7dd6",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0b1889d2077651acd50d4b7abd2fc213a5cd35d4446d53c2889a61b4b03b391e"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./lab/research/b1317/traffic.py",
+      "SPDXID": "SPDXRef-File-7bf0e84ddc01f4ce",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5bec08ebaa8812bc426d1d265bcd51a106192b5024c99a57fb8f760220d7b957"
         }
       ],
       "fileTypes": [
@@ -15655,7 +17612,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "70734e2e09162e1809dfb031b0283def6fec558e12da7a0388008496a06e046b"
+          "checksumValue": "8f6897f14aea3df3a334c6a82f96f168f6bf176590dfd90370d71670a9db9f51"
         }
       ],
       "fileTypes": [
@@ -15769,7 +17726,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "eeed265e28f1c7790f095b1838c51fbb3a3d480bbb75da5191604d45f4206a35"
+          "checksumValue": "ba141bb3567f50303989a49fb1a750c52ca4eb1edd870fa1be293f3a01cce09a"
         }
       ],
       "fileTypes": [
@@ -15788,7 +17745,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "065a161977e636e5c99c13e7fb7f850105a69dc471bf8eee018ced315f3c9e02"
+          "checksumValue": "28fa49dfe8ee7782ff5ff3541ca003072048218c0005c49703d59e9c176272f7"
         }
       ],
       "fileTypes": [
@@ -16168,7 +18125,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ebebd54ab4829ca3e81d32e9ad9ae21c39c400c7eb850989778a0d2dcf9ecb87"
+          "checksumValue": "0464790ce1d5807246ac09fbb6f3b3cd790f768c36245083de7c5bc4761ab7a9"
         }
       ],
       "fileTypes": [
@@ -16187,7 +18144,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9f63c67125eafd60208026c196b60931e4c0ad1640bc03c8ed30113a3a166000"
+          "checksumValue": "eaaaef3f0b6f3eded3ca2cf649d2c78bfe9b7921a75a555cce3d2520000c22d8"
         }
       ],
       "fileTypes": [
@@ -16301,7 +18258,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f37feaf55e0289fdca0ce333b0c9222157d29304ab628190ff00cb394212196a"
+          "checksumValue": "6e8080d457b316b285a75b52185514b25270c98294a531a0aecf3f2cd9d1eb9c"
         }
       ],
       "fileTypes": [
@@ -16339,7 +18296,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8873b14ea98c8ebbe51a86f9d1fb8eb70f4ad7a72a7a7ab2daac81125a1ccdac"
+          "checksumValue": "bf3bf6e294d13820344f5a0d070f63d28470339d6e93d9c904532bf308fd2bf5"
         }
       ],
       "fileTypes": [
@@ -16358,7 +18315,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "647408489626c2eb003be099c2818aa49e6c5ab59c7c8b687d13ac7911c456bc"
+          "checksumValue": "fb4695dd0de143521be44e9bed5e2628a4262cbcd4772a9d4be4b28dcc343e72"
         }
       ],
       "fileTypes": [
@@ -16415,7 +18372,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "339506b854d67caefae83cd784a12c071bc7b96517a45550cb71c340cd325b77"
+          "checksumValue": "931367650bbf81861cf860214685f6326a72c46480b03a6609687d2f14a7dd2d"
         }
       ],
       "fileTypes": [
@@ -21621,7 +23578,26 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1ee10f9b4d1125816dec982dd713bcc0ea638817ad8311348a91dd05ef3dc400"
+          "checksumValue": "6a9dd07c2cdfe1b01abf40f89d1e901bdef4469bba17fb28669ab78280c6cf96"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./lab_console/current_sources.py",
+      "SPDXID": "SPDXRef-File-3c7d87c2e6024e01",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f3e9f16ac5afeafb082373540871bce9c51e54f750c2626132bad5ae9e677e67"
         }
       ],
       "fileTypes": [
@@ -21640,7 +23616,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "aea88502986e87ec7cf57159f61e0bd937b2d3ce91205a8db891017a9db793ff"
+          "checksumValue": "61df2cdd24a4622432769cd6f2e47f054391dc99700202b879958fe90feba67f"
         }
       ],
       "fileTypes": [
@@ -21787,12 +23763,31 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./lab_console/jobs/supervised.py",
+      "SPDXID": "SPDXRef-File-ddc5ab3e92d2368f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "392e9ff413e8e62c1e38014798e7089864b7cb78e47a3711ac62e0ef5df5d0c5"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./lab_console/lab_runs.py",
       "SPDXID": "SPDXRef-File-0f45e17151e12645",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b92e82b10ceb73c1e3d96ba48633951ee778c1dcb39d8dc0a00d4b15eea64aef"
+          "checksumValue": "87689c58acf7d7cf5dc868c0429260e895a416f4b27bb13035dd9c2b6dc1b6c1"
         }
       ],
       "fileTypes": [
@@ -21906,7 +23901,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2da28b7f72e33068c78588e89b49f632f1a2e2e93a6e03e18bcc7755330aa70e"
+          "checksumValue": "d2dbe684c59dbb9ddc8127f56ee97f1fa74c101f3b1d9ef38ecf01d52d90fd59"
         }
       ],
       "fileTypes": [
@@ -21944,7 +23939,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c4f8d9e12a4c0106010b37c401f305119443fed0d8c98e7f1a50da7322b946e6"
+          "checksumValue": "434a9272d72a3006d7cc51094de4c51ce4e821c3ebc691d833f186deb50fec39"
         }
       ],
       "fileTypes": [
@@ -22305,7 +24300,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "75d8bca4729b21718f438e51ceb94be937c18f6924f351e4cd32d76b21634b67"
+          "checksumValue": "16c9498c111e87546399c9e5ac8f1ed5d548435b16803337e2e23981f108509d"
         }
       ],
       "fileTypes": [
@@ -22362,7 +24357,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c111a5e5fb48db3eea2a19cf2eca3a4e358f655651a26d36df1d57b1f71f5495"
+          "checksumValue": "655775be3213121e4c0c5d0268daf0584069556cca751d999d0bda506d249fa2"
         }
       ],
       "fileTypes": [
@@ -22723,7 +24718,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5537313187e55b17e2e95c4cf104eea77ca83066a6b5d678b734cd5b7207e833"
+          "checksumValue": "3a7a27b81bfdd6af8081fb735cfa6d6a311db5b3fa21059903f423d288e4a293"
         }
       ],
       "fileTypes": [
@@ -22761,7 +24756,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "de62ed02fe43bf42bd6af5e3b84a98a7c18065f5daeb1fc7a1e46978b95b198c"
+          "checksumValue": "e505e0bf2a9243c4c374ab13a59eb70bac2b757bc83e4d32c17c7efdb9f2df91"
         }
       ],
       "fileTypes": [
@@ -23288,25 +25283,6 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./ml/analysis/sensor_aggregation_consistency.py",
-      "SPDXID": "SPDXRef-File-90c2288f8302b808",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "9db0cc8d8e1dfd0abe0f649bf034b4e3d9d0c13a35c0e2588b6be1b3237715d9"
-        }
-      ],
-      "fileTypes": [
-        "SOURCE"
-      ],
-      "licenseConcluded": "MPL-2.0",
-      "licenseInfoInFiles": [
-        "MPL-2.0"
-      ],
-      "copyrightText": "Руслан Покатилов",
-      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
-    },
-    {
       "fileName": "./ml/analysis/sensor_capture_audit.py",
       "SPDXID": "SPDXRef-File-fbba1e6f5e2e9628",
       "checksums": [
@@ -23407,7 +25383,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b7a6fd8035bcdc8e700a1de37102953ae8277eef5d1f28006edab7d5c27372d9"
+          "checksumValue": "8db89e40d30e9fde345c0f44659913fa49d99929c7f73d1315215528979bd21d"
         }
       ],
       "fileTypes": [
@@ -24205,7 +26181,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b7a6fd8035bcdc8e700a1de37102953ae8277eef5d1f28006edab7d5c27372d9"
+          "checksumValue": "3016f27b12121e9ca4d7f5686bdcc229678a84b62778c33f82acaa9da92b4664"
         }
       ],
       "fileTypes": [
@@ -25264,12 +27240,772 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./ml/experiments/audit_b47.py",
+      "SPDXID": "SPDXRef-File-dde0be192163a41f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4c50a10c1fa76fcc82e57d3eca0f200be751ceb66159bd1e595cf6f686864a56"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1317/audit.py",
+      "SPDXID": "SPDXRef-File-3403fcb7e8af9b06",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9f704b754f0fd1fef7aa3db0a4f392616ded1f1d5cd956444088e12a854ae5c1"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1317/example.py",
+      "SPDXID": "SPDXRef-File-a8457bf16ac24ad7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1078620bda85f3c4c833e3089c11901e2f03e980a0cd28aea9e77841a29c392b"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1317/ingest.py",
+      "SPDXID": "SPDXRef-File-b4be6465802df16a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c4a3f117b1a2f3c0aa76e4554a8cef575804686c2f84472071986c01bde1361d"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1317/legacy.py",
+      "SPDXID": "SPDXRef-File-e8fa5f75e303890d",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2e627daa9ab04a0b7c3523d022e1f557713b681bae74f93b4db6f6f095639dd9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1317/observations.py",
+      "SPDXID": "SPDXRef-File-9192d0ec34353741",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5160646be00dac6d4a6b9696b292c463977f085d358876099fe25425e84b3359"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1317/report.py",
+      "SPDXID": "SPDXRef-File-53ffc115f5ebdb5f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "42cfee17dd68d910b6cc23d38d0eef984830a5306138f02afc16566a237da68b"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1317/requirements.txt",
+      "SPDXID": "SPDXRef-File-b26c0840c3669415",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "eb64505820245253ee6102229bc7d821ce36882c74038c02429b4114aa8f9f30"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1317/study.py",
+      "SPDXID": "SPDXRef-File-939599b19befa258",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "44d9e125bf96b38c592bc809b261fa9dc6a026d34b58fa236335296ec2c0ac3f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1822/analysis.py",
+      "SPDXID": "SPDXRef-File-ff9f5e398d16d094",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6ff0ae35ccee7867b06a4831bdeb4bb4e1935dcb7287c5148b293b6fd2591fa9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1822/archive.py",
+      "SPDXID": "SPDXRef-File-a8de032cfd7812da",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2e52f8984766897b117a59c8f30927007b07b0c5742a25583fb7f6bf837bb6c9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1822/publish.py",
+      "SPDXID": "SPDXRef-File-a714d3373a308db6",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b17a4feb57d0363e467755ab0b07fe303df317292673038c68c3803c73fafd58"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b1822/risk.py",
+      "SPDXID": "SPDXRef-File-3dc8c54fb3706eee",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "36dcbd3ede02e7ade78e75d0e04a8dadce04887eaef48df0a3ce27f9b0937159"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b2327/decision.py",
+      "SPDXID": "SPDXRef-File-f8edf5fc2e9ea6e2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "98db47c156fb6e3b2a13dd79de0db4963d43836c3da7494736afc511078eef38"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b2327/domain.py",
+      "SPDXID": "SPDXRef-File-4a1d7cb5a6e02ee2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e5ba40fcf2e510c1ed01c2616f3b92c0966b9ca34ddce310e5ccf592385bd384"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b2327/inputs.py",
+      "SPDXID": "SPDXRef-File-a89db0651d788f2b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d9a77598b67af9031ba5aac4f1989175a058bf21154bf3e6c1563a83f444c052"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b2327/study.py",
+      "SPDXID": "SPDXRef-File-450c76a7c4812d84",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5dd31fcc9158aa6ff58ca0fd74ca8e6ada5ec3c183e6059d773a7e78a7197476"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b2832/evaluate.py",
+      "SPDXID": "SPDXRef-File-a28d3d9bfed3cb8e",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b5a4edac751ad83f5c6b226c0fc8cc2baebd30234d12bbbab3717c928d425a8e"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b2832/leaf.py",
+      "SPDXID": "SPDXRef-File-a245690939c6ab17",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1f60f62cd5cd777866818f24cea761c1c94c77b87458e110d0c14d7f6e42a0e6"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b2832/study.py",
+      "SPDXID": "SPDXRef-File-93263722cde161b6",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "16a523501fcff590b6eecb4e10f08da7d0dad989fb11dff1e55ff73ab5c487db"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/b2832/windows.py",
+      "SPDXID": "SPDXRef-File-d352384e45f1d100",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "39380ca4a84397d3d057f5b30299751ee12e8db4abb2fa2b8ecc0d8156e5fc0c"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/behavior_b47.py",
+      "SPDXID": "SPDXRef-File-81098aca5e429210",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d8dd86ea51b380da52e731d01259d871f7a0111f7d36d1b15c5ec5e27018e312"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/campaign_b47.py",
+      "SPDXID": "SPDXRef-File-c6ddedd3df98537a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "694faf02186e6e437bf40a5277011ad34eb0bc45891598a1e44599ba21fbccb1"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/campaign_b812.py",
+      "SPDXID": "SPDXRef-File-d437bb25a21ca7ab",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "63142b3db0f7d7f438c071636e9f1d1e93ec39815f52ae59116198f27fd46edd"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/corpus_b812.py",
+      "SPDXID": "SPDXRef-File-592d5be6b9f0b094",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "da2f88b3769ef26bcf18ea24b2ab9e973a6639cb0b5fb40433f12b837a662907"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/detection_b.py",
+      "SPDXID": "SPDXRef-File-fde4a53ea8c23f73",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7384463445a0b8ff783ff12c38ffa0258d91b97a54a0964bcfe342d60fc0b20b"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/dns_b47.py",
+      "SPDXID": "SPDXRef-File-127d2b5b13b09ae4",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8ee28f6e35770ab3fa0e556637a5c6a1e698903647b0d710dcc65ee1eb87d500"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/evaluate_b47.py",
+      "SPDXID": "SPDXRef-File-d8db2ac4f18d751b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f5441814eba6f089d31383b470e67da58010badaecb8331a47246f27862e7ec8"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/i15/audit.py",
+      "SPDXID": "SPDXRef-File-74a723420fa1ce81",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "be7b82ef4138c0d5128bbbf5fd540c865b88f041f32b13aee86eb39b31ad9aaa"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/i15/metrics.py",
+      "SPDXID": "SPDXRef-File-40e032c8d43c7393",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "834c82d54676090ba20997760a66690ad0d2158815829246d09f5ecdd62ce50e"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/i15/reference.py",
+      "SPDXID": "SPDXRef-File-716592f233ba6ad1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2448e0a3ae86abe5a7e29687148abd40444149ea3a48aa622190b5cb0452f867"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/i15/study.py",
+      "SPDXID": "SPDXRef-File-86c81ccc4760b6b0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "88f805e29cd1db5439c289ff73b47b9774a843dd34eefec9e6303b406b448be7"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/metrics_b812.py",
+      "SPDXID": "SPDXRef-File-76b48880ec1641c1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d066cbd6e353ee3da5af99996d1ce8dadb134177b027e077de6701267e70c190"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/normal_http_b.py",
+      "SPDXID": "SPDXRef-File-31d67fad82b18b30",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "fea22627a520e23259c35f7deadd30f9eb7a6c06830ca2454cb2833aa1ba39e7"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./ml/experiments/post_v037_audit/secure_artifact_reference.yaml",
       "SPDXID": "SPDXRef-File-8bc59d4296b06adb",
       "checksums": [
         {
           "algorithm": "SHA256",
           "checksumValue": "c4a73fcef009fcee96130a18b16accefd453f0482b12970c42a3090096f8e034"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/reliability_b812.py",
+      "SPDXID": "SPDXRef-File-c9e18edc7175c310",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ae33a7d4c2c7ff128da0fecc27721b89f804bc3399b9441a0c8cf5061367362f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/report_b47.py",
+      "SPDXID": "SPDXRef-File-ec1e080f79664615",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0ab1ec05f02a7c2c6f451a8b8c75d5b770c44b984a83fb9c89b25afdd4e79d31"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/report_b812.py",
+      "SPDXID": "SPDXRef-File-74b588c2b3cde00a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "655f57ffb825a696d7f78af545eddb8050b33d3264378fea540bd5174fd9321e"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/shift_b812.py",
+      "SPDXID": "SPDXRef-File-630984f214ba693b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f154f3228db91ff038490cd66098d82d95934895a355fc528554f5d165be51e3"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/shortcut_b47.py",
+      "SPDXID": "SPDXRef-File-6f3ebafbabc54fdc",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "984599d0c355845a90f98ae45f0d33ed79c05da1ee16f3371950e4b602d460f9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/study_b812.py",
+      "SPDXID": "SPDXRef-File-6946a7f61377edf1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f3ea6b7f4b250aa2ac350b4224012c15a9d7af3dd3ae1258cb1f30327b3e184f"
         }
       ],
       "fileTypes": [
@@ -25782,7 +28518,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0591bc10239640b1bfffca4c6fd66fc5f9f78d5c9f544f64de9ab6a322b2d393"
+          "checksumValue": "25a6d8081c556ba8133ce4b2a216a30ff935aae1234734bed97adb5f1c34f6e7"
         }
       ],
       "fileTypes": [
@@ -29107,7 +31843,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5cedf7e49b36829f2682cf63e1671a6e7ba3fd2d971d0ff4be441a8cf44a5985"
+          "checksumValue": "a453c3873bd0369faed9aaaf1a96d907b8e4be148312464c9cb1e5877ec926eb"
         }
       ],
       "fileTypes": [
@@ -29221,7 +31957,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "18779cb58bda5b9e169be585faa1f85560d5f8e44821cbae1c0b22f1e60863b7"
+          "checksumValue": "7c447ea42e57f4987b75a76788a3767b12459587b2e3ffbfd073ccd62e04cca7"
         }
       ],
       "fileTypes": [
@@ -29259,7 +31995,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "006dc20390311724412b0854925f107155b3b83a2c2ed90ee875441a9229d48e"
+          "checksumValue": "7dd19ca110eccc67524112820a2964c919c669721c1bd9f819fac65363cd3124"
         }
       ],
       "fileTypes": [
@@ -29279,6 +32015,25 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "c59653411c738c64e27da20d51372976b30fee979f9d04ec5e413641fbc250d3"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/experiments/v0_3_15_4/model_integrity.py",
+      "SPDXID": "SPDXRef-File-72fded9457ae58a7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "19070f943628b1e52fb475032d12ad8e10538af8bdfa89a2917dc628e61403fe"
         }
       ],
       "fileTypes": [
@@ -29335,7 +32090,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4af5112488d10278eb8160dd8e3704069b51ac2a2d1713140d291fa3f28178a7"
+          "checksumValue": "a7473329615bbb59c9fa8f1c4fcaaae7cb96662b869f5886d9bb452a5ed688fa"
         }
       ],
       "fileTypes": [
@@ -29430,7 +32185,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5009469b179cc2663e2427bc38762b486d98605bb0751baa2715977f2307384e"
+          "checksumValue": "b9e98b21373457ef60a97a32cedb710439e64c485a57f87ad80025f23170dc18"
         }
       ],
       "fileTypes": [
@@ -29563,7 +32318,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "289ade5dbf7d36be485788c041e01cfc8d5e4ebf61e879fdfe7cec0af48a188b"
+          "checksumValue": "cba008247dd1d5f0e3ee80b340893f3b05f077a65d94598d2b5126d809b6b00f"
         }
       ],
       "fileTypes": [
@@ -29582,7 +32337,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "99eed66b999b8cfb4a5a4af63bcf56b0b3899ab5908a602f39cd20cc19015923"
+          "checksumValue": "57c13e6706fc1fbc5be342a973bd893ac333fd9ba1bb8f16ed7fab5d2c7f5755"
         }
       ],
       "fileTypes": [
@@ -29620,7 +32375,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8babb572efc8a78fc6a68e08e750668e234bc3a78637d5a9b0917388da715143"
+          "checksumValue": "e1406e1a0103d23416da7829a48e3cf1797d2bfa7e311c66be3abfba2a3b261c"
         }
       ],
       "fileTypes": [
@@ -29639,7 +32394,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "19fde0e102151c78d542c0f0527a188d53f106e1461ea268679817621cd860c6"
+          "checksumValue": "606aeca02583b5911a7adcdb60e8f3433784d924f9643088a07dc5f36fa69c46"
         }
       ],
       "fileTypes": [
@@ -29696,7 +32451,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d50e1703c939170336202ae377c721a432218c586ac7fcb271ea73b1ed9b9389"
+          "checksumValue": "8ae74ecdb771a7955353eda9242ac9904d35226d9357fade09ba1dab14b13a67"
         }
       ],
       "fileTypes": [
@@ -29791,7 +32546,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "db51ee07e94fe4054b8bb9158d8b4145ead4aee10c3f2ff248a0e03dd8d22482"
+          "checksumValue": "e61f397cd0ae8eb4f4855fc7a036eb467a8530e7ed2a658356a60729ada75c00"
         }
       ],
       "fileTypes": [
@@ -29810,7 +32565,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "261922f51fc59e9706a8dc7081784e68f510c20f14cbeb8220fd28efc56a87a8"
+          "checksumValue": "70fd7fc65d10f2e2db8a44222f3535373e5eb977428f50971b05fed9f7fc63f5"
         }
       ],
       "fileTypes": [
@@ -29848,7 +32603,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "be60b5bed8f8aa6ddebe4295e652e7e3b3bc8a059b8e79a8543bd40e11379fbf"
+          "checksumValue": "9dc30927eab7c6dfc4caf8a6db94b8a2aa361daf4fd706c8b16ce2c9ea546236"
         }
       ],
       "fileTypes": [
@@ -29867,7 +32622,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "69915c9bdb396cea95ed8fc946405372753a864026631916b001539231e1496e"
+          "checksumValue": "31da4b83580404a0868fb40e7f7bd0408af1cd5e49372e611a270b498e0c0460"
         }
       ],
       "fileTypes": [
@@ -30057,7 +32812,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "eb371cfb0a7e7bb50e81a22b97f8b4aec6fd47a4065f2168e30b24ab610d247a"
+          "checksumValue": "a1c623097534a755f87b91d0301f10234082e65c9ab850d16b221ad9dbe52fd9"
         }
       ],
       "fileTypes": [
@@ -31786,7 +34541,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7f537cce0a9346457a6e36fbde57084fdcf958fcbe68d8166805a0fa73313c35"
+          "checksumValue": "a8b059a9c430f813c6354e2c181bd5ae3c7d702fe581156d8f5245f93a6e26f3"
         }
       ],
       "fileTypes": [
@@ -32128,7 +34883,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2ce720720e21099a0432b4f38d2fa5b647d385cd4ce3c31b5353375c1f680800"
+          "checksumValue": "cd4b177c2d7ef066ab3d693defeffa45164f0514a93cb96e3efe1277dc01bf20"
         }
       ],
       "fileTypes": [
@@ -32945,7 +35700,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "74196857f5a674cf14b92367b28f1be3039d353bcc868a1a339f38663aeb6010"
+          "checksumValue": "4f30394579abf465b5dc53c2f7cc8118e9311751d61bc749067741749e2def7b"
         }
       ],
       "fileTypes": [
@@ -48026,6 +50781,158 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./ml/tests/test_audit_boundaries.py",
+      "SPDXID": "SPDXRef-File-2bb97b0f9ee1238c",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9e78b2d59464f0030965fe0a595fa6546370207d87acf9e5154c5b6ebe5eb9d9"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_b1317_external.py",
+      "SPDXID": "SPDXRef-File-eefcc40175d38b90",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bedcc16cbffef7dc3ef1e536e5d4e8b6db526686aca748d1b3e478cac7a2a5dc"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_b1822_reliability.py",
+      "SPDXID": "SPDXRef-File-2d5d9acd8290eb18",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d76106c1a02468895cd1576769b407a6e5f33b8ea7a98ce33d49686d35382eac"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_b2327_decision.py",
+      "SPDXID": "SPDXRef-File-0d74e044a03e2403",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2df24c0f2e1816d89acd9828971b291cc9e12fbae54ed6dbe5fe61d17e0ed57b"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_b2832_transfer.py",
+      "SPDXID": "SPDXRef-File-2945313101b2c2f7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "60a2d81690a2f44e820140cdba360695e287384de57c7072fc515509efb6cd3c"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_b47.py",
+      "SPDXID": "SPDXRef-File-4b79676f92722d81",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ca60da53284b5c8eb3b90a89b3f3dc12f4ad5129b98d4377e3cf53b57dab46a7"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_b47_integration.py",
+      "SPDXID": "SPDXRef-File-94fa9484efa7cd09",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "263e8116346419a04f91ff17a51db110da8708b8b34071e7b921a1af65b5ef35"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_b812.py",
+      "SPDXID": "SPDXRef-File-2e3589a2dd9c8ea4",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5b98c19cae04d0f44ca274740e6d29c6061010f9745f06180189389cda2dbb99"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./ml/tests/test_baseline_metrics.py",
       "SPDXID": "SPDXRef-File-1035975f3628a4a6",
       "checksums": [
@@ -48273,6 +51180,44 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./ml/tests/test_console_integrity.py",
+      "SPDXID": "SPDXRef-File-8fec2a2be382123b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cd4f6eb08112ff6d9370534a358872fb5d16f917936c0be25a11283edd6f0d96"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_detection_b.py",
+      "SPDXID": "SPDXRef-File-7fc55f462ebff309",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "12b7a717713c194d1e52520668a2d343ac1e7a8c1d8d6f8773abf29942e44ee8"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./ml/tests/test_documentation_cli.py",
       "SPDXID": "SPDXRef-File-4625452005089f48",
       "checksums": [
@@ -48335,7 +51280,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "57652338e8aa5d88fa3ac2b9fe9a48710896cb896440f5320a38a2a14b31b5b3"
+          "checksumValue": "e76fc39d7bc110ab01a1b6bd7bb2ae82247bfe950fd6a56f0b19c08ce15021ac"
         }
       ],
       "fileTypes": [
@@ -48431,6 +51376,44 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "09ad3ba25b8675175d394af62003e63769dc74665ae5dde45743fe4612c02225"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_evidence_boundaries.py",
+      "SPDXID": "SPDXRef-File-15ae5cb366b9544f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b28a364cca303c82a79e2a79969c6337ff9de8d584309d7a1dbfa963e9fa334a"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_evidence_regressions.py",
+      "SPDXID": "SPDXRef-File-0c5efe88256b209f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c16d0e6ab7d55ce3d3f2abd320ada007e484b2df2434f77a9b0351dce279178a"
         }
       ],
       "fileTypes": [
@@ -48653,12 +51636,145 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./ml/tests/test_historical_evidence.py",
+      "SPDXID": "SPDXRef-File-e2096876665302eb",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5de65419c7f429fff2fdb19b102c36dd0898eb0e151fea565b5bfb3c9c34555f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_i15_joint.py",
+      "SPDXID": "SPDXRef-File-d614524b03fcfea1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a0ce5a34364923db4aaf670df5cf67ee47a6b167a26e14b3ca0bd5d13266d49f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_incident_intelligence_c45.py",
+      "SPDXID": "SPDXRef-File-a2856a270b83ed81",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "68088488593188efdf8c8d4208aaa8a3182824e06c9097a46998f91322139767"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_incident_intelligence_cli.py",
+      "SPDXID": "SPDXRef-File-6930429a760f4925",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f6da878cfdcfb0ec6d286bd936bfea9dafaaa23d96b53cd609e9726f3e29e940"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_incident_intelligence_core.py",
+      "SPDXID": "SPDXRef-File-12a3fca0c41e62ab",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1aea94354d26e81506b2d3327b2129d55a8d7e31ba8a1690325342ecda7e1bee"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_incident_intelligence_prime.py",
+      "SPDXID": "SPDXRef-File-8d77c01ed9834bce",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3903a2ee09e1883cb72291269552460f82359fa579f853b28214632d4eaa411a"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_incident_intelligence_vnext.py",
+      "SPDXID": "SPDXRef-File-9826ef535866020a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d047090ed04de332e8e1034e45a06b8e0a99f3860daa25c160c74380807fefda"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./ml/tests/test_multirun_training.py",
       "SPDXID": "SPDXRef-File-9c4bcbab8a139b9d",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "30bc3a07fa51b569913d28a68b62e8b58d304cfff6d752e27f1cb0c03152e288"
+          "checksumValue": "b689790ac964fd7ed41be03d94d7c99092f47562f39ebe6d9d10a9e741d3dcae"
         }
       ],
       "fileTypes": [
@@ -48715,7 +51831,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "aea4d97f601ab444bc042504c0001c1a75f79631036035cb4dff230486449e50"
+          "checksumValue": "5ea01a690e4c8c5987eb0a0297e6f9ee11b6f6084f4548a892a171bd5a9d1cb7"
         }
       ],
       "fileTypes": [
@@ -48830,6 +51946,25 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "2be3121fd90f1cd20ca596fb311e8ee8c8f14b4d571f3659ee2102d2855ada29"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_normal_http_b.py",
+      "SPDXID": "SPDXRef-File-a550c7137604458d",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "703df2e50027948cd473a658336a66b5db6e46dfc6eaeaa7220a06ff8ac30ccd"
         }
       ],
       "fileTypes": [
@@ -48982,6 +52117,44 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "dc358d512e60108d4c934ff4223a582cad6ba6ce270a8d3568a5132aee67c94d"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_session_continuity.py",
+      "SPDXID": "SPDXRef-File-6ef5b4cf8ff0731a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "46c18bc0d202d7d0e63b3ce7cb7e19d26c4a91f59473e001be6024955f7b71c4"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_telemetry_integrity.py",
+      "SPDXID": "SPDXRef-File-c92c8cdee0dcfa72",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b4cdc981749875c266ca11e2ec621d933dc39a0429c90ebe4b885b9a50c78934"
         }
       ],
       "fileTypes": [
@@ -54282,7 +57455,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3fa6edcee6b3b27a98d834237d3dc87b49c30ab4976335e00270f2d3b657c8b0"
+          "checksumValue": "f89e7b538b06004a6c8bd533538a8bec8cc14ecf4b60532eef736ae50c74b989"
         }
       ],
       "fileTypes": [
@@ -55118,7 +58291,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b66e5633026d067bb8e10540791d2b1d0d73c0c1a74f89c1e29c5317bcd0813a"
+          "checksumValue": "0fa79453cf8fe92a28e8f15e542f602a0875466772ac34d923d69bc79ba1b194"
         }
       ],
       "fileTypes": [
@@ -55859,7 +59032,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "495ec178db07c057b4533aff7500e110962e68c3638465a3bb904065f4d61e1f"
+          "checksumValue": "8758c40d9ac15a879e730bbe094b2031dcbf2121805b58f2956fbc081088eda9"
         }
       ],
       "fileTypes": [
@@ -55973,7 +59146,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1c8a3469b271ed54f2f19f1cb8b9f17d17f232bc524f5c1caa7bab2dbb13fffe"
+          "checksumValue": "5e84b15a6c84ca606ebecb608caf36c22fe4ce2442236f3efb9fd7b1243921a4"
         }
       ],
       "fileTypes": [
@@ -56068,7 +59241,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f8f965b71c5ddb7851f16dcf46143a427787d25bec6efb425e1267a555d4477c"
+          "checksumValue": "e292a65e420eecc690894e72e9af1019b0cb3f518cd7cb603718edc3cc692a85"
         }
       ],
       "fileTypes": [
@@ -59374,7 +62547,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b1a491116d6e952f907302e638fdf2c0f6af2dc5acc08cde99f83ef36a6703b3"
+          "checksumValue": "bd6b97654f621f2a891f36da49a7af85e594367da0761ad2e0382310089e9c08"
         }
       ],
       "fileTypes": [
@@ -59431,7 +62604,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8caf0fb8d9efe1c15db5c904679852795bd8c0fb3e623868971e834ea1b35938"
+          "checksumValue": "ee8a281f35e8c6d0a8b3b42cd0def55b6b420441cf0e36734177ae2f71f79e4e"
         }
       ],
       "fileTypes": [
@@ -59450,7 +62623,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c70fdffaab08caa736e45ef1fae09a2e3c7f4e1790f123689e0d78cfc67f8e1b"
+          "checksumValue": "0598760f63ac29a47db8a0cd311a50ed3d6ff2ec5e71e3c4138b2d63e62ef1c1"
         }
       ],
       "fileTypes": [
@@ -59469,7 +62642,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "31bf7dba8a2dfafbdb375d4998092a19663e0c14e65d3777da22acc816957f71"
+          "checksumValue": "1b064c4781d6484a83b7c4ca8c12fe898883df1949142376b962a35cbf5179c3"
         }
       ],
       "fileTypes": [
@@ -59488,7 +62661,26 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e5b2869c424ee8d50b11e9ca0a4cd08dfd98c227c95c5d597e22290c621e9a11"
+          "checksumValue": "c1f03abe2b69e1bc59208d65547db5050c462e30f98d79ab3016145047a540ce"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_vnext_capture_order.py",
+      "SPDXID": "SPDXRef-File-6151fc17aa6a4d55",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "61df5168c830f65e768b05be9b46ee8caf4da93c0e1f091484c17583fa7a623a"
         }
       ],
       "fileTypes": [
@@ -59507,7 +62699,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d07eb1c54c304756c3ba26c3f4872615603fc61747059f6ad186635fc5e57e77"
+          "checksumValue": "d5bc5f537d50975b79be4aa0f89f7bbdb33680000c4f2048543333cdf4e891fa"
         }
       ],
       "fileTypes": [
@@ -59540,12 +62732,31 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./ml/tests/test_vnext_correlation_integrity.py",
+      "SPDXID": "SPDXRef-File-999d487f8558439f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "77ccedfae575dcad5477a3015f6563779e3b9e52ff7e8f06263e923e2c4cb788"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./ml/tests/test_vnext_docker_integration.py",
       "SPDXID": "SPDXRef-File-1e61d5bcd1dda5c1",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f4f74f71905380cdceef6801bfcecf27b2234f8e97ca986595a0f0699564fffc"
+          "checksumValue": "307aea183630ddd7b7585e41a24a5c48720291e3d53bbe133bc4ee35640dafba"
         }
       ],
       "fileTypes": [
@@ -59564,7 +62775,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c607391ad7b83891ba09d6cf4560a4a725be2c43b7ce2842b15cc550c32f0833"
+          "checksumValue": "921f1b068f19d267d88b93aaf4d8936e7995bf05b64a04ee78ac610e119cc712"
         }
       ],
       "fileTypes": [
@@ -59583,7 +62794,26 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "45d5f557a8d95da8501bc5f607a7f2544d7650a525bafee243a9cccb12715761"
+          "checksumValue": "646f7be836aac32e42f89ceddabe95433ee311552b189bdd36390f655f46e816"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./ml/tests/test_vnext_lab_integrity.py",
+      "SPDXID": "SPDXRef-File-bf729c3de06c0c6f",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "57a0277a5b1fcb166deff6dfbdc19d7b84181956584f35f8515b30b16a1ddca0"
         }
       ],
       "fileTypes": [
@@ -59697,7 +62927,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5500f39b87c3ebe690871adc72c798efa4853aeae6f7140e8756dde418eb02c2"
+          "checksumValue": "91c65a7d59e196dedf1caeaf43c80a7fb4f4fb741f39719e5419933bb6cb52c6"
         }
       ],
       "fileTypes": [
@@ -59863,50 +63093,12 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./ml/training/evaluate.py",
-      "SPDXID": "SPDXRef-File-43fea22687b166a5",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "fdfe77e4163a18befd1f3b59beaecfd3163e83da9c050665e39ce060d7027d68"
-        }
-      ],
-      "fileTypes": [
-        "SOURCE"
-      ],
-      "licenseConcluded": "MPL-2.0",
-      "licenseInfoInFiles": [
-        "MPL-2.0"
-      ],
-      "copyrightText": "Руслан Покатилов",
-      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
-    },
-    {
       "fileName": "./ml/training/evaluate_model.py",
       "SPDXID": "SPDXRef-File-5d9be0442a18b302",
       "checksums": [
         {
           "algorithm": "SHA256",
           "checksumValue": "096783c3cc329dc0dcaec4e61043707ef392474de189df8c622e02365786e7ff"
-        }
-      ],
-      "fileTypes": [
-        "SOURCE"
-      ],
-      "licenseConcluded": "MPL-2.0",
-      "licenseInfoInFiles": [
-        "MPL-2.0"
-      ],
-      "copyrightText": "Руслан Покатилов",
-      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
-    },
-    {
-      "fileName": "./ml/training/export_onnx.py",
-      "SPDXID": "SPDXRef-File-ef7ecfe519c36b6a",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "3d77d8c21196f10545e53c411ad196355fe4348ab36b70521cd93529a1b948a0"
         }
       ],
       "fileTypes": [
@@ -60034,31 +63226,12 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./ml/training/train.py",
-      "SPDXID": "SPDXRef-File-9ceff71ddd4cd341",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "37982982610de69d4c9e759b90ff27af78feb13b9e6388a7c6fea9eb11cc2b5d"
-        }
-      ],
-      "fileTypes": [
-        "SOURCE"
-      ],
-      "licenseConcluded": "MPL-2.0",
-      "licenseInfoInFiles": [
-        "MPL-2.0"
-      ],
-      "copyrightText": "Руслан Покатилов",
-      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
-    },
-    {
       "fileName": "./ml/training/train_baselines.py",
       "SPDXID": "SPDXRef-File-b83e230a62c08a5a",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "940e956b4de4380f99539ef888c28d915a253808bc6f0d08a307fdef405da339"
+          "checksumValue": "7b585a50fb863aa85d3b95fc553824088dca82e2f16c01bee2de815f85cec879"
         }
       ],
       "fileTypes": [
@@ -60153,7 +63326,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7740eb4e9c4f4088bc81b199da2723ba1c3a4d95fd7f8cf8a44a1f1d7ff4a104"
+          "checksumValue": "7476d38630e681417e50c13ca499c33f56ff5c96a12d75dbe81cd1d6f6843d10"
         }
       ],
       "fileTypes": [
@@ -60476,7 +63649,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "def8968998d0f150c556f564b03909714c92e2f893a27eaf96038dbfe25ea55d"
+          "checksumValue": "d1541148b3a9d1493e253aa54ae37d3ca1ef808f1bddbb7e77874e763c0f93c1"
         }
       ],
       "fileTypes": [
@@ -61597,7 +64770,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4ee74f442136e6fbd28de2d829b4948f0bc3a00dbb09dd8c3c4db71e80acbce3"
+          "checksumValue": "cc9a6398ecb68dee1ac0cbd92516cae1793d84f01bc23f4566e296ae5967224a"
         }
       ],
       "fileTypes": [
@@ -62447,6 +65620,348 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./tools/incident_intelligence/__init__.py",
+      "SPDXID": "SPDXRef-File-c9e368f709251d16",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "033ae98111b9e01fdad5e5b9bd0175b5a8351a52d55e5fd3fc42af8982492dc8"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/__main__.py",
+      "SPDXID": "SPDXRef-File-ddbd0ffdc7c77dd3",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e4c5418f30b80d47d31b037f2c4a193d417320d778c320f55c25a85ec79693d0"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/adapters.py",
+      "SPDXID": "SPDXRef-File-d1643892b4fb96fb",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b14ed7071e3287e3b912b70ff7d81565b43ac3be9b4fa5f2a2559bf6ec63d562"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/analytical.py",
+      "SPDXID": "SPDXRef-File-2ee84376164f8188",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "228274ffbaf41696289eca3669fbc063a25cec2d8c4d9aa2720402d0d7792550"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/b17.py",
+      "SPDXID": "SPDXRef-File-573ad755bc19e12a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "fa680da99fb7f0bdb80882506d28220e34e564d6e5c6d5823c1e2a62e3291ff5"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/benchmark.py",
+      "SPDXID": "SPDXRef-File-bfcfc92f46acc285",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7cae08666ba3ea459c67b440534f17e473d34588d528f3534c7ba0233723e66a"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/campaign.py",
+      "SPDXID": "SPDXRef-File-cc50f0f478f88298",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f544464f4e29cdf54aa8193bf713b2f1efc79a90ad4740e4c4821e2b7be7c727"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/cards.py",
+      "SPDXID": "SPDXRef-File-c9ef4e39752f604b",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "49dae4350afef8f45dbab14d8e8b659befa8f64a0e6ee40a884e015b6368c6f7"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/demo.py",
+      "SPDXID": "SPDXRef-File-58a03717953b98ab",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0477c76af4b4001c1bb3cca16ea75dd0302a030a6cbd667f9b9f4f2076d5c3a0"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/evidence.py",
+      "SPDXID": "SPDXRef-File-053d2c8e8a0ff1da",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "452e0e82f3e85efbbf5fe19ba25a9618f27122d9a429a25ce7b30eef7c77e2ae"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/identity.py",
+      "SPDXID": "SPDXRef-File-3a85577de24c86fd",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d4fb3db7c5d7eb0d72c15fb9729fef1a00fca1108b0c9de15d2f1d2ac7d92043"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/leaf.py",
+      "SPDXID": "SPDXRef-File-6d828f99521fe863",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8893f93840ade844d018c22f958ceeb599a4210b72437842ce57d49f438d46e7"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/leaf_seals.json",
+      "SPDXID": "SPDXRef-File-dd4b381327049e5e",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "72ae2e01bb8ef747867c20d4549fab840c96e76ed0f29b0a4d03da496b06a2ae"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/presentation.py",
+      "SPDXID": "SPDXRef-File-bde5a18cbe62a03a",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b34ccd7731aa607002803cf594e7a21b46d5240e67c6e2447ed40ad760da2df5"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/profile.py",
+      "SPDXID": "SPDXRef-File-3593ae1cb955af84",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d0689e66570d241e1cc881578822a3eb49f5eadfb444ed023bb72ba30384363e"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/reconstruction.py",
+      "SPDXID": "SPDXRef-File-a6e0283e1f31ad65",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ccb9e6235922b7d76f9458b92c7dcee9fe869f3412054b1c95fe010d619f4418"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/requirements.txt",
+      "SPDXID": "SPDXRef-File-9b133349ff21daf9",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4046ca1e3a64f4ea791fb4fb3d8566242086ff1c8e2431e2c349e1052ffc6ba0"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
+      "fileName": "./tools/incident_intelligence/validation.py",
+      "SPDXID": "SPDXRef-File-9be0aadd41468b64",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d3bfdb324c379957940801e8948495aa54a095632621580fa3e8a8613791822d"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./tools/incident_reconstruction/generate_v042_catalog.py",
       "SPDXID": "SPDXRef-File-8d8f9fa24461235b",
       "checksums": [
@@ -62699,7 +66214,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0c5c7c69968693e1e3dd2d74a016fb7756e69400102220f45a6de14d1e1bd22c"
+          "checksumValue": "ca8b8818bebc594c36efd593fc8f64ffb3a77a13352ccd847b27dc0abeaafe52"
         }
       ],
       "fileTypes": [
@@ -62718,7 +66233,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f897440f957df0173f8ee0785ce15ea40be1aee750534067304c298bdc729835"
+          "checksumValue": "9712affe537dcea27e0e9c761d704584c15d222d4b2d27e86fc13a90effda447"
         }
       ],
       "fileTypes": [
@@ -62737,7 +66252,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b0a017d7878ed3329e0df993ae289323683a5b9afada335dc3462ebe0542abb8"
+          "checksumValue": "1e02c3e3c438082fa86119beb2971dc317f9c3e38bf01237da2700d24eb67614"
         }
       ],
       "fileTypes": [
@@ -62884,6 +66399,25 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./tools/lab_console/historical_campaigns.py",
+      "SPDXID": "SPDXRef-File-1aff565e587f00b5",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "00d62543b53670e6af734be79f3aad175674197cb319c0378de3768b33bff926"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./tools/lab_console/run_console.py",
       "SPDXID": "SPDXRef-File-98c8874bd8e6dc30",
       "checksums": [
@@ -63003,7 +66537,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7e994e459d5504c21ae27eefebc08bd68fc81309306dee90d93484f9285408cb"
+          "checksumValue": "dbd9bf747b4627a2938254ee4d9cef8788e3dcce642f80b507d86f027ab22591"
         }
       ],
       "fileTypes": [
@@ -63022,7 +66556,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7f8648f08ef2dbbfeed332444240376bafdc5e3e7fc40e4ef251c049bd7e2d2c"
+          "checksumValue": "651cedf95ac29e46288d5b9f7d52c5439cc46c6a8055466a15144881638fc51b"
         }
       ],
       "fileTypes": [
@@ -63041,7 +66575,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "91318c6a5e24ad933177eb5ff87a16ef2e1fddf690e985d531ef54b899c81311"
+          "checksumValue": "20722140f54c115652d259005868b7c2562be41e0d36c2be7167bfa16171f054"
         }
       ],
       "fileTypes": [
@@ -63060,7 +66594,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9b50f05c12e1f571acfe2b94090e59ed2506a2e324cc4c2ede0b30e4cfbceb01"
+          "checksumValue": "eeb1318cd1a1125bd3d632e6b93be64cd32d94b15a68408dd1cf69bd601fcea9"
         }
       ],
       "fileTypes": [
@@ -63174,7 +66708,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "cc008698aad0f8b560a3bccb1d02baf25e82276ab9200c30ddc4ea2848ba1ed9"
+          "checksumValue": "bd3edcdb63f48d4600c6b9ada79c916d7e69123d6605f9b86a48fe657fab7e19"
         }
       ],
       "fileTypes": [
@@ -63212,7 +66746,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a84945d55d7ca0866a6b4db7780e37fb07c60057f907cd40b8c259fe6adab872"
+          "checksumValue": "cd112cca5f05629538c6a430e099963e14e3d87a395d18d9b6749d36e01c54f0"
         }
       ],
       "fileTypes": [
@@ -63231,7 +66765,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7738a07c4d97b16ef740ba2f2569a39f63a2cfc315446f62cb269c1941e42aef"
+          "checksumValue": "e7993b60e5a1f7397bed03c766745ef5c540b8e0d2752de057cae7f1f23f5684"
         }
       ],
       "fileTypes": [
@@ -63250,7 +66784,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "49b7a20b87351e0197abaff57ee1f76ac2cc43213afa8b700b6e455e7be47787"
+          "checksumValue": "f0dbb7e793a78f794ab758c9c3687302c15d24ad727a90142390c52800d59572"
         }
       ],
       "fileTypes": [
@@ -63288,7 +66822,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4fcc83b52f260df2a15b9a99ffe94f84c4bac97d51536e03d68e72281071742c"
+          "checksumValue": "b11fbfd860d522d3cc6100a4b96576b3fb4c9c07b71bfd36b71d38a0674b9865"
         }
       ],
       "fileTypes": [
@@ -63383,7 +66917,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0bd7ec9ae451ca737b79ddf0c4c19c7a47e8120874f54de1c48c8a2e011864ee"
+          "checksumValue": "6b251d22d60f8d4c2b0d5c9470f137843081335a5d557c3df73004c28682ceeb"
         }
       ],
       "fileTypes": [
@@ -63497,7 +67031,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "77034db5166e44bfdcdfa5c22ab547b7d4d85a7e6153a7c446f438acaa6b4e2e"
+          "checksumValue": "bbb5c9c53cf4dadc56ba745d68ed79b85c86c9a66b7738fa9e03de34ffe6fa99"
         }
       ],
       "fileTypes": [
@@ -63554,7 +67088,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "788925b1f3bf7cd82daf7680a1672fbafe0ef0ffb6ce79ba7be8175a597b6efe"
+          "checksumValue": "f0ce64f4a746f200ce849f56ba98f1c001058180b81ed2132d653edfd9674bba"
         }
       ],
       "fileTypes": [
@@ -63687,7 +67221,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2817fb79a16e61cdad8bd525cd0c844a842896ecebc0f605aefa14f19ba957e3"
+          "checksumValue": "c0588edf906845b0b40b8268c08504e892d5ecf4b07bac9fea89ed13a61a9aa7"
         }
       ],
       "fileTypes": [
@@ -63891,6 +67425,25 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
+      "fileName": "./tools/testing/replay_research.py",
+      "SPDXID": "SPDXRef-File-c86e40d71837a021",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e1c5e1db73ac4340eced9efe1064599f1662afc621f55b3d6d4f4c99182e7c2f"
+        }
+      ],
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "MPL-2.0",
+      "licenseInfoInFiles": [
+        "MPL-2.0"
+      ],
+      "copyrightText": "Руслан Покатилов",
+      "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
+    },
+    {
       "fileName": "./tools/vnext/__init__.py",
       "SPDXID": "SPDXRef-File-f5c5ed6982ba30a1",
       "checksums": [
@@ -63934,7 +67487,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "64177b668efbfb0e8bfb5671d15ed20cf61f59a91a7ac10fbee3f99205e534d4"
+          "checksumValue": "1cd21682eed1995c9e6e36d761be4a19282de65511ecd77d6940337e07cfc1ba"
         }
       ],
       "fileTypes": [
@@ -63972,7 +67525,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d429473b2a7eeb45b46608327c0e9b6d503f458ccfa164d3fe440942ab4886c7"
+          "checksumValue": "86c13ba28b6d3991bfe9b235a0d9131b0435170862d7314e2cb81f32fad7167a"
         }
       ],
       "fileTypes": [
@@ -63991,7 +67544,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f9a588a2e349594537535994a4b9f6c0554975fac3495f00af31ed3e50db820b"
+          "checksumValue": "bc2c9d3ecaa8072b7b22a289920a0c9b4c463a069c62eed25eef6d8c708b3780"
         }
       ],
       "fileTypes": [
@@ -64010,7 +67563,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8502b59f88cb90ab8c7b48b8b41ddec0ff1af8f260df089f9c239b3069d51a62"
+          "checksumValue": "e91a0fd18dd1a2566580158df6f31360515e9e3e05b9fefdee04148b168fa89b"
         }
       ],
       "fileTypes": [
@@ -64029,7 +67582,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "cdda38c359f3175fef75df77850ebfdb78c0c281992144bd8557f73fca5af753"
+          "checksumValue": "514ea9bbd5aedf69bcaf27ddea8052ec71176e8333e517b7927db54726063e39"
         }
       ],
       "fileTypes": [
@@ -64048,7 +67601,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "08386d7957807c947d3545a44b1eb78c5d29daaab19dc4947e52f9a66af59a73"
+          "checksumValue": "58b00634c6f7aeb268130bb7088510d075be71e476b9a7dac4d710497034a654"
         }
       ],
       "fileTypes": [
@@ -64143,7 +67696,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2448f9bfbdb54cabaa8a626a599a99a595937424468a26f986c989fbe434a302"
+          "checksumValue": "a1f5606ac6b26851c3f6554e282bf421daf1399618d42b9c4fca787f65361bf6"
         }
       ],
       "fileTypes": [

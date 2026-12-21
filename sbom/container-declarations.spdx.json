@@ -362,6 +362,39 @@
       "copyrightText": "NOASSERTION",
       "primaryPackagePurpose": "CONTAINER",
       "comment": "{\"optional\": false, \"included\": false, \"verification\": \"not_available_offline\"}"
+    },
+    {
+      "name": "filin-vnext-dev/generator:latest",
+      "SPDXID": "SPDXRef-Container-372dbe9dc42b1cde",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "primaryPackagePurpose": "CONTAINER",
+      "comment": "{\"optional\": true, \"included\": false, \"verification\": \"not_checked\"}"
+    },
+    {
+      "name": "filin-vnext-dev/sensor:latest",
+      "SPDXID": "SPDXRef-Container-4a668880e1d805ca",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "primaryPackagePurpose": "CONTAINER",
+      "comment": "{\"optional\": true, \"included\": false, \"verification\": \"not_checked\"}"
+    },
+    {
+      "name": "filin-vnext-dev/zeek:latest",
+      "SPDXID": "SPDXRef-Container-2b3c4d4c2d309504",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "primaryPackagePurpose": "CONTAINER",
+      "comment": "{\"optional\": true, \"included\": false, \"verification\": \"not_checked\"}"
     }
   ]
 }
