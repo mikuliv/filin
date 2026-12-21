@@ -1,0 +1,1 @@
+{"ts": 1700000040, "uid": "Cdemo", "id.orig_h": "192.0.2.1", "id.orig_p": 52000, "id.resp_h": "192.0.2.2", "id.resp_p": 80, "proto": "tcp", "duration": 45, "conn_state": "SF", "orig_bytes": 100, "resp_bytes": 180, "orig_pkts": 7, "resp_pkts": 6}

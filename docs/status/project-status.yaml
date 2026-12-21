@@ -94,11 +94,11 @@ independent_network_validation:
   latest_official_package_path: lab/network_validation/execution/official_execution_package_v5.json
   latest_official_package_generation: superseding_operational_runtime_v5
   runtime_source_commit: a4f447d1ff3b482ea5417a6585a069cc4805343c
-  current_runtime_code_differs_from_package: false
+  current_runtime_code_differs_from_package: true
   current_runtime_code_correction: "Исправление запуска Zeek: абсолютный путь и bash -c"
   current_runtime_code_correction_commit: 0027bb2
-  next_superseding_package_required: false
-  next_superseding_package_reason: "Новый пакет уже фиксирует исправленный запуск Zeek; следующая граница — отдельные предварительная проверка уровня кампании и свежая инициализация"
+  next_superseding_package_required: true
+  next_superseding_package_reason: "После фиксации v5 изменились адаптер признаков, обработка длительности окон и сбор телеметрии"
   scenario_template_count: 288
   execution_unit_count: 864
   repetitions_per_template: 3
@@ -107,7 +107,7 @@ independent_network_validation:
   scientific_campaign_started: false
   scientific_sessions_executed: 0
   state_semantics: "Поля scientific_campaign_started и scientific_sessions_executed — снимок, встроенный в официальный пакет до исполнения; они не описывают исторически сообщённые попытки v4."
-  package_execution_allowed_after_per_session_preflight: true
+  package_execution_allowed_after_per_session_preflight: false
   package_declared_snapshot:
     campaign_started: false
     completed_sessions: 0
@@ -136,7 +136,7 @@ independent_network_validation:
   - fresh_campaign_initialization
   - zero_byte_new_ledger
   - exact_unit_1_selected
-  next_allowed_action: "В отдельной задаче выполнить предварительную проверку уровня кампании и свежую инициализацию нового пакета; научный запуск пока запрещён"
+  next_allowed_action: "Сверить изменения кода с пакетом v5. Научный запуск текущего кода по v5 запрещён"
   label_unlock_sequence:
     contract_prerequisites:
     - frozen_predictions

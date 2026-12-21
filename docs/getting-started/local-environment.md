@@ -1,10 +1,12 @@
 # Локальное окружение
 
+Локальное приложение использует [отдельный профиль зависимостей Python 3.12](../../backend/README.md). Остальные окружения нужны для работы с исследовательским архивом.
+
 Инструкция предназначена для чтения, разработки и безопасных контрактных проверок. Она не разрешает промышленное развёртывание, подключение к реальным сетям или научную кампанию Phase 1.
 
 ## Что действительно есть в репозитории
 
-В корне нет `requirements.txt`, `pyproject.toml` или единого файла фиксации зависимостей. Зависимости разделены по подсистемам: `backend/requirements.txt`, `ml/requirements.txt`, `lab_console/requirements.txt`, файлы сервисов в `lab/docker/services/` и `lab/network_validation/requirements.lock`. Устанавливайте только тот набор, который нужен выбранной проверке.
+В корне нет `requirements.txt`, `pyproject.toml` или единого файла фиксации зависимостей. Зависимости разделены по подсистемам: `backend/requirements.txt`, `ml/requirements.txt`, `lab_console/requirements.txt`, файлы сервисов в `lab/docker/services/` и `lab/network_validation/requirements.lock`. Для текущей консоли и автономных тестов устанавливайте requirements-ci.in. Архивный lab_console/requirements.txt не включает зависимости модулей ML.
 
 Общие требования: Git, Python 3.12 или совместимый интерпретатор, а для проверок Docker — Docker Engine и плагин Docker Compose. Зависимости сетевого контура закреплены версиями в `lab/network_validation/requirements.lock`.
 
@@ -13,7 +15,7 @@
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r lab/network_validation/requirements.lock
+python -m pip install -r requirements-ci.in
 python -m tools.docs.validate_documentation_v2 --strict
 ```
 
@@ -24,7 +26,7 @@ python -m tools.docs.validate_documentation_v2 --strict
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r lab/network_validation/requirements.lock
+python -m pip install -r requirements-ci.in
 python -m tools.docs.validate_documentation_v2 --strict
 ```
 

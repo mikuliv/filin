@@ -5,14 +5,14 @@
 <!-- generated:start -->
 ## Сводка
 
-- Документов: **391**.
-- Защищённых: **82**.
-- Текущих: **245**.
-- Исторических и замороженных: **146**.
-- Заменённых: **0**; замороженных подтверждающих материалов: **82**.
+- Документов: **427**.
+- Защищённых: **83**.
+- Текущих: **280**.
+- Исторических и замороженных: **147**.
+- Заменённых: **0**; замороженных подтверждающих материалов: **83**.
 - Устаревших отметок содержательной проверки среди пересмотренных документов: **0**.
-- Созданных: **130**; переписанных: **147**; перенаправлений: **14**.
-- Переносимых ссылок на отслеживаемые файлы: **1260**; на воспроизводимо создаваемые файлы: **0**.
+- Созданных: **166**; переписанных: **147**; перенаправлений: **14**.
+- Переносимых ссылок на отслеживаемые файлы: **1400**; на воспроизводимо создаваемые файлы: **0**.
 - Только локальных целей: **0**; сломанных ссылок: **0**; отсутствующих якорей: **0**.
 
 ## Документы
@@ -22,17 +22,17 @@
 | `AUTHORS.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `719e1d096775` |
 | `CONTRIBUTING.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `570f7da031d4` |
 | `COPYRIGHT.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `04233c1a4c82` |
-| `README.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `e4ad7c0326b8` | `b23cc9fef5fa` |
-| `THIRD_PARTY_NOTICES.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `25d20374ef65` |
+| `README.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `e4ad7c0326b8` | `960a014b3830` |
+| `THIRD_PARTY_NOTICES.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `7a68fc6e2502` |
 | `TRADEMARKS.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `32caa71098a6` |
-| `backend/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `587348d47eed` | `93e38c703287` |
+| `backend/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `587348d47eed` | `1bb6b705f821` |
 | `collectors/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `d5f6fa75eb7f` | `689e5d06381e` |
 | `collectors/csv_collector/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `5b5767c662db` | `acf040171f38` |
 | `collectors/suricata_collector/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `e916dea343e2` | `ee2f1ffb7748` |
 | `collectors/zeek_collector/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `f2d023f84636` | `c2575675a65a` |
-| `contracts/vnext/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `185a305c484b` |
+| `contracts/vnext/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `fd337b64946a` |
 | `datasets/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `75b0e7648a0c` | `2c8762fea01c` |
-| `distribution/public/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `7a2522e323cf` |
+| `distribution/public/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `f0ce0f41766f` |
 | `docs/architecture.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `99b7814f3165` | `faf101e37ac4` |
 | `docs/architecture/component-map.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `a4eff5235218` | `18c885be6302` |
 | `docs/architecture/controlled_local_rehearsal_v0_3_17.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `6ada20e86b28` | `d3f71daeb358` |
@@ -42,16 +42,25 @@
 | `docs/architecture/detection-and-runtime-track.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `02271c838d4f` | `5915f3e8dace` |
 | `docs/architecture/detection-pipeline.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `ceb4f5ee4f36` | `010b23ae7ac6` |
 | `docs/architecture/end-to-end-data-flow.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `f67a85cf8804` | `66ce7db485d8` |
-| `docs/architecture/filin-vnext-correlation-and-incident-architecture.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `bbc9bdc2020b` |
+| `docs/architecture/filin-vnext-capture-order.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `709a5c7cb9cb` |
+| `docs/architecture/filin-vnext-correlation-and-incident-architecture.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `5c3da985e099` |
 | `docs/architecture/filin-vnext-docker-integration-lab.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `cebaf5aa5725` |
 | `docs/architecture/filin-vnext-engineering-research-plan.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `1f9948d05609` |
 | `docs/architecture/filin-vnext-feature-and-detection-architecture.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `2606aef4655d` |
 | `docs/architecture/filin-vnext-telemetry-and-scenario-architecture.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `67d21d792ca2` |
 | `docs/architecture/filin-vnext-wave1-scenario-generator-architecture.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `ef64ee42a0dd` |
+| `docs/architecture/incident-intelligence/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `904c4b015f67` |
+| `docs/architecture/incident-intelligence/analytical-integration.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `84f39668b043` |
+| `docs/architecture/incident-intelligence/c5-prime.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `03a0b1143d92` |
+| `docs/architecture/incident-intelligence/filin-lab-integration.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `0d30a1d9e972` |
+| `docs/architecture/incident-intelligence/integration-requirements.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `7b6a6d71e90a` |
+| `docs/architecture/incident-intelligence/session-correction.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `a58f021ff1ef` |
+| `docs/architecture/incident-intelligence/verification.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `5a158dd946ae` |
 | `docs/architecture/index.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `870f81fa90b6` | `d17188195e1f` |
 | `docs/architecture/laboratory-console.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `d9941307a14b` | `a84acf7e32d7` |
 | `docs/architecture/limitations.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `cdc9087c10e5` | `2a18b86db35f` |
-| `docs/architecture/overview.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `eb28d0cae077` | `765e7e95059b` |
+| `docs/architecture/local-studies.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `45aea77fbb02` |
+| `docs/architecture/overview.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `eb28d0cae077` | `a1e205008281` |
 | `docs/architecture/passive-events.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `6447c0c8a8e9` | `0b6a3dd9a1f2` |
 | `docs/architecture/reconstruction-and-analysis-track.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `71a6abafa7ec` | `99373d119367` |
 | `docs/architecture/staging_connector_v0_3_16.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `3522b1cc4862` | `8efd94bf94f0` |
@@ -59,7 +68,7 @@
 | `docs/architecture/storage-and-artifacts.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `ad149485cfc2` | `65c0fdd2afa7` |
 | `docs/architecture/trust-boundaries.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `1f133afa2697` | `5a0ad4d04e37` |
 | `docs/audit/documentation_inventory.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `c23a3c126926` | `5dd51395480d` |
-| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `12f7ec41eac2` |
+| `docs/audit/documentation_inventory_v2.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `13bf181e4b15` | `66b87757ddf9` |
 | `docs/audit/documentation_navigation_acceptance_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `1839146eb403` | `0a2128eb392b` |
 | `docs/audit/documentation_path_migration_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `cb437745bba4` | `800dda44df9e` |
 | `docs/audit/documentation_refactor_plan_v2.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `8ca9d2c1f48b` | `acca03b47388` |
@@ -73,7 +82,7 @@
 | `docs/code-origin-audit.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `556db0491996` | `9951ca106598` |
 | `docs/contracts/connector_ingress_ack_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `ac3174d6e452` | `26fc213d0ce6` |
 | `docs/contracts/connector_ingress_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `d47c2c1c4ace` | `0b4d79b003a4` |
-| `docs/contracts/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `3baa92ef57bd` | `f84fc4826c09` |
+| `docs/contracts/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `3baa92ef57bd` | `7431cc5422dc` |
 | `docs/contracts/operator_projection_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `f986ab48a46f` | `6dfb3d6f6909` |
 | `docs/contracts/receiver_batch_ack_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `d5df61679a88` | `b6ef66268f04` |
 | `docs/contracts/rehearsal_observability_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `c8ca814fb2b0` | `2af436cebaea` |
@@ -152,11 +161,11 @@
 | `docs/external_review/trial_operator_guide.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `f812f2806bd3` | `f812f2806bd3` |
 | `docs/getting-started/auditor-entrypoint.md` | `Руководство разработчика` | `current` | `current` | нет | `rewritten` | `039cc45834c9` | `6c77affaef2e` |
 | `docs/getting-started/comparing-laboratory-runs.md` | `Руководство разработчика` | `current` | `current` | нет | `created` | `—` | `a2b791f1a284` |
-| `docs/getting-started/developer-entrypoint.md` | `Руководство разработчика` | `current` | `current` | нет | `rewritten` | `30aaadc45d33` | `ba34fda98b88` |
+| `docs/getting-started/developer-entrypoint.md` | `Руководство разработчика` | `current` | `current` | нет | `rewritten` | `30aaadc45d33` | `a0b4018f7c7e` |
 | `docs/getting-started/external-review-entrypoint.md` | `Руководство разработчика` | `current` | `current` | нет | `rewritten` | `a1a3ddc40412` | `78cdecbfdd2a` |
 | `docs/getting-started/laboratory-console.md` | `Руководство пользователя или оператора` | `current` | `current` | нет | `rewritten` | `4795e69d40ea` | `44e87d295db5` |
-| `docs/getting-started/local-environment.md` | `Руководство разработчика` | `current` | `current` | нет | `rewritten` | `14ef0667f4ce` | `2fb424ad68b9` |
-| `docs/getting-started/overview.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `45997f9fcf82` | `a556f96998bb` |
+| `docs/getting-started/local-environment.md` | `Руководство разработчика` | `current` | `current` | нет | `rewritten` | `14ef0667f4ce` | `a1e5df19457c` |
+| `docs/getting-started/overview.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `45997f9fcf82` | `033eebf550f1` |
 | `docs/getting-started/preparing-candidate-proposals.md` | `Руководство разработчика` | `current` | `current` | нет | `created` | `—` | `86125a49a34a` |
 | `docs/getting-started/preparing-corrective-candidate-proposal.md` | `Руководство разработчика` | `current` | `current` | нет | `created` | `—` | `c3de8c7eb83b` |
 | `docs/getting-started/repository-layout.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `308d87c07b87` | `1a1af15e8f31` |
@@ -168,7 +177,7 @@
 | `docs/getting-started/running-blind-laboratory-validation.md` | `Руководство разработчика` | `current` | `current` | нет | `created` | `—` | `b7a41582544a` |
 | `docs/getting-started/running-laboratory-replays.md` | `Руководство разработчика` | `current` | `current` | нет | `created` | `—` | `f5d2bfde0d78` |
 | `docs/getting-started/running-v0-4-7-3-validation.md` | `Руководство разработчика` | `current` | `current` | нет | `created` | `—` | `c887083a6728` |
-| `docs/getting-started/testing.md` | `Руководство разработчика` | `current` | `current` | нет | `rewritten` | `c6f8558576d2` | `423ec60ab067` |
+| `docs/getting-started/testing.md` | `Руководство разработчика` | `current` | `current` | нет | `rewritten` | `c6f8558576d2` | `a0528c5b3090` |
 | `docs/getting-started/troubleshooting.md` | `Руководство пользователя или оператора` | `current` | `current` | нет | `rewritten` | `a25d8e0de03e` | `254315d79840` |
 | `docs/glossary.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `a78b99a74996` | `66bf99d29468` |
 | `docs/guides/external-review/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `5f75cf85e9ba` |
@@ -199,11 +208,11 @@
 | `docs/history/index.md` | `Историческое описание` | `current` | `current` | нет | `rewritten` | `2fa443d0ca0f` | `ff2c5e574bb5` |
 | `docs/history/stage-timeline.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `6f1f9b74b1ed` | `51c0a571fdf8` |
 | `docs/incident-workflow.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `a3b0759c9e55` | `413f997d3371` |
-| `docs/index.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `0b1ee4647b46` | `35e98e731feb` |
+| `docs/index.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `0b1ee4647b46` | `1666b68d1483` |
 | `docs/lab-stand.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `120d0c073442` | `45f0481e8252` |
 | `docs/licensing-audit.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `6864b690a437` | `59ff258107f2` |
 | `docs/licensing/audit-plan.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `e5c59885c7b8` |
-| `docs/licensing/audit-summary.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `0adf5aba343a` |
+| `docs/licensing/audit-summary.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `b35d6519d866` |
 | `docs/licensing/container-distribution-policy.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `9f576ebfbd06` |
 | `docs/licensing/container-images.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `47d4c3c52367` |
 | `docs/licensing/container-policy.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `b0140d127104` |
@@ -248,11 +257,27 @@
 | `docs/reference/terminology.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `420c70d80b52` | `2d116b821531` |
 | `docs/regression-artifact-retention.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `7d6ddf4f5b99` | `861f391c49bf` |
 | `docs/reports/documentation-language-maintenance-v3.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `4155bff2b96d` |
-| `docs/reports/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `f493cadaf5ee` | `d12a40561385` |
+| `docs/reports/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `f493cadaf5ee` | `3d9cb6a82b42` |
 | `docs/repository-migration.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `a894073ac386` | `4b9db3c91f03` |
 | `docs/repository-separation-plan.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `e139b5a1fd74` | `53c5a2b92a4e` |
 | `docs/reproducibility.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `6db6e3b8dca6` | `1d8e6fc0b4c3` |
 | `docs/research/autonomous-blind-laboratory-validation.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `3ffecca642cb` |
+| `docs/research/b1317/audit.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `32f2fe87982b` |
+| `docs/research/b1317/integration-requirements.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `0fcfb65b677f` |
+| `docs/research/b1317/report.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `68f04630e3ba` |
+| `docs/research/b1317/sources.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `c81ee03cdca0` |
+| `docs/research/b1317/tables.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `7ffa17b21556` |
+| `docs/research/b1822/abstention-analysis.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `80e2ac053dab` |
+| `docs/research/b1822/error-analysis.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `7de7048b3cb8` |
+| `docs/research/b1822/filin-lab-protocol.md` | `Frozen evidence` | `frozen` | `historical` | да | `created` | `—` | `26771fa79fc8` |
+| `docs/research/b1822/integration-requirements.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `68e1344acca5` |
+| `docs/research/b1822/reliability.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `9bbe34661be6` |
+| `docs/research/b1822/report.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `6bb419553ca1` |
+| `docs/research/b1822/tables.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `c04c4ac1da3d` |
+| `docs/research/b2327/integration-requirements.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `971942d1a6ed` |
+| `docs/research/b2327/report.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `17319801d417` |
+| `docs/research/b2832/integration-requirements.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `a5462ed7a5e1` |
+| `docs/research/b2832/report.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `d50a54f29784` |
 | `docs/research/blind-data-governance.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `62ad02d8367d` |
 | `docs/research/blind-laboratory-validation.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `067e6125a5eb` |
 | `docs/research/candidate-lineage.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `330c0afd423f` | `fd260781185c` |
@@ -262,12 +287,18 @@
 | `docs/research/competing-hypotheses.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `11f699cb1309` | `11f699cb1309` |
 | `docs/research/corrective-candidate-development.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `8a24f8606399` |
 | `docs/research/evaluation-principles.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `c7d76ac336c1` | `cf2db8a48f8b` |
+| `docs/research/evidence-corrections.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `05e08a24b8cb` |
 | `docs/research/failed-validation-root-cause-analysis.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `a8a7669f03f0` |
+| `docs/research/filin-detection-intelligence-b.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `411a3014387c` |
+| `docs/research/filin-detection-robustness-b47.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `5b17481b5620` |
+| `docs/research/filin-generalization-reliability-b812.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `7d0b739d1071` |
 | `docs/research/filin-vnext-behavior-coverage-wave1.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `e8c583cd40b6` |
 | `docs/research/filin-vnext-correlation-baseline-wave1.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `61106432c5cd` |
 | `docs/research/filin-vnext-detection-baseline-wave1.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `f99c635e3a05` |
+| `docs/research/i15/integration-requirements.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `85ab64adafb3` |
+| `docs/research/i15/report.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `6817954fff08` |
 | `docs/research/incident-reconstruction.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `04b4a054d724` | `04b4a054d724` |
-| `docs/research/independent-network-validation.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `b4a54d7752c4` |
+| `docs/research/independent-network-validation.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `dca30a5a3cc9` |
 | `docs/research/internal-screening-policy.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `8fa8451f196e` |
 | `docs/research/label-commitment-and-unlock.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `0ab6ab42dbac` |
 | `docs/research/laboratory-case-catalog.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `d7041a31caac` | `b79a16fa2ed4` |
@@ -280,38 +311,43 @@
 | `docs/research/methodology.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `36a7694bfc9d` | `53c495a27733` |
 | `docs/research/model-training-reproducibility.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `9d56a84291d7` |
 | `docs/research/operator-incident-workflow.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `a86ca161448d` | `7c2971f16b08` |
+| `docs/research/overview.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `4edcf6c84973` |
 | `docs/research/phase1-acceptance-criteria.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `61dc5596e30b` |
 | `docs/research/phase1-blinding-and-mapping.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `7e4434e8b141` |
 | `docs/research/phase1-campaign-journal.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `0324c7d10bba` |
 | `docs/research/phase1-execution-package-history.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `84a6a4c4d1e6` |
 | `docs/research/phase1-feature-construction.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `fbf288fe5fe1` |
 | `docs/research/post-blind-data-governance.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `30520cd380c8` |
-| `docs/research/repository-ci-reproducibility.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `51ab55230ee8` |
+| `docs/research/repository-ci-reproducibility.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `ecfd80b78eb2` |
 | `docs/research/reproducibility.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `955a99dedc74` | `772ea97717ea` |
 | `docs/research/temporal-reconstruction.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `8b2d805c7549` | `8b2d805c7549` |
+| `docs/research/thesis.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `097a5b67df10` |
 | `docs/research/training-data-lineage.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `ea3b552cecda` |
 | `docs/research/uncertainty-and-abstention.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `87d1e28d0835` | `458acca36da7` |
 | `docs/research/v0-4-7-3-control-data-governance.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `511c239f5918` |
 | `docs/research/v0-4-7-3-criterion-lineage.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `e2d4fd815346` |
 | `docs/research/validation-role-separation.md` | `Текущий справочный документ` | `current` | `current` | нет | `created` | `—` | `b22301a9a4de` |
-| `docs/roadmap.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `6316b247fd5f` | `ef3abd21d1d2` |
+| `docs/roadmap.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `6316b247fd5f` | `e2c07d25d90e` |
 | `docs/safety-model.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `378a0c085693` | `f62703ab84c4` |
 | `docs/security/index.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `e141d7e5c02d` | `92357f3b7211` |
 | `docs/security/staging_transport_security_v1.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `8fee3f85af21` | `f0f0c577a2bc` |
 | `docs/sigma-generation.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `6256510bbfad` | `bc8928a551ae` |
 | `docs/status.md` | `Redirect-документ` | `redirect` | `current` | нет | `redirected` | `50da05fd05a6` | `1d988fd4a121` |
-| `docs/status/confirmed-capabilities.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `4598defaa5df` | `7f0b7199c3c6` |
-| `docs/status/current-status.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `6496f275100e` | `a5822fcc6c3c` |
+| `docs/status/confirmed-capabilities.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `4598defaa5df` | `11905d79baf7` |
+| `docs/status/current-status.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `6496f275100e` | `ad0711e50823` |
 | `docs/status/documentation_refactor_handoff.md` | `Историческое описание` | `historical` | `historical` | нет | `rewritten` | `c4ed023f005e` | `a146cc7ef3c5` |
 | `docs/status/laboratory-track-history.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `272725af51b8` | `c19c3f5b27c4` |
 | `docs/status/mainline-history.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `e640e4dc97a3` | `4ba268260860` |
-| `docs/status/next-stage.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `f1f7b2ef60b4` | `51a90c1b7033` |
+| `docs/status/next-stage.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `f1f7b2ef60b4` | `b7c1785e66d4` |
 | `docs/status/prohibited-capabilities.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `537f845c7729` | `291efc0f0cb6` |
 | `docs/status/v0_3_18_working_handoff.md` | `Историческое описание` | `historical` | `historical` | нет | `unchanged` | `a9d4629cecd4` | `a9d4629cecd4` |
 | `docs/status/version-history.md` | `Авторитетный текущий документ` | `current` | `current` | нет | `rewritten` | `6a9a8559eef4` | `211ae26b196a` |
 | `docs/third-party-components.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `c4707c2bfc23` | `cbc3226d4d7f` |
 | `docs/third-party-notices.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `337be216ef12` | `fffdd26c50c1` |
 | `docs/v0_3_4-design.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `5b4d4e03a6fb` | `e29a35a5f86c` |
+| `examples/incident_intelligence/S10.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `b8d6d58bce63` |
+| `examples/incident_intelligence/S13.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `04c676990006` |
+| `examples/incident_intelligence/S20.md` | `Неопределённый документ` | `current` | `current` | нет | `created` | `—` | `f648237b613d` |
 | `external_review/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `3b1d3263b434` | `97133687b249` |
 | `incident_reconstruction/CURRENT.md` | `Неопределённый документ` | `current` | `current` | нет | `rewritten` | `64c2f5b80126` | `4734f1afb2b0` |
 | `incident_reconstruction/README.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `615b4e88d018` | `615b4e88d018` |
@@ -356,7 +392,7 @@
 | `ml/experiments/v0_3_9/README.md` | `Историческое описание` | `historical` | `historical` | нет | `unchanged` | `2a3d6898bb49` | `2a3d6898bb49` |
 | `ml/features/README.md` | `Текущий справочный документ` | `current` | `current` | нет | `rewritten` | `39941b07c9f5` | `06c4b12ed557` |
 | `ml/protocols/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `3a7ba294e87a` | `db43c94461ef` |
-| `ml/reports/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `daccac679f5e` | `74196857f5a6` |
+| `ml/reports/index.md` | `Генерируемый индекс или представление` | `generated` | `current` | нет | `rewritten` | `daccac679f5e` | `4f30394579ab` |
 | `ml/reports/v0_3_15/v0_3_15_summary.md` | `Историческое описание` | `historical` | `historical` | нет | `unchanged` | `009a46666439` | `009a46666439` |
 | `ml/reports/v0_3_15_1/v0_3_15_1_summary.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `01d8756742fc` | `01d8756742fc` |
 | `ml/reports/v0_3_15_2/v0_3_15_2_summary.md` | `Frozen evidence` | `frozen` | `historical` | да | `unchanged` | `0fda64e224c9` | `0fda64e224c9` |

@@ -7,7 +7,7 @@ SPDX-FileCopyrightText = "Руслан Покатилов"
 SPDX-License-Identifier = "MPL-2.0"
 
 [[annotations]]
-path = ["**/*.md", "**/*.rst", "NOTICE", "AUTHORS.md", "COPYRIGHT.md", "THIRD_PARTY_NOTICES.md", "TRADEMARKS.md"]
+path = ["docs/images/*.png", "**/*.md", "**/*.rst", "NOTICE", "AUTHORS.md", "COPYRIGHT.md", "THIRD_PARTY_NOTICES.md", "TRADEMARKS.md"]
 precedence = "override"
 SPDX-FileCopyrightText = "Руслан Покатилов"
 SPDX-License-Identifier = "CC-BY-4.0"
