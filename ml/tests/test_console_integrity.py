@@ -1,7 +1,22 @@
+from pathlib import Path
+import subprocess
+import sys
+
 import pandas as pd
 import pytest
 
 from tools.lab_console import v0473_stage as stage
+
+
+def test_stage_import_before_console_initialization():
+    # Другие тесты могли уже загрузить консоль и скрыть цикл импортов.
+    subprocess.run(
+        [sys.executable, "-B", "-c",
+         "from tools.lab_console.v0473_stage import source_criterion_results\n"
+         "from lab_console import create_app"],
+        cwd=Path(__file__).resolve().parents[2],
+        check=True,
+    )
 
 
 def test_active_digest_before_deserialization(tmp_path, monkeypatch):

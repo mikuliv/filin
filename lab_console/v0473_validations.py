@@ -9,7 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .config import ROOT
 from tools.lab_console.historical_campaigns import classify, summarize
-from tools.lab_console.v0473_stage import source_criterion_results
 
 REPORT = ROOT / "ml" / "reports" / "v0_4_7_3"
 VALIDATION_TOKEN = "validation-v0473-b2a10ef3040e926a"
@@ -79,6 +78,9 @@ def _metric_slice(key: str) -> dict:
 
 
 def _recheck() -> dict:
+    # При импорте v0473_stage консоль ещё инициализируется через v0472_stage.
+    from tools.lab_console.v0473_stage import source_criterion_results
+
     metrics = _metric_slice("aggregate-metrics")
     if "error" in metrics:
         return metrics
