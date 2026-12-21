@@ -171,7 +171,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "960a014b3830748d1ff9415637b0baa11b914678d5b6d3cf98caa79cd3be993b",
+      "sha256": "e89bd1b18f7cfc7cdcda1e977a06a03015c6764596c396e5611fb5b26269db2b",
       "first_commit": "73968c29caf54f4a5cb1a7bb4a63c0b2a134008a",
       "first_date": "2026-07-09T19:59:56+07:00",
       "first_author": "mikuliv",
@@ -3614,7 +3614,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.json",
-      "sha256": "e7a92c15d40a9a526bdae7b27388d3614c5b6b8fbf7098a03ee4a6b824af8d32",
+      "sha256": "0c049b3aff3bbb34459a6ed47c908544fc72c87fe7877e9623403d41623c1506",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -3625,7 +3625,7 @@
     },
     {
       "path": "docs/audit/documentation_inventory_v2.md",
-      "sha256": "1288e3e564c4be5dc482182b51f43d878e40fd332116a3dd6042f647acb9ab38",
+      "sha256": "6ecdbb4bcd4a13d0095431a83d20a95d99519ce3b1278f225ff6cca7a9bb24fa",
       "first_commit": "4fec1ac2bf9cb8cc76a320fee636b32fbcae5b63",
       "first_date": "2026-07-27T13:47:55+07:00",
       "first_author": "mikuliv",
@@ -7584,10 +7584,10 @@
       "review_required": false
     },
     {
-      "path": "examples/zeek/conn.log",
+      "path": "examples/synthetic-traffic/conn.log",
       "sha256": "cf6e05034e28bc3e343a366cef9ff8c1b8bf1682eaf225b8d39e10c270efbf65",
-      "first_commit": "569f136ae2aaf20c7edd111803d1aa480bb4fd64",
-      "first_date": "2026-12-21T14:29:39+07:00",
+      "first_commit": "d84daac7ff9fbe3d942a9712452f96229ee1865f",
+      "first_date": "2026-12-21T14:35:13+07:00",
       "first_author": "mikuliv",
       "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
@@ -7595,10 +7595,10 @@
       "review_required": false
     },
     {
-      "path": "examples/zeek/dns.log",
+      "path": "examples/synthetic-traffic/dns.log",
       "sha256": "d48b08f5c12734d6d87b054aa4c7840d9a99fdd7855c0b88e2ab2d1d75a6696f",
-      "first_commit": "569f136ae2aaf20c7edd111803d1aa480bb4fd64",
-      "first_date": "2026-12-21T14:29:39+07:00",
+      "first_commit": "d84daac7ff9fbe3d942a9712452f96229ee1865f",
+      "first_date": "2026-12-21T14:35:13+07:00",
       "first_author": "mikuliv",
       "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
@@ -7606,10 +7606,10 @@
       "review_required": false
     },
     {
-      "path": "examples/zeek/http.log",
+      "path": "examples/synthetic-traffic/http.log",
       "sha256": "4fb4bacb4b539c92ef1dc49104867faad79d4504d06058aa546174678ed92c96",
-      "first_commit": "569f136ae2aaf20c7edd111803d1aa480bb4fd64",
-      "first_date": "2026-12-21T14:29:39+07:00",
+      "first_commit": "d84daac7ff9fbe3d942a9712452f96229ee1865f",
+      "first_date": "2026-12-21T14:35:13+07:00",
       "first_author": "mikuliv",
       "first_author_email": "ruslan.pockatilov@gmail.com",
       "current_holder": "Руслан Покатилов",
@@ -37604,7 +37604,7 @@
     },
     {
       "path": "sbom/repository.spdx.json",
-      "sha256": "5a3fa854db18007b7c0317fa51b89afca0b6f2126610ebec1f483d95deb4d84d",
+      "sha256": "e9b74e1dbf2c519013e51a4321f4c13db675055ccd51822b1b8657532a63a094",
       "first_commit": "037b8b223f0ae95953f150a6d601c46fabe4b778",
       "first_date": "2026-07-27T18:48:08+07:00",
       "first_author": "mikuliv",
