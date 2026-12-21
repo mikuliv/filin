@@ -303,7 +303,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "960a014b3830748d1ff9415637b0baa11b914678d5b6d3cf98caa79cd3be993b"
+          "checksumValue": "e89bd1b18f7cfc7cdcda1e977a06a03015c6764596c396e5611fb5b26269db2b"
         }
       ],
       "fileTypes": [
@@ -11926,8 +11926,8 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./examples/zeek/conn.log",
-      "SPDXID": "SPDXRef-File-0af9fd8f10221f67",
+      "fileName": "./examples/synthetic-traffic/conn.log",
+      "SPDXID": "SPDXRef-File-2b67d5df64f0a7b4",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -11945,8 +11945,8 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./examples/zeek/dns.log",
-      "SPDXID": "SPDXRef-File-60bc806d773909d3",
+      "fileName": "./examples/synthetic-traffic/dns.log",
+      "SPDXID": "SPDXRef-File-2e6dee702aa3fffc",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -11964,8 +11964,8 @@
       "comment": "{\"ownership\": \"project_owned\", \"upstream_standard_text\": false, \"project_authored\": true}"
     },
     {
-      "fileName": "./examples/zeek/http.log",
-      "SPDXID": "SPDXRef-File-b989541ddf6b31c8",
+      "fileName": "./examples/synthetic-traffic/http.log",
+      "SPDXID": "SPDXRef-File-55a1d9dfb0ca0f5d",
       "checksums": [
         {
           "algorithm": "SHA256",

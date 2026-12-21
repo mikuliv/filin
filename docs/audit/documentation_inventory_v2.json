@@ -191,7 +191,7 @@
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "e4ad7c0326b8fd5870cbc1ee58f48c6bf17237e9d6f5c1f95899e47c199cbded",
-      "sha256_after": "960a014b3830748d1ff9415637b0baa11b914678d5b6d3cf98caa79cd3be993b"
+      "sha256_after": "e89bd1b18f7cfc7cdcda1e977a06a03015c6764596c396e5611fb5b26269db2b"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -2158,7 +2158,7 @@
       "recommended_action": "maintain",
       "actual_action": "rewritten",
       "sha256_before": "13bf181e4b15e3f44b39087eaf626dfe52d0eda29050a77d44dff99220fb4cc6",
-      "sha256_after": "66b87757ddf90610e56753c207ccd0b4d17423e9086dab9cd0b3a040bb4aca17"
+      "sha256_after": "1288e3e564c4be5dc482182b51f43d878e40fd332116a3dd6042f647acb9ab38"
     },
     {
       "path": "docs/audit/documentation_navigation_acceptance_v2.md",
