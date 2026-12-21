@@ -1,9 +1,7 @@
 """Create a first-seen and current-state provenance record for every tracked file."""
 from __future__ import annotations
 
-from collections import defaultdict
-
-from .common import HOLDER, classify, dump, finish, git, index_sha256_many, parser, tracked, ROOT
+from .common import classify, dump, finish, git, canonical_sha256_many, parser, ROOT
 
 SELF_REFERENTIAL_PATHS = {
     "docs/licensing/file-provenance-audit.json": "SELF",
@@ -12,10 +10,10 @@ SELF_REFERENTIAL_PATHS = {
 
 
 def first_seen() -> dict[str, dict]:
-    # --all and --reverse make the audit cover imported branches and historical commits.
+    # Ограничиваем историю предками зафиксированной ревизии.
     # Rename similarity detection is deliberately disabled: Git records the target as an
     # addition, which is sufficient for first-seen provenance and remains linear-time.
-    raw = git("log", "--all", "--reverse", "--date=iso-strict", "--format=@@%H%x1f%aI%x1f%an%x1f%ae", "--name-status", "--no-renames")
+    raw = git("log", "HEAD", "--reverse", "--date=iso-strict", "--format=@@%H%x1f%aI%x1f%an%x1f%ae", "--name-status", "--no-renames")
     found: dict[str, dict] = {}; current = None
     for line in raw.splitlines():
         if line.startswith("@@"):
@@ -33,18 +31,17 @@ def first_seen() -> dict[str, dict]:
 
 
 def audit() -> tuple[list[dict], dict]:
-    seen = first_seen(); rows=[]; errors=[]; paths=tracked(include_untracked=False)
-    digests=index_sha256_many(ROOT,paths)
+    seen = first_seen(); rows=[]; errors=[]; paths=sorted(git("ls-tree","-r","--name-only","-z","HEAD").split("\0")[:-1])
+    digests=canonical_sha256_many(ROOT,paths,"HEAD")
     for path in paths:
         info = seen.get(path)
         if not info:
-            # A commit cannot contain its own SHA (changing the file changes the commit).
-            # New files therefore use an explicit self-reference resolved by the final commit.
-            info={"first_commit":"FINAL_LICENSING_COMMIT_SELF_REFERENCE","first_date":None,"first_author":HOLDER,"first_author_email":None,"introduction":"current_maintenance_worktree"}
+            errors.append({"code": "missing_introduction", "path": path})
+            info = {}
         assignment=classify(path)
         digest = SELF_REFERENTIAL_PATHS.get(path, digests[path])
         rows.append({"path":path,"sha256":digest,**info,"current_holder":assignment["copyright_holder"],"third_party_markers":[],"review_required":not bool(info)})
-    details={"history_scope":"all refs","tracked_file_count":len(rows),"provenance_record_count":len(rows),"review_required_count":len(errors),"files":rows}
+    details={"history_scope":"HEAD","tracked_file_count":len(rows),"provenance_record_count":len(rows),"review_required_count":len(errors),"files":rows}
     return errors,details
 
 

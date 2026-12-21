@@ -1,7 +1,7 @@
 from pathlib import Path
-import json,tempfile
+import json
 from tools.licensing.inventory_container_images import mutable
-from tools.licensing.run_licensing_campaign import detect_fixture,NEGATIVE_CODES
+from tools.licensing.run_licensing_campaign import negatives
 from tools.licensing.validate_distribution_profiles import validate as validate_profiles
 from tools.licensing.validate_license_files import validate as validate_licenses
 from tools.integrity.git_objects import git_blob_sha256
@@ -11,14 +11,32 @@ def test_mutable_image_detection():
  assert mutable("python:3.11.9")==[]
  assert mutable("registry/x@sha256:"+"a"*64)==[]
 
-def test_negative_fixture_creates_real_artifact():
- with tempfile.TemporaryDirectory() as tmp:
-  root=Path(tmp);(root/"bad.txt").write_text("secret=actual",encoding="utf-8")
-  (root/"violation.json").write_text(json.dumps({"expected_code":"secret_in_distribution","artifact":"bad.txt"}),encoding="utf-8")
-  assert detect_fixture(root)==["secret_in_distribution"]
+def test_negative_fixture_creates_real_artifact(monkeypatch):
+ from tools.licensing import run_licensing_campaign as campaign
+
+ original = campaign.validate_dependencies
+ damaged = set()
+
+ def check(root):
+  assert root != campaign.ROOT
+  assert not (root / "violation.json").exists()
+  errors = original(root)
+  for error in errors:
+   damaged.add((error["code"], error["package"]))
+  return errors
+
+ monkeypatch.setattr(campaign, "validate_dependencies", check)
+ results = negatives()
+ assert len(damaged) >= 100
+ assert all(row["passed"] for row in results)
+ monkeypatch.setattr(campaign, "validate_dependencies", lambda root: [])
+ assert all(not row["passed"] for row in negatives() if row["name"].startswith("dependency:"))
+
 
 def test_campaign_has_minimum_counts():
- assert len(NEGATIVE_CODES)>=100
+ cases = negatives()
+ assert len({row["name"] for row in cases}) == len(cases) >= 100
+
 
 def test_license_files():assert validate_licenses()==[]
 def test_distribution_profiles():assert validate_profiles()==[]

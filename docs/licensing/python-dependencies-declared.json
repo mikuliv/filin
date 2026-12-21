@@ -2,6 +2,174 @@
   "schema_version": "filin_python_declarations_v1",
   "declarations": [
     {
+      "path": "backend/requirements-product.txt",
+      "line": 2,
+      "declaration": "annotated-doc==0.0.7",
+      "name": "annotated-doc",
+      "constraint": "==0.0.7",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 3,
+      "declaration": "annotated-types==0.8.0",
+      "name": "annotated-types",
+      "constraint": "==0.8.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 4,
+      "declaration": "anyio==4.16.0",
+      "name": "anyio",
+      "constraint": "==4.16.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 5,
+      "declaration": "attrs==26.1.0",
+      "name": "attrs",
+      "constraint": "==26.1.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 6,
+      "declaration": "click==8.5.1",
+      "name": "click",
+      "constraint": "==8.5.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 7,
+      "declaration": "colorama==0.4.6 ; sys_platform == \"win32\"",
+      "name": "colorama",
+      "constraint": "==0.4.6",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 8,
+      "declaration": "fastapi==0.163.0",
+      "name": "fastapi",
+      "constraint": "==0.163.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 9,
+      "declaration": "h11==0.16.0",
+      "name": "h11",
+      "constraint": "==0.16.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 10,
+      "declaration": "idna==3.22",
+      "name": "idna",
+      "constraint": "==3.22",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 11,
+      "declaration": "jsonschema==4.26.0",
+      "name": "jsonschema",
+      "constraint": "==4.26.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 12,
+      "declaration": "jsonschema-specifications==2025.9.1",
+      "name": "jsonschema-specifications",
+      "constraint": "==2025.9.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 13,
+      "declaration": "opentelemetry-api==1.46.2",
+      "name": "opentelemetry-api",
+      "constraint": "==1.46.2",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 14,
+      "declaration": "pydantic==2.14.3",
+      "name": "pydantic",
+      "constraint": "==2.14.3",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 15,
+      "declaration": "pydantic-core==2.50.4",
+      "name": "pydantic-core",
+      "constraint": "==2.50.4",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 16,
+      "declaration": "python-multipart==0.0.37",
+      "name": "python-multipart",
+      "constraint": "==0.0.37",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 17,
+      "declaration": "referencing==0.37.0",
+      "name": "referencing",
+      "constraint": "==0.37.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 18,
+      "declaration": "rpds-py==2026.9.1",
+      "name": "rpds-py",
+      "constraint": "==2026.9.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 19,
+      "declaration": "starlette==1.11.2",
+      "name": "starlette",
+      "constraint": "==1.11.2",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 20,
+      "declaration": "typing-extensions==4.16.0",
+      "name": "typing-extensions",
+      "constraint": "==4.16.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 21,
+      "declaration": "typing-inspection==0.4.5",
+      "name": "typing-inspection",
+      "constraint": "==0.4.5",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "backend/requirements-product.txt",
+      "line": 22,
+      "declaration": "uvicorn==0.54.0",
+      "name": "uvicorn",
+      "constraint": "==0.54.0",
+      "pinned_or_bounded": true
+    },
+    {
       "path": "backend/requirements-v0_3_4.txt",
       "line": 3,
       "declaration": "fastapi==0.129.0",
@@ -154,6 +322,262 @@
       "pinned_or_bounded": true
     },
     {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 1,
+      "declaration": "attrs==26.1.0",
+      "name": "attrs",
+      "constraint": "==26.1.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 2,
+      "declaration": "black==26.12.0",
+      "name": "black",
+      "constraint": "==26.12.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 3,
+      "declaration": "click==8.5.1",
+      "name": "click",
+      "constraint": "==8.5.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 4,
+      "declaration": "cloudpickle==3.1.3",
+      "name": "cloudpickle",
+      "constraint": "==3.1.3",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 5,
+      "declaration": "colorama==0.4.6",
+      "name": "colorama",
+      "constraint": "==0.4.6",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 6,
+      "declaration": "dpkt==1.9.8",
+      "name": "dpkt",
+      "constraint": "==1.9.8",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 7,
+      "declaration": "iniconfig==2.3.1",
+      "name": "iniconfig",
+      "constraint": "==2.3.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 8,
+      "declaration": "joblib==1.6.0",
+      "name": "joblib",
+      "constraint": "==1.6.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 9,
+      "declaration": "jsonschema==4.26.0",
+      "name": "jsonschema",
+      "constraint": "==4.26.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 10,
+      "declaration": "jsonschema-specifications==2025.9.1",
+      "name": "jsonschema-specifications",
+      "constraint": "==2025.9.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 11,
+      "declaration": "mypy_extensions==1.2.0",
+      "name": "mypy-extensions",
+      "constraint": "==1.2.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 12,
+      "declaration": "narwhals==2.31.0",
+      "name": "narwhals",
+      "constraint": "==2.31.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 13,
+      "declaration": "numpy==2.5.4",
+      "name": "numpy",
+      "constraint": "==2.5.4",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 14,
+      "declaration": "packaging==26.4",
+      "name": "packaging",
+      "constraint": "==26.4",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 15,
+      "declaration": "pandas==2.3.3",
+      "name": "pandas",
+      "constraint": "==2.3.3",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 16,
+      "declaration": "pathspec==1.1.1",
+      "name": "pathspec",
+      "constraint": "==1.1.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 17,
+      "declaration": "platformdirs==4.16.0",
+      "name": "platformdirs",
+      "constraint": "==4.16.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 18,
+      "declaration": "pluggy==1.7.0",
+      "name": "pluggy",
+      "constraint": "==1.7.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 19,
+      "declaration": "psutil==7.2.2",
+      "name": "psutil",
+      "constraint": "==7.2.2",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 20,
+      "declaration": "Pygments==2.21.0",
+      "name": "pygments",
+      "constraint": "==2.21.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 21,
+      "declaration": "pytest==8.4.2",
+      "name": "pytest",
+      "constraint": "==8.4.2",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 22,
+      "declaration": "python-dateutil==4.0.0",
+      "name": "python-dateutil",
+      "constraint": "==4.0.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 23,
+      "declaration": "pytokens==0.4.1",
+      "name": "pytokens",
+      "constraint": "==0.4.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 24,
+      "declaration": "pytz==2026.6",
+      "name": "pytz",
+      "constraint": "==2026.6",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 25,
+      "declaration": "PyYAML==6.0.3",
+      "name": "pyyaml",
+      "constraint": "==6.0.3",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 26,
+      "declaration": "referencing==0.37.0",
+      "name": "referencing",
+      "constraint": "==0.37.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 27,
+      "declaration": "rpds-py==2026.9.1",
+      "name": "rpds-py",
+      "constraint": "==2026.9.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 28,
+      "declaration": "scikit-learn==1.9.1",
+      "name": "scikit-learn",
+      "constraint": "==1.9.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 29,
+      "declaration": "scipy==1.18.1",
+      "name": "scipy",
+      "constraint": "==1.18.1",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 30,
+      "declaration": "threadpoolctl==3.8.0",
+      "name": "threadpoolctl",
+      "constraint": "==3.8.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 31,
+      "declaration": "typing_extensions==4.16.0",
+      "name": "typing-extensions",
+      "constraint": "==4.16.0",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "ml/experiments/b1317/requirements.txt",
+      "line": 32,
+      "declaration": "tzdata==2026.6",
+      "name": "tzdata",
+      "constraint": "==2026.6",
+      "pinned_or_bounded": true
+    },
+    {
       "path": "ml/requirements-v0_3_4.txt",
       "line": 3,
       "declaration": "numpy==2.2.6",
@@ -215,6 +639,14 @@
       "declaration": "joblib>=1.3,<2",
       "name": "joblib",
       "constraint": ">=1.3,<2",
+      "pinned_or_bounded": true
+    },
+    {
+      "path": "tools/incident_intelligence/requirements.txt",
+      "line": 1,
+      "declaration": "jsonschema>=4.18,<5",
+      "name": "jsonschema",
+      "constraint": ">=4.18,<5",
       "pinned_or_bounded": true
     }
   ]

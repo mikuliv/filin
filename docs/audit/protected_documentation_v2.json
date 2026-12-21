@@ -513,6 +513,71 @@
       "mutable": false
     },
     {
+      "path": "docs/research/b1317/protocol.json",
+      "protecting_stage": "unknown",
+      "protecting_manifest": "docs/research/b1317/protocol.json",
+      "protecting_manifests": [
+        "docs/research/b1317/protocol.json"
+      ],
+      "expected_sha256": "dc2b8dc7bda5f536a8fd6df12378e970c4d90815d6a7a715092e28fcf212364b",
+      "actual_sha256": "dc2b8dc7bda5f536a8fd6df12378e970c4d90815d6a7a715092e28fcf212364b",
+      "current_sha256": "dc2b8dc7bda5f536a8fd6df12378e970c4d90815d6a7a715092e28fcf212364b",
+      "manifest_sha_matches": true,
+      "mutable": false
+    },
+    {
+      "path": "docs/research/b1822/filin-lab-protocol.md",
+      "protecting_stage": "unknown",
+      "protecting_manifest": "docs/research/b1822/filin-lab-protocol.md",
+      "protecting_manifests": [
+        "docs/research/b1822/filin-lab-protocol.md"
+      ],
+      "expected_sha256": "26771fa79fc89173fd0aa189a6ce56065ecee2f62b46ea9543fdc948d06e1aaa",
+      "actual_sha256": "26771fa79fc89173fd0aa189a6ce56065ecee2f62b46ea9543fdc948d06e1aaa",
+      "current_sha256": "26771fa79fc89173fd0aa189a6ce56065ecee2f62b46ea9543fdc948d06e1aaa",
+      "manifest_sha_matches": true,
+      "mutable": false
+    },
+    {
+      "path": "docs/research/b1822/protocol.json",
+      "protecting_stage": "unknown",
+      "protecting_manifest": "docs/research/b1822/protocol.json",
+      "protecting_manifests": [
+        "docs/research/b1822/protocol.json"
+      ],
+      "expected_sha256": "6da7f07afec74e074dd26d1ff41241428d0c5e633536031874a5c414ea50669c",
+      "actual_sha256": "6da7f07afec74e074dd26d1ff41241428d0c5e633536031874a5c414ea50669c",
+      "current_sha256": "6da7f07afec74e074dd26d1ff41241428d0c5e633536031874a5c414ea50669c",
+      "manifest_sha_matches": true,
+      "mutable": false
+    },
+    {
+      "path": "docs/research/b2327/protocol.json",
+      "protecting_stage": "unknown",
+      "protecting_manifest": "docs/research/b2327/protocol.json",
+      "protecting_manifests": [
+        "docs/research/b2327/protocol.json"
+      ],
+      "expected_sha256": "eaafe3779d55afaf719d1807da1a5c02a30d4d69c88195a363c972ffe8bea84c",
+      "actual_sha256": "eaafe3779d55afaf719d1807da1a5c02a30d4d69c88195a363c972ffe8bea84c",
+      "current_sha256": "eaafe3779d55afaf719d1807da1a5c02a30d4d69c88195a363c972ffe8bea84c",
+      "manifest_sha_matches": true,
+      "mutable": false
+    },
+    {
+      "path": "docs/research/b2832/protocol.json",
+      "protecting_stage": "unknown",
+      "protecting_manifest": "docs/research/b2832/protocol.json",
+      "protecting_manifests": [
+        "docs/research/b2832/protocol.json"
+      ],
+      "expected_sha256": "34550932fb8233f489706960d5046d981a271646706a4e10c3b89d0c530f68a9",
+      "actual_sha256": "34550932fb8233f489706960d5046d981a271646706a4e10c3b89d0c530f68a9",
+      "current_sha256": "34550932fb8233f489706960d5046d981a271646706a4e10c3b89d0c530f68a9",
+      "manifest_sha_matches": true,
+      "mutable": false
+    },
+    {
       "path": "docs/research/competing-hypotheses.md",
       "protecting_stage": "v0.4.2",
       "protecting_manifest": "ml/reports/v0_4_2/v0_4_2_bundle_manifest.json",
@@ -522,6 +587,32 @@
       "expected_sha256": "11f699cb1309dfc02f6e62fbfe429b271bc13430f7e54dfe6ff2d565701dff24",
       "actual_sha256": "11f699cb1309dfc02f6e62fbfe429b271bc13430f7e54dfe6ff2d565701dff24",
       "current_sha256": "11f699cb1309dfc02f6e62fbfe429b271bc13430f7e54dfe6ff2d565701dff24",
+      "manifest_sha_matches": true,
+      "mutable": false
+    },
+    {
+      "path": "docs/research/detection-b47-protocol.json",
+      "protecting_stage": "unknown",
+      "protecting_manifest": "docs/research/detection-b47-protocol.json",
+      "protecting_manifests": [
+        "docs/research/detection-b47-protocol.json"
+      ],
+      "expected_sha256": "b1640a66f4cccd8f4be981d9966383245fb9b73824f5ae90fd49009f8b2ed522",
+      "actual_sha256": "b1640a66f4cccd8f4be981d9966383245fb9b73824f5ae90fd49009f8b2ed522",
+      "current_sha256": "b1640a66f4cccd8f4be981d9966383245fb9b73824f5ae90fd49009f8b2ed522",
+      "manifest_sha_matches": true,
+      "mutable": false
+    },
+    {
+      "path": "docs/research/i15/protocol.json",
+      "protecting_stage": "unknown",
+      "protecting_manifest": "docs/research/i15/protocol.json",
+      "protecting_manifests": [
+        "docs/research/i15/protocol.json"
+      ],
+      "expected_sha256": "6e2d67247ba6f6846ff235f4ca202d6dac91ad5c8e378b1642a73d2492f4a786",
+      "actual_sha256": "6e2d67247ba6f6846ff235f4ca202d6dac91ad5c8e378b1642a73d2492f4a786",
+      "current_sha256": "6e2d67247ba6f6846ff235f4ca202d6dac91ad5c8e378b1642a73d2492f4a786",
       "manifest_sha_matches": true,
       "mutable": false
     },
@@ -12920,7 +13011,7 @@
       ],
       "expected_sha256": "9df52ad06049d60ddeae1e8d0918741f02df56b3320eb9428212d4b276ea39e8",
       "actual_sha256": "8ff7306bb439ab38573dce02c20c7743f28af3773a5b1acd8ce2d37eebe60578",
-      "current_sha256": "9df52ad06049d60ddeae1e8d0918741f02df56b3320eb9428212d4b276ea39e8",
+      "current_sha256": "8ff7306bb439ab38573dce02c20c7743f28af3773a5b1acd8ce2d37eebe60578",
       "manifest_sha_matches": true,
       "mutable": false
     },
@@ -13170,7 +13261,7 @@
       ],
       "expected_sha256": "c189f36f958640e5383106966d99aa8cf758023c52ca4876efcd47c436cd593c",
       "actual_sha256": "6ef1a5baba243703080f4da495b4b88dd0076a4c4d8eb34aa761699418174b21",
-      "current_sha256": "c189f36f958640e5383106966d99aa8cf758023c52ca4876efcd47c436cd593c",
+      "current_sha256": "6ef1a5baba243703080f4da495b4b88dd0076a4c4d8eb34aa761699418174b21",
       "manifest_sha_matches": true,
       "mutable": false
     },

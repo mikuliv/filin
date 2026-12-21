@@ -89,7 +89,7 @@ def build_sbom(rows:list[dict])->None:
     dump("sbom/repository.spdx.json",repo)
     deps=load("docs/licensing/python-dependencies-resolved.json") if (ROOT/"docs/licensing/python-dependencies-resolved.json").exists() else {"packages":[]}
     py=spdx_header("Filin local Python dependency inventory","https://filin.local/spdx/python/2026-07-27")
-    py["packages"]=[{"name":p["name"],"SPDXID":"SPDXRef-Package-"+repl(p["name"]),"versionInfo":p["version"],"downloadLocation":"NOASSERTION","filesAnalyzed":False,"licenseConcluded":p["license_expression"],"licenseDeclared":p["license_expression"],"copyrightText":"NOASSERTION","primaryPackagePurpose":"LIBRARY"} for p in deps.get("packages",[])]
+    py["packages"]=[{"name":p["name"],"SPDXID":"SPDXRef-Package-"+repl(p["name"]+"-"+p["version"]),"versionInfo":p["version"],"downloadLocation":"NOASSERTION","filesAnalyzed":False,"licenseConcluded":p["license_expression"],"licenseDeclared":p["license_expression"],"copyrightText":"NOASSERTION","primaryPackagePurpose":"LIBRARY"} for p in deps.get("packages",[])]
     py["comment"]="Local environment snapshot; no network resolution performed."; dump("sbom/python-environment.spdx.json",py)
     containers=load("docs/licensing/container-images.json") if (ROOT/"docs/licensing/container-images.json").exists() else {"declarations":[]}
     con=spdx_header("Filin container declaration inventory","https://filin.local/spdx/containers/2026-07-27")

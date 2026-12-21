@@ -7,6 +7,8 @@ CORRECTIONS = (
  "docs/licensing/frozen-spdx-mapping-correction-v1.json",
  "docs/licensing/frozen-spdx-mapping-correction-v2.json",
  "docs/licensing/frozen-spdx-mapping-correction-v3.json",
+ "docs/licensing/frozen-spdx-mapping-correction-v4.json",
+ "docs/licensing/frozen-spdx-mapping-correction-v5.json",
 )
 
 

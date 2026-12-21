@@ -1,6 +1,7 @@
 """Генерирует индексы contracts, protocols и reports без изменения evidence."""
 from __future__ import annotations
 
+from collections import Counter
 import json
 import re
 from pathlib import Path
@@ -47,6 +48,8 @@ def build_contracts(root: Path) -> str:
         stage = stage_from_path(rel)
         status = "проектируемый для следующего поколения" if rel.startswith("contracts/vnext/") else ("текущий" if any(v in rel for v in ("v0_4_5", "v03154", "shadow_event_v2")) else "версионированный/исторический")
         consumer = {"contracts": "будущие адаптеры следующего поколения", "lab_console": "консоль/API", "incident_reconstruction": "реконструкция", "collectors": "сборщик/выполнение", "staging": "приёмник", "rehearsal": "репетиция", "external_review": "внешняя процедура"}.get(subsystem, "тесты/инструменты")
+        if rel.startswith("contracts/incident_intelligence/"):
+            consumer, status = "аналитические карточки", "исследовательский"
         link = relative_link(root / "docs/contracts", path)
         lines.append(f"| `{schema_id(path)}` | `{stage}` | `{subsystem}` | {status} | [`{rel}`]({link}) | {consumer} |")
     lines += ["", "Индекс включает реконструкцию инцидентов и времени, анализ гипотез, лабораторную консоль, порядок работы оператора, лабораторные случаи, воспроизводимые запуски и сравнительный обзор.", "", "<!-- generated:end -->", ""]
@@ -97,7 +100,9 @@ def report_rows(root: Path, from_dir: Path) -> list[str]:
     rows = []
     tracked = set(tracked_files(root, include_untracked=False))
     for stage, directory in report_stages(root):
-        files = [p for p in directory.iterdir() if p.is_file() and p.relative_to(root).as_posix() in tracked]
+        files = sorted(p for p in directory.iterdir() if p.is_file() and p.relative_to(root).as_posix() in tracked)
+        if not files:
+            continue
         summary = next((p for p in files if p.is_file() and ("summary" in p.name or p.name == "summary.md")), None)
         policy = next((p for p in files if p.is_file() and "policy_result" in p.name), None)
         manifest = next((p for p in files if p.is_file() and "bundle_manifest" in p.name and p.suffix != ".sha256"), None)
@@ -109,6 +114,19 @@ def report_rows(root: Path, from_dir: Path) -> list[str]:
     return rows
 
 
+def external_reports(root: Path, from_dir: Path) -> list[str]:
+    inventory = root / "docs/research/historical-corpus-inventory.json"
+    files = json.loads(inventory.read_bytes())["files"]
+    counts = Counter(row["path"].split("/")[2] for row in files if row["path"].startswith("ml/reports/"))
+    return [
+        "## Отчёты во внешнем корпусе", "",
+        f"[Опись с контрольными суммами]({relative_link(from_dir, inventory)}) охватывает файлы вне Git. "
+        "Числа ниже относятся только к каталогу `ml/reports` и не подтверждают наличие локальной копии.", "",
+        *[f"- `{stage.replace('_', '.')}` — {counts[stage]}" for stage in sorted(counts)],
+        "",
+    ]
+
+
 def build_reports(root: Path, ml: bool = False) -> str:
     out_dir = root / ("ml/reports" if ml else "docs/reports")
     title = "Отчёты и комплекты подтверждающих материалов" if not ml else "Индекс отчётов ML и лабораторной линии"
@@ -117,7 +135,7 @@ def build_reports(root: Path, ml: bool = False) -> str:
              "| Этап | Итог | Решение | Манифест | Семантическая SHA | Ограничения | Статус |",
              "|---|---|---|---|---|---|---|", *report_rows(root, out_dir), "",
              "Точный результат определяется файлом решения. Отсутствие отдельного итога не меняет машиночитаемые подтверждающие материалы.", "",
-             "<!-- generated:end -->", ""]
+             *external_reports(root, out_dir), "<!-- generated:end -->", ""]
     return "\n".join(lines)
 
 

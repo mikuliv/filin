@@ -1,14 +1,124 @@
 {
-  "asset_count": 2,
-  "image_count": 0,
+  "asset_count": 13,
+  "image_count": 9,
   "font_count": 0,
   "review_required_count": 0,
   "assets": [
     {
-      "path": "lab_console/static/console.css",
-      "sha256": "a2e9446bf450bfb225ccee6062f2bff0296cba68c7c38fb89e4e7a0ed81c610a",
+      "path": "backend/app/studies/static/app.js",
+      "sha256": "4d4bef474f7c881e0a181d21f04198603bab27653b1c5d64d5297eed0f9425ab",
+      "asset_type": "js",
+      "size": 39562,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "backend/app/studies/static/owl.svg",
+      "sha256": "09974a6ed939b0e6e894ee64f06a3ce8daa2912e5f766418b86edab7978d3f2b",
+      "asset_type": "svg",
+      "size": 479,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "backend/app/studies/static/style.css",
+      "sha256": "e1815a89d08104e9dedceb9056ae84c37ffb55f84d6ca38963080662639c7a01",
       "asset_type": "css",
-      "size": 42510,
+      "size": 11326,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "docs/images/case.png",
+      "sha256": "72d549f5f129c93b62624c7ebd86abc3fb595c2b1b894743fa9be1f0323bbbb4",
+      "asset_type": "png",
+      "size": 121699,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "docs/images/events.png",
+      "sha256": "a71f9153a6c37a112d8cae19463d4b0fbb497505723e939d935f0f6741c3e116",
+      "asset_type": "png",
+      "size": 80368,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "docs/images/history.png",
+      "sha256": "3b875748a50b6cd58285525014f56a88b5ae8f3a166608f41cd2c7f9a0c3bd06",
+      "asset_type": "png",
+      "size": 76144,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "docs/images/study.png",
+      "sha256": "a6e2df94a71c9d8534afd74a5a252b6686f2108519b35a7ab54efd9a93c19317",
+      "asset_type": "png",
+      "size": 63675,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "docs/research/b1317/comparison.svg",
+      "sha256": "0eae8856c5be8b77564e3a8e255a6adacc3ef7c0a09e6517cf7b87c0a5fc0cc0",
+      "asset_type": "svg",
+      "size": 1782,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "docs/research/b1822/summary.svg",
+      "sha256": "8dfa69338115ca404132fbeb001dd9b784bb1df3c23b3ec6ef2f098a4adbfaa9",
+      "asset_type": "svg",
+      "size": 9231,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "docs/research/b812-summary.svg",
+      "sha256": "5a47da2f0204944673253fd423a59139ad5a53f2337f9680fa2e78be12480add",
+      "asset_type": "svg",
+      "size": 17688,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "docs/research/detection-b47.svg",
+      "sha256": "7a40400aee006246ff9ec2837d6ee3257819cbce171b56970650e81e0347af8b",
+      "asset_type": "svg",
+      "size": 14368,
+      "embedded_markers": [],
+      "minified": false,
+      "distribution_allowed": true,
+      "review_required": false
+    },
+    {
+      "path": "lab_console/static/console.css",
+      "sha256": "19a9bb9fe3777eb506b065a9bc40a0414389c7732d7b0c407426dba1bc1f3e6f",
+      "asset_type": "css",
+      "size": 47560,
       "embedded_markers": [],
       "minified": true,
       "distribution_allowed": true,
@@ -16,11 +126,11 @@
     },
     {
       "path": "lab_console/static/console.js",
-      "sha256": "38b5736af9f06959ba8600dca82210eafaffb79b23255ef9f53be8bfdb547aee",
+      "sha256": "4157b2c8040a14c697a033ac38bbfee315a155b8bf91de595a17be7baaf4ec39",
       "asset_type": "js",
-      "size": 18447,
+      "size": 29290,
       "embedded_markers": [],
-      "minified": false,
+      "minified": true,
       "distribution_allowed": true,
       "review_required": false
     }

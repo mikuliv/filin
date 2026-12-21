@@ -5,6 +5,11 @@ import json
 import subprocess
 from pathlib import Path
 
+if __package__:
+    from .historical_campaigns import classify, entry_error, summarize
+else:
+    from historical_campaigns import classify, entry_error, summarize
+
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "ml/reports/v0_4_7_3"
 CONTRACTS = ROOT / "lab_console/contracts/v0_4_7_3"
@@ -38,8 +43,9 @@ def main() -> int:
         detached = (REPORT / "v0_4_7_3_bundle_manifest.sha256").read_text(encoding="ascii").split()[0]
         if hashlib.sha256(manifest_path.read_bytes()).hexdigest() != detached: errors.append("bundle_manifest_sha_mismatch")
         for row in load("v0_4_7_3_bundle_manifest.json").get("entries", []):
-            path = REPORT / row["path"]
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]: errors.append("bundle_entry_mismatch:" + row["path"])
+            issue = entry_error(REPORT, row)
+            if issue:
+                errors.append(issue)
     policy = load("v0_4_7_3_policy_result.json")
     expected = {
         "v0_4_7_3_procedure_passed": True, "internal_blind_validation_passed": False,
@@ -74,10 +80,13 @@ def main() -> int:
     registry = ROOT / "collectors/shadow/contracts/candidate_registry_v1.json"
     if hashlib.sha256(registry.read_bytes()).hexdigest() != "31aa0d7ecf4d9134bd379bae4cd16392d330e8ef3c765098406cce069898dc9d": errors.append("candidate_registry_changed")
     if subprocess.check_output(["git", "rev-parse", "HEAD:backend"], cwd=ROOT, text=True).strip() != "04218a4eb01534950efd5f7d6390f1a575cacbc8": errors.append("backend_tree_changed")
+    campaign = summarize(classify(REPORT))
+    if campaign["generated_positive"] or campaign["generated_negative"]:
+        errors.append("campaign_execution_unverified")
     result = {"schema_version": "v0_4_7_3_standalone_verification_v1", "passed": not errors, "errors": errors,
               "contract_count": len(schemas), "sessions": policy.get("session_count"), "scored_windows": policy.get("scored_window_count"),
               "decision": policy.get("final_decision"), "resolved_previous_failures": policy.get("resolved_previous_failure_count"),
-              "positive_passed": policy.get("positive_scenario_passed_count"), "negative_rejected": policy.get("negative_scenario_rejected_count")}
+              "campaign": campaign, "historical_counts_only": True}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if not errors else 1
 

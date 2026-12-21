@@ -5,6 +5,11 @@ import json
 import subprocess
 from pathlib import Path
 
+if __package__:
+    from .historical_campaigns import classify, entry_error, summarize
+else:
+    from historical_campaigns import classify, entry_error, summarize
+
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "ml" / "reports" / "v0_4_6"
 CONTRACTS = ROOT / "lab_console" / "contracts" / "v0_4_6"
@@ -19,8 +24,9 @@ def main() -> int:
     actual_manifest = hashlib.sha256((REPORT / "v0_4_6_bundle_manifest.json").read_bytes()).hexdigest()
     if expected_manifest != actual_manifest: errors.append("bundle_manifest_sha_mismatch")
     for item in manifest["files"]:
-        path = ROOT / item["path"]
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]: errors.append("bundle_file_mismatch:" + item["path"])
+        issue = entry_error(ROOT, item)
+        if issue:
+            errors.append(issue)
     schemas = sorted(CONTRACTS.glob("*.schema.json"))
     if len(schemas) != 40: errors.append("contract_count_invalid")
     for path in schemas:
@@ -43,8 +49,11 @@ def main() -> int:
     if hashlib.sha256(registry.read_bytes()).hexdigest() != "31aa0d7ecf4d9134bd379bae4cd16392d330e8ef3c765098406cce069898dc9d": errors.append("candidate_registry_changed")
     backend = subprocess.check_output(["git", "rev-parse", "HEAD:backend"], cwd=ROOT, text=True).strip()
     if backend != "04218a4eb01534950efd5f7d6390f1a575cacbc8": errors.append("backend_tree_changed")
+    campaign = summarize(classify(REPORT))
+    if campaign["generated_positive"] or campaign["generated_negative"]:
+        errors.append("campaign_execution_unverified")
     result = {"schema_version": "v0_4_6_standalone_verification_v1", "passed": not errors, "errors": errors, "contract_count": len(schemas),
-              "positive_passed": policy.get("positive_scenario_passed_count"), "negative_rejected": policy.get("negative_scenario_rejected_count"),
+              "campaign": campaign, "historical_counts_only": True,
               "training_executions": policy.get("training_execution_count"), "proposal_count": policy.get("proposal_count"), "decision_admitted": policy.get("proposal_admitted_to_separate_validation")}
     print(json.dumps(result, ensure_ascii=False, indent=2)); return 0 if not errors else 1
 

@@ -5,6 +5,11 @@ import json
 import subprocess
 from pathlib import Path
 
+if __package__:
+    from .historical_campaigns import classify, entry_error, summarize
+else:
+    from historical_campaigns import classify, entry_error, summarize
+
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "ml" / "reports" / "v0_4_7_1"
 CONTRACTS = ROOT / "lab_console" / "contracts" / "v0_4_7_1"
@@ -43,9 +48,9 @@ def main() -> int:
         if hashlib.sha256(manifest_path.read_bytes()).hexdigest() != detached:
             errors.append("bundle_manifest_sha_mismatch")
         for row in manifest["entries"]:
-            path = REPORT / row["path"]
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
-                errors.append("bundle_entry_mismatch:" + row["path"])
+            issue = entry_error(REPORT, row)
+            if issue:
+                errors.append(issue)
     policy = load("v0_4_7_1_policy_result.json")
     expected = {
         "failed_validation_preserved": True, "failed_criterion_count": 6, "analyzed_failed_criterion_count": 6,
@@ -85,10 +90,13 @@ def main() -> int:
     backend = subprocess.check_output(["git", "rev-parse", "HEAD:backend"], cwd=ROOT, text=True).strip()
     if backend != "04218a4eb01534950efd5f7d6390f1a575cacbc8":
         errors.append("backend_tree_changed")
+    campaign = summarize(classify(REPORT))
+    if campaign["generated_positive"] or campaign["generated_negative"]:
+        errors.append("campaign_execution_unverified")
     result = {"schema_version": "v0_4_7_1_standalone_verification_v1", "passed": not errors, "errors": errors,
               "contract_count": len(schemas), "failed_criteria": len(criteria.get("criteria", [])),
               "critical_differences": len(differences.get("differences", [])), "readiness": readiness.get("status"),
-              "positive_passed": policy.get("positive_scenario_passed_count"), "negative_rejected": policy.get("negative_scenario_rejected_count")}
+              "campaign": campaign, "historical_counts_only": True}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if not errors else 1
 

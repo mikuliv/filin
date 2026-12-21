@@ -1,0 +1,21 @@
+{
+  "schema_version": "filin_frozen_spdx_mapping_correction_v4",
+  "status": "accepted",
+  "source_mapping_commit": "b27c7c732fe6666d22b72b0d3f51bb5ca219583e",
+  "source_mapping_sha256": "9612dc28f8b74302a68fa76dc2f751996d2221f56efb007bd2e0e2d24b662bf1",
+  "digest_basis": "git_blob",
+  "entry_count": 1,
+  "entries": [
+    {
+      "path": "docs/research/b1317/protocol.json",
+      "correction_kind": "mapping_entry_added",
+      "old_stored_sha256": null,
+      "canonical_git_blob_sha256": "dc2b8dc7bda5f536a8fd6df12378e970c4d90815d6a7a715092e28fcf212364b",
+      "status": "accepted",
+      "license_expression": "MPL-2.0",
+      "copyright_holder": "Руслан Покатилов",
+      "file_type": "source_or_configuration",
+      "assignment_source": "reuse_toml"
+    }
+  ]
+}

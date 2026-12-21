@@ -1,5 +1,5 @@
 {
-  "declaration_count": 32,
+  "declaration_count": 35,
   "system_package_command_count": 2,
   "local_image_count": 0,
   "declarations": [
@@ -484,6 +484,57 @@
       "user_pulled": false,
       "optional": false,
       "review_required": false
+    },
+    {
+      "path": "lab/research/b1317/compose.yaml",
+      "line": 3,
+      "reference": "filin-vnext-dev/generator:latest",
+      "kind": "compose_image",
+      "mutable_findings": [
+        "image_latest"
+      ],
+      "local_available": false,
+      "verification": "not_checked",
+      "upstream": "filin-vnext-dev/generator",
+      "license_expression": "NOASSERTION",
+      "included_in_distribution": false,
+      "user_pulled": false,
+      "optional": true,
+      "review_required": true
+    },
+    {
+      "path": "lab/research/b1317/compose.yaml",
+      "line": 23,
+      "reference": "filin-vnext-dev/sensor:latest",
+      "kind": "compose_image",
+      "mutable_findings": [
+        "image_latest"
+      ],
+      "local_available": false,
+      "verification": "not_checked",
+      "upstream": "filin-vnext-dev/sensor",
+      "license_expression": "NOASSERTION",
+      "included_in_distribution": false,
+      "user_pulled": false,
+      "optional": true,
+      "review_required": true
+    },
+    {
+      "path": "lab/research/b1317/compose.yaml",
+      "line": 30,
+      "reference": "filin-vnext-dev/zeek:latest",
+      "kind": "compose_image",
+      "mutable_findings": [
+        "image_latest"
+      ],
+      "local_available": false,
+      "verification": "not_checked",
+      "upstream": "filin-vnext-dev/zeek",
+      "license_expression": "NOASSERTION",
+      "included_in_distribution": false,
+      "user_pulled": false,
+      "optional": true,
+      "review_required": true
     }
   ],
   "system_packages": [
@@ -510,6 +561,27 @@
       "path": "lab/docker/Dockerfile.sensor-capture",
       "line": 1,
       "reference": "zeek/zeek:latest",
+      "release_effect": "excluded_reference_only"
+    },
+    {
+      "code": "image_latest",
+      "path": "lab/research/b1317/compose.yaml",
+      "line": 3,
+      "reference": "filin-vnext-dev/generator:latest",
+      "release_effect": "excluded_reference_only"
+    },
+    {
+      "code": "image_latest",
+      "path": "lab/research/b1317/compose.yaml",
+      "line": 23,
+      "reference": "filin-vnext-dev/sensor:latest",
+      "release_effect": "excluded_reference_only"
+    },
+    {
+      "code": "image_latest",
+      "path": "lab/research/b1317/compose.yaml",
+      "line": 30,
+      "reference": "filin-vnext-dev/zeek:latest",
       "release_effect": "excluded_reference_only"
     }
   ],

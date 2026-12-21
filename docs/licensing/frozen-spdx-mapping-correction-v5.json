@@ -1,0 +1,65 @@
+{
+  "schema_version": "filin_frozen_spdx_mapping_correction_v5",
+  "status": "accepted",
+  "source_mapping_commit": "b27c7c732fe6666d22b72b0d3f51bb5ca219583e",
+  "source_mapping_sha256": "9612dc28f8b74302a68fa76dc2f751996d2221f56efb007bd2e0e2d24b662bf1",
+  "digest_basis": "git_blob",
+  "entry_count": 5,
+  "entries": [
+    {
+      "path": "docs/research/b1822/filin-lab-protocol.md",
+      "correction_kind": "mapping_entry_added",
+      "old_stored_sha256": null,
+      "canonical_git_blob_sha256": "26771fa79fc89173fd0aa189a6ce56065ecee2f62b46ea9543fdc948d06e1aaa",
+      "status": "accepted",
+      "license_expression": "CC-BY-4.0",
+      "copyright_holder": "Руслан Покатилов",
+      "file_type": "documentation",
+      "assignment_source": "reuse_toml"
+    },
+    {
+      "path": "docs/research/b1822/protocol.json",
+      "correction_kind": "mapping_entry_added",
+      "old_stored_sha256": null,
+      "canonical_git_blob_sha256": "6da7f07afec74e074dd26d1ff41241428d0c5e633536031874a5c414ea50669c",
+      "status": "accepted",
+      "license_expression": "MPL-2.0",
+      "copyright_holder": "Руслан Покатилов",
+      "file_type": "source_or_configuration",
+      "assignment_source": "reuse_toml"
+    },
+    {
+      "path": "docs/research/b2327/protocol.json",
+      "correction_kind": "mapping_entry_added",
+      "old_stored_sha256": null,
+      "canonical_git_blob_sha256": "eaafe3779d55afaf719d1807da1a5c02a30d4d69c88195a363c972ffe8bea84c",
+      "status": "accepted",
+      "license_expression": "MPL-2.0",
+      "copyright_holder": "Руслан Покатилов",
+      "file_type": "source_or_configuration",
+      "assignment_source": "reuse_toml"
+    },
+    {
+      "path": "docs/research/b2832/protocol.json",
+      "correction_kind": "mapping_entry_added",
+      "old_stored_sha256": null,
+      "canonical_git_blob_sha256": "34550932fb8233f489706960d5046d981a271646706a4e10c3b89d0c530f68a9",
+      "status": "accepted",
+      "license_expression": "MPL-2.0",
+      "copyright_holder": "Руслан Покатилов",
+      "file_type": "source_or_configuration",
+      "assignment_source": "reuse_toml"
+    },
+    {
+      "path": "docs/research/i15/protocol.json",
+      "correction_kind": "mapping_entry_added",
+      "old_stored_sha256": null,
+      "canonical_git_blob_sha256": "6e2d67247ba6f6846ff235f4ca202d6dac91ad5c8e378b1642a73d2492f4a786",
+      "status": "accepted",
+      "license_expression": "MPL-2.0",
+      "copyright_holder": "Руслан Покатилов",
+      "file_type": "source_or_configuration",
+      "assignment_source": "reuse_toml"
+    }
+  ]
+}

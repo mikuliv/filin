@@ -37,6 +37,51 @@
 | tzdata | 2025.3 | `Apache-2.0` | нет, устанавливается отдельно |
 | urllib3 | 2.5.0 | `MIT` | нет, устанавливается отдельно |
 | uvicorn | 0.41.0 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| attrs | 26.1.0 | `MIT` | нет, устанавливается отдельно |
+| black | 26.12.0 | `MIT` | нет, устанавливается отдельно |
+| click | 8.5.1 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| cloudpickle | 3.1.3 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| dpkt | 1.9.8 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| iniconfig | 2.3.1 | `MIT` | нет, устанавливается отдельно |
+| joblib | 1.6.0 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| jsonschema | 4.26.0 | `MIT` | нет, устанавливается отдельно |
+| jsonschema-specifications | 2025.9.1 | `MIT` | нет, устанавливается отдельно |
+| mypy-extensions | 1.2.0 | `MIT` | нет, устанавливается отдельно |
+| narwhals | 2.31.0 | `MIT` | нет, устанавливается отдельно |
+| numpy | 2.5.4 | `BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0` | нет, устанавливается отдельно |
+| packaging | 26.4 | `Apache-2.0 OR BSD-2-Clause` | нет, устанавливается отдельно |
+| pandas | 2.3.3 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| pathspec | 1.1.1 | `MPL-2.0` | нет, устанавливается отдельно |
+| platformdirs | 4.16.0 | `MIT` | нет, устанавливается отдельно |
+| pluggy | 1.7.0 | `MIT` | нет, устанавливается отдельно |
+| psutil | 7.2.2 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| pygments | 2.21.0 | `BSD-2-Clause` | нет, устанавливается отдельно |
+| pytest | 8.4.2 | `MIT` | нет, устанавливается отдельно |
+| python-dateutil | 4.0.0 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| pytokens | 0.4.1 | `MIT` | нет, устанавливается отдельно |
+| pytz | 2026.6 | `MIT` | нет, устанавливается отдельно |
+| referencing | 0.37.0 | `MIT` | нет, устанавливается отдельно |
+| rpds-py | 2026.9.1 | `MIT` | нет, устанавливается отдельно |
+| scikit-learn | 1.9.1 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| scipy | 1.18.1 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| threadpoolctl | 3.8.0 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| typing-extensions | 4.16.0 | `PSF-2.0` | нет, устанавливается отдельно |
+| tzdata | 2026.6 | `Apache-2.0` | нет, устанавливается отдельно |
+| annotated-doc | 0.0.7 | `MIT` | нет, устанавливается отдельно |
+| annotated-types | 0.8.0 | `MIT` | нет, устанавливается отдельно |
+| anyio | 4.16.0 | `MIT` | нет, устанавливается отдельно |
+| fastapi | 0.163.0 | `MIT` | нет, устанавливается отдельно |
+| idna | 3.22 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| opentelemetry-api | 1.46.2 | `Apache-2.0` | нет, устанавливается отдельно |
+| pydantic | 2.14.3 | `MIT` | нет, устанавливается отдельно |
+| pydantic-core | 2.50.4 | `MIT` | нет, устанавливается отдельно |
+| python-multipart | 0.0.37 | `Apache-2.0` | нет, устанавливается отдельно |
+| starlette | 1.11.2 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| typing-inspection | 0.4.5 | `MIT` | нет, устанавливается отдельно |
+| uvicorn | 0.54.0 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| httpx2 | 2.16.0 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| httpcore2 | 2.16.0 | `BSD-3-Clause` | нет, устанавливается отдельно |
+| truststore | 0.10.5 | `MIT` | нет, устанавливается отдельно |
 
 ## Container references
 
@@ -74,6 +119,9 @@
 | `filin-staging-v0316:local` | `NOASSERTION` | not_available_offline | excluded; reference only |
 | `filin-staging-v0316:local` | `NOASSERTION` | not_available_offline | excluded; reference only |
 | `filin-staging-v0316:local` | `NOASSERTION` | not_available_offline | excluded; reference only |
+| `filin-vnext-dev/generator:latest` | `NOASSERTION` | not_checked | excluded; reference only |
+| `filin-vnext-dev/sensor:latest` | `NOASSERTION` | not_checked | excluded; reference only |
+| `filin-vnext-dev/zeek:latest` | `NOASSERTION` | not_checked | excluded; reference only |
 
 ## Официальные standard texts
 

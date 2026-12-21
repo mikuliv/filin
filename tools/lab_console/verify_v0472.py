@@ -5,6 +5,11 @@ import json
 import subprocess
 from pathlib import Path
 
+if __package__:
+    from .historical_campaigns import classify, entry_error, summarize
+else:
+    from historical_campaigns import classify, entry_error, summarize
+
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "ml" / "reports" / "v0_4_7_2"
 CONTRACTS = ROOT / "lab_console" / "contracts" / "v0_4_7_2"
@@ -43,9 +48,9 @@ def main() -> int:
         if hashlib.sha256(manifest_path.read_bytes()).hexdigest() != detached:
             errors.append("bundle_manifest_sha_mismatch")
         for row in manifest.get("entries", []):
-            path = REPORT / row["path"]
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
-                errors.append("bundle_entry_mismatch:" + row["path"])
+            issue = entry_error(REPORT, row)
+            if issue:
+                errors.append(issue)
 
     policy = load("v0_4_7_2_policy_result.json")
     expected = {
@@ -103,12 +108,15 @@ def main() -> int:
     if hashlib.sha256(old_frozen.read_bytes()).hexdigest() != "60dfa9ad7ffdb7b93e43e4d8e0f261f3165cef031dcef4a4bf8620e1be17c8d1":
         errors.append("v0_4_7_changed")
 
+    campaign = summarize(classify(REPORT))
+    if campaign["generated_positive"] or campaign["generated_negative"]:
+        errors.append("campaign_execution_unverified")
     result = {
         "schema_version": "v0_4_7_2_standalone_verification_v1", "passed": not errors, "errors": errors,
         "contract_count": len(schemas), "sessions": policy.get("new_session_count"), "objects": policy.get("new_object_count"),
         "training_reproducibility": policy.get("training_reproducibility_status"),
-        "decision": policy.get("final_decision"), "positive_passed": policy.get("positive_scenario_passed_count"),
-        "negative_rejected": policy.get("negative_scenario_rejected_count"),
+        "decision": policy.get("final_decision"), "campaign": campaign,
+        "historical_counts_only": True,
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if not errors else 1
